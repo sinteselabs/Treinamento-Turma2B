@@ -1,0 +1,61 @@
+# Decisões
+
+## D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10
+
+- **Decisão:** Usar um projeto do Mesa10 no Google Cloud; cada dono autoriza seu acesso por OAuth 2.0.
+- **Motivo:** Permite que uma plataforma SaaS atenda vários donos sem exigir que cada um obtenha aprovação própria da API.
+- **Alternativas:** Cada dono trazer a própria credencial foi descartado porque exigiria aprovação individual e não cabe no produto de assinatura.
+- **Decidido por:** Ivin · **Data:** 2026-11-20
+- **Fontes:** `docs/research.md`, fontes do Google lidas em 2026-11-20.
+- **Situação:** decided
+- **A testar:** Aprovação do acesso à API, requisitos da tela OAuth e prazo efetivo de análise do Google.
+
+## D-002 · Stack TypeScript com Next.js, PostgreSQL e tarefas agendadas
+
+- **Decisão:** Usar TypeScript de ponta a ponta, Next.js para telas e API, PostgreSQL para dados e tarefas agendadas para consultar avaliações.
+- **Motivo:** Uma linguagem atende interface e servidor, cabe no prazo de um mês e facilita a manutenção pelo cliente.
+- **Alternativas:** Django e Laravel foram considerados; ficaram de fora por não haver indicação de domínio maior do squad e pela recomendação registrada na pesquisa.
+- **Decidido por:** Ivin · **Data:** 2026-11-20
+- **Fontes:** `docs/research.md` (comparação de conhecimento geral).
+- **Situação:** decided
+- **A testar:** Validar, no primeiro incremento, que a tarefa agendada suporta a consulta a cada 15 minutos.
+
+## D-003 · Hospedagem na Vercel e no Supabase, em São Paulo
+
+- **Decisão:** Hospedar a aplicação na Vercel e o PostgreSQL no Supabase, usando a região de São Paulo quando disponível.
+- **Motivo:** Serviços gerenciados de baixo custo, estimados em R$ 265 a R$ 295 por mês, abaixo do teto de R$ 1.500 e com baixa carga operacional para o cliente.
+- **Alternativas:** Google Cloud exigiria mais configuração e não teve o custo regional confirmado; servidor virtual brasileiro exigiria manutenção de infraestrutura.
+- **Decidido por:** Ivin · **Data:** 2026-11-20
+- **Fontes:** `docs/research.md`, preços da Vercel e do Supabase lidos em 2026-11-20.
+- **Situação:** decided
+- **A testar:** Confirmar os preços e a disponibilidade regional ao abrir as contas e acompanhar o gasto mensal.
+
+## D-004 · Modelo Claude Haiku 5.5
+
+- **Decisão:** Usar `claude-haiku-5-5` para gerar as respostas às avaliações.
+- **Motivo:** O custo baixo atende ao teto de R$ 1.500 mensais e ao volume esperado de avaliações.
+- **Alternativas:** Claude Sonnet 5.5 oferece maior capacidade, mas custa mais; foi descartado para a primeira versão.
+- **Decidido por:** Ivin · **Data:** 2026-11-20
+- **Fontes:** Anthropic, documentação e preços de Claude Haiku 5.5, lidos em 2026-11-20.
+- **Situação:** decided
+- **A testar:** Medir a qualidade das respostas e o consumo real de tokens no piloto.
+
+## D-005 · Minimização e proteção de dados pessoais desde a concepção
+
+- **Decisão:** Reter somente os dados necessários; apagar avaliações e respostas após 90 dias; não enviar nome ou e-mail à IA; aplicar controle de acesso por papel e proteger credenciais OAuth.
+- **Motivo:** Atende ao critério de não enviar dados pessoais à IA e aos princípios de necessidade, segurança e prevenção da LGPD.
+- **Alternativas:** Anonimizar todo texto de avaliação antes da IA pode eliminar contexto; enviar identificadores ao modelo contraria o critério do projeto.
+- **Decidido por:** Ivin · **Data:** 2026-11-20
+- **Fontes:** LGPD e guia de segurança da ANPD, lidos em 2026-11-20.
+- **Situação:** decided
+- **A testar:** Revisar base legal, privacidade, backups, atendimento a titulares e incidentes antes do lançamento.
+
+## D-006 · Intermediador de pagamentos e assinaturas
+
+- **Decisão:** Não implementar pagamentos nem escolher intermediador na primeira versão; a decisão fica para a próxima versão.
+- **Motivo:** O escopo de pagamentos foi postergado por escolha do cliente.
+- **Alternativas:** Asaas era a recomendação da pesquisa; Stripe foi alternativa pesquisada parcialmente.
+- **Decidido por:** Ivin · **Data:** 2026-11-20
+- **Fontes:** `docs/research.md`.
+- **Situação:** open
+- **A testar:** Definir modelo de assinatura, intermediador, custos e jornada de pagamento antes de iniciar a próxima versão.
