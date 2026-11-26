@@ -24,7 +24,7 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Métricas | `src/metrics/` | Cálculo das métricas e aumentos drásticos | 04-01 |
 | Convites | `src/invites/` | Envio e aceite de convites | 05-01 |
 | Testes | `tests/` | Testes unitários, integração e ponta a ponta | 01-01 |
-| Scripts | `scripts/` | `specs-para-issues.mjs`: gera e sincroniza as issues do GitHub a partir das specs | já existe |
+| Scripts | `scripts/` | `specs-para-issues.mjs`: gera e sincroniza as issues do GitHub a partir das specs; `project-mesa10.mjs`: leva as issues ao Project Mesa10 com Status, Data de registro e Type | já existe |
 <!-- /blueprint:planned -->
 
 ## Convenções
