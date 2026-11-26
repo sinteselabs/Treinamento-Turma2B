@@ -12,6 +12,7 @@
 - Ivin decide arquitetura e requisitos e conduz os pipelines de IA e integrações.
 - Lanna e Eduardo direcionam e supervisionam as entregas assistidas por IA no frontend e backend.
 - Cada spec gera uma ou mais issues no GitHub, por `scripts/specs-para-issues.mjs`. Uma spec grande ganha a seção "Divisão em issues", que reparte seu "Concluído quando" entre issues menores. A spec é a fonte; a issue aponta para ela.
+- As issues ficam no Project "Mesa10" da organização (`scripts/project-mesa10.mjs`). A etapa de cada uma é o Status: Todo → In Progress → To test → Done, com ReFix quando volta da revisão ou do teste e Postponed quando é adiada. Só uma pessoa que testou move para Done. A "Data de registro" é o dia em que a issue foi criada.
 
 ### Toda tarefa está concluída quando
 
