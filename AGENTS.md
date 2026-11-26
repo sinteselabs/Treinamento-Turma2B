@@ -24,6 +24,7 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 - D-003 · Vercel e Supabase em São Paulo.
 - D-004 · Claude Haiku 5.5 para respostas.
 - D-005 · Minimização e proteção de dados desde a concepção.
+- D-007 · Supabase Auth com link de entrada por e-mail, sem senha.
 
 ### Como trabalhar
 

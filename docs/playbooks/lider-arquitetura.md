@@ -12,8 +12,14 @@
 
 | Tarefa | Especificação |
 |---|---|
-| 01-02 | `docs/specs/01-02-cadastro-e-oauth.md` |
-| 01-03 | `docs/specs/01-03-recepcao-de-avaliacoes.md` |
+| 02-01 | `docs/specs/02-01-cliente-google-e-google-simulado.md` |
+| 02-02 | `docs/specs/02-02-cadastro-do-estabelecimento-com-oauth.md` |
+| 03-02 | `docs/specs/03-02-geracao-de-respostas-com-ia.md` |
+| 03-03 | `docs/specs/03-03-publicacao-das-respostas-no-google.md` |
+| 03-04 | `docs/specs/03-04-teto-de-custo-de-ia.md` |
+| 05-03 | `docs/specs/05-03-producao-e-entrega-ao-cliente.md` |
+
+Também revisa, antes do merge, o esquema de 01-02 e as respostas de exemplo de 03-02.
 
 ## Ao terminar
 
