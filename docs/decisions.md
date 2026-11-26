@@ -59,3 +59,13 @@
 - **Fontes:** `docs/research.md`.
 - **Situação:** open
 - **A testar:** Definir modelo de assinatura, intermediador, custos e jornada de pagamento antes de iniciar a próxima versão.
+
+## D-007 · Autenticação de usuários e envio de e-mail
+
+- **Decisão:** Supabase Auth com link de entrada por e-mail, sem senha. O mesmo envio de e-mail serve para convites (05-01) e para o aviso do teto de IA (03-04).
+- **Motivo:** já está no fornecedor de D-003, não guarda senha no sistema (D-005) e não acrescenta serviço novo à primeira versão.
+- **Alternativas:** e-mail e senha pelo próprio Supabase Auth; entrar com a conta Google, que o dono já usa no OAuth de D-001, mas que exigiria conta Google também do convidado.
+- **Decidido por:** Erick · **Data:** 2026-11-26
+- **Fontes:** `docs/wireframes.md` (nota da tela "Entrar e criar conta"), `docs/research.md`.
+- **Situação:** decided
+- **A testar:** o limite de envio de e-mail do serviço embutido do Supabase e se a produção precisa de um serviço de envio próprio, com custo.

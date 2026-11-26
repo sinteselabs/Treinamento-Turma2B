@@ -8,8 +8,8 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-11-20T20:38:38Z
-updated_by: Codex
+updated: 2026-11-26T14:30:00Z
+updated_by: Claude
 ---
 
 # Project state
@@ -143,6 +143,10 @@ O modelo escolhido é Claude Haiku 5.5. Os dados pessoais seguem minimização, 
 
 O primeiro incremento registra estabelecimentos e recebe avaliações. Todo PR terá revisão alternada por alguém que não seja seu autor. Ivin é líder e responde por arquitetura, requisitos, pipelines de IA e integrações; Lanna e Eduardo direcionam e supervisionam o desenvolvimento assistido por IA no frontend e backend.
 
+### plan · Tarefas do MVP (2026-11-26)
+
+A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases e 18 tarefas, com uma spec cada em `docs/specs/`. As antigas 01-02 (cadastro e OAuth) e 01-03 (recepção) viraram 02-02 e 02-04; nenhuma tinha começado. A nova 01-03 é o design system e a 01-04 é a autenticação. Cada spec gera uma ou mais issues no GitHub (seção "Divisão em issues" quando a spec é grande). D-007 decidida por Erick: Supabase Auth com link por e-mail.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -151,6 +155,7 @@ O primeiro incremento registra estabelecimentos e recebe avaliações. Todo PR t
 - D-004 · Modelo Claude Haiku 5.5 · decided
 - D-005 · Minimização e proteção de dados pessoais desde a concepção · decided
 - D-006 · Intermediador de pagamentos e assinaturas · open
+- D-007 · Supabase Auth com link de entrada por e-mail, sem senha · decided
 
 ## Open points
 
@@ -158,7 +163,8 @@ O primeiro incremento registra estabelecimentos e recebe avaliações. Todo PR t
 - Intermediador de pagamentos e modelo de assinatura: fora da primeira versão; depende do cliente na próxima versão.
 - Perfil no Google Business Profile em cada estabelecimento: não confirmado. Depende do cliente.
 - Aprovação da Google Business Profile API e requisitos da tela OAuth; pode afetar o prazo. Depende de teste e do Google.
+- Pontos 10, 11, 17, 18 e 19 (tons, avaliações só com estrelas, aumento drástico, "respondidos", convites). Dependem do cliente; ver `docs/plan.md`.
 
 ## Next question
 
-No plano, o que vem primeiro, como o trabalho será verificado e entregue, e como o squad de quatro pessoas vai se dividir?
+Nenhuma pergunta de planejamento pendente. Próximo passo: revisar e fazer o merge do PR das specs, criar as issues com `node scripts/specs-para-issues.mjs --apply` e começar a issue 01-01a.
