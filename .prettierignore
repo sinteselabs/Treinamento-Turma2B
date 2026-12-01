@@ -1,0 +1,15 @@
+# Gerados
+.next/
+out/
+next-env.d.ts
+package-lock.json
+coverage/
+playwright-report/
+test-results/
+
+# Documentos e scripts mantidos fora do formatador
+*.md
+docs/
+.blueprint/
+.playmaker/
+scripts/
