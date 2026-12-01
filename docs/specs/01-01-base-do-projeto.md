@@ -1,6 +1,6 @@
 # Base do projeto
 
-**Fase:** 1 · Fundação · **Situação:** não iniciada · **Necessita:** nada
+**Fase:** 1 · Fundação · **Situação:** em andamento · **Necessita:** nada
 
 ## O que faz
 
@@ -14,11 +14,11 @@ Cria o esqueleto que todas as outras tarefas usam: o projeto Next.js em TypeScri
 
 ## Concluído quando
 
-- [ ] `npm run dev` sobe a aplicação localmente com uma página inicial vazia.
+- [x] `npm run dev` sobe a aplicação localmente com uma página inicial vazia.
 - [ ] Existem e estão documentados em `AGENTS.md` os comandos de executar, testar (unitário, integração, ponta a ponta), lint, tipos, build e migração.
 - [ ] Um PostgreSQL local sobe por um comando documentado e o teste de integração conecta nele.
 - [ ] A verificação automática roda lint, tipos e testes em cada push e PR no GitHub, e bloqueia o merge quando falha.
-- [ ] Segredos são lidos só de variáveis de ambiente; existe um `.env.example` sem valores reais e `.env*` está no `.gitignore`.
+- [x] Segredos são lidos só de variáveis de ambiente; existe um `.env.example` sem valores reais e `.env*` está no `.gitignore`.
 - [ ] O projeto da Vercel (pré-visualização por PR) e o projeto de teste do Supabase existem na região de São Paulo, e o plano contratado de cada um está anotado (T-003).
 
 ## Divisão em issues
@@ -55,8 +55,18 @@ D-002, D-003, D-005.
 
 ## Resultado da entrega
 
-A escrever na entrega.
+**01-01a (issue #2), 2026-12-01.** Entregues: Next.js 16 (App Router) em TypeScript estrito, página inicial só com o título "Mesa10" (`lang="pt-BR"`), ESLint 9, Prettier, Vitest (projetos `unit` e `integration`), Playwright com Chromium, `.gitattributes` (LF), `.gitignore`, `.env.example` e os comandos em `AGENTS.md`.
+
+Itens 1 e 5 concluídos. O item 2 segue aberto: falta o comando de migração (01-01b). Os itens 3, 4 e 6 são das issues b, c e d. O código ainda não lê nenhum segredo, e a integração ainda não tem testes.
+
+Versões presas: ESLint no major 9 e TypeScript em ~6.0, porque os plugins de lint ainda não aceitam versões mais novas. O npm avisa que o ESLint 9 não tem mais suporte.
 
 ## Como testar
 
-A escrever na entrega.
+Com Node 22.12+ ou 24, na raiz do repositório:
+
+1. `npm ci` e `npx playwright install chromium`.
+2. `npm run lint`, `npm run format:check` e `npm run typecheck`: terminam sem erro.
+3. `npm test`: um teste unitário e um de ponta a ponta passam; a integração avisa que não há testes e passa.
+4. `npm run build`: gera a rota `/`.
+5. `npm run dev` e abrir http://localhost:3000: aparece só o título "Mesa10", também na aba do navegador.

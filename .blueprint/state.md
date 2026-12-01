@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-11-26T14:30:00Z
+updated: 2026-12-01T17:55:00Z
 updated_by: Claude
 ---
 
@@ -167,4 +167,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. Próximo passo: revisar e fazer o merge do PR das specs, criar as issues com `node scripts/specs-para-issues.mjs --apply` e começar a issue 01-01a.
+Nenhuma pergunta de planejamento pendente. A 01-01a (issue #2) foi implementada e aguarda revisão por alguém que não seja o autor; a tarefa 01-01 segue em andamento. Próximo passo: depois do merge, fazer 01-01b (#3), 01-01c (#4) e 01-01d.

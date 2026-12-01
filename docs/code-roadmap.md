@@ -1,19 +1,27 @@
 # Mapa de código
 
-> **Em resumo:** ainda não há código. As áreas abaixo serão criadas pelas tarefas do MVP; atualize este mapa junto de cada entrega.
+> **Em resumo:** existe o esqueleto Next.js com testes (01-01a). As demais áreas serão criadas pelas tarefas do MVP; atualize este mapa junto de cada entrega.
 
 ## Como usar
 
 Leia apenas a área indicada pela especificação da tarefa e os arquivos relacionados nela listados.
+
+## Existente
+
+| Área | Caminho | O que há |
+|---|---|---|
+| Aplicação web | `app/` | `layout.tsx` (`lang="pt-BR"`) e `page.tsx` (página inicial) |
+| Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (ainda vazia); Playwright em `e2e` |
+| Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
 
 <!-- blueprint:planned -->
 ## Planejado
 
 | Área | Caminho | O que existirá | Tarefa |
 |---|---|---|---|
-| Aplicação web | `app/` | Telas e rotas Next.js | 01-01 |
+| Aplicação web | `app/` | Demais telas e rotas Next.js | 01-03 em diante |
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
-| Dados | `db/` | Esquema, migrações e acesso PostgreSQL | 01-01, 01-02 |
+| Dados | `db/` | Esquema, migrações e acesso PostgreSQL | 01-01b, 01-02 |
 | Acesso | `src/access/` | Função única de autorização por papel | 01-02 |
 | Autenticação | `src/auth/` | Conta, sessão e exclusão de conta | 01-04 |
 | Design system | `src/ui/` | Cores, tipos, espaçamento e peças reaproveitadas | 01-03 |
@@ -23,11 +31,10 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | IA | `src/ai/` | Geração, publicação e teto de custo | 03-02 |
 | Métricas | `src/metrics/` | Cálculo das métricas e aumentos drásticos | 04-01 |
 | Convites | `src/invites/` | Envio e aceite de convites | 05-01 |
-| Testes | `tests/` | Testes unitários, integração e ponta a ponta | 01-01 |
 | Scripts | `scripts/` | `specs-para-issues.mjs`: gera e sincroniza as issues do GitHub a partir das specs; `project-mesa10.mjs`: leva as issues ao Project Mesa10 com Status, Data de registro e Type | já existe |
 <!-- /blueprint:planned -->
 
 ## Convenções
 
-- Stack e convenções de execução serão definidos pela tarefa 01-01.
-- Não há caminhos gerados ou dependências para evitar nesta fase.
+- Os comandos estão em `AGENTS.md`. TypeScript estrito; formato pelo Prettier (documentos e `scripts/` ficam de fora).
+- Não editar nem versionar os gerados: `node_modules/`, `.next/`, `next-env.d.ts`, `test-results/`, `playwright-report/`.
