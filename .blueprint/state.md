@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-01T17:55:00Z
+updated: 2026-12-01T18:23:03Z
 updated_by: Claude
 ---
 
