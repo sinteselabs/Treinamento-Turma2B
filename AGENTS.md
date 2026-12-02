@@ -30,6 +30,8 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 
 Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`. A migração e o teste de integração precisam do Docker rodando e de `npm run db:up`.
 
+A verificação automática (`.github/workflows/verificacao.yml`) roda em todo push e pull request: `npm ci`, lint, formato, tipos e `npm test`, com um PostgreSQL de serviço. O build é feito pelo `npm run test:e2e`. Um PR só deve ser integrado com ela verde.
+
 ### Decisões que não devem ser contrariadas
 
 - D-001 · Google por OAuth no projeto do Mesa10.

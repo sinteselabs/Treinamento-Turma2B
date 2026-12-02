@@ -63,6 +63,10 @@ Versões presas: ESLint no major 9 e TypeScript em ~6.0, porque os plugins de li
 
 **01-01b (issue #3), 2026-12-01.** Entregues: `compose.yaml` (PostgreSQL 17, porta 15432 só em 127.0.0.1), `npm run db:up`, `db:down` e `db:migrate`, executor de migrações SQL em `db/migrate.mjs`, migração vazia `0001` e teste de integração `tests/integration/banco.test.ts`. `--passWithNoTests` saiu de `test:integration`. Itens 2 e 3 concluídos. **Verificado contra um banco real (Docker Desktop, Windows):** `db:up`, `db:migrate` (1ª vez aplica a `0001`; 2ª diz "Nenhuma migração pendente.") e `npm test` passaram. A porta padrão é 15432: a 54329 cai na faixa TCP reservada pelo Windows (54289-54388) e o Docker a recusa.
 
+**01-01c (issue #4), 2026-12-02.** Entregue: `.github/workflows/verificacao.yml`, que em todo push e PR roda `npm ci`, lint, formato, tipos e `npm test` (unitário, integração com PostgreSQL 17 de serviço e ponta a ponta, que faz o build). O item 4 fica **parcial**: a verificação existe, mas bloquear o merge é configuração do repositório no GitHub, feita pela pessoa dona (passos abaixo). O workflow só foi validado localmente; a primeira execução real acontece no push.
+
+Para bloquear o merge: no GitHub, Settings › Branches › Add branch ruleset (ou protection rule) para `main` › marcar "Require status checks to pass" e escolher o check `Verificar` (aparece depois da primeira execução) › marcar "Require a pull request before merging" › salvar.
+
 ## Como testar
 
 Com Node 22.12+ ou 24, na raiz do repositório:

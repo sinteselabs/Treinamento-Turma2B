@@ -167,4 +167,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 01-01a (issue #2) foi implementada e aguarda revisão por alguém que não seja o autor; a tarefa 01-01 segue em andamento. Próximo passo: depois do merge, fazer 01-01b (#3), 01-01c (#4) e 01-01d.
+Nenhuma pergunta de planejamento pendente. A 01-01a (issue #2) foi implementada e aguarda revisão por alguém que não seja o autor; a tarefa 01-01 segue em andamento. A 01-01b (#3) foi entregue e a 01-01c (#4) também (falta a pessoa dona ativar o bloqueio de merge no GitHub). Próximo passo: 01-01d.
