@@ -4,7 +4,7 @@ import { migrar } from "../../db/migrate.mjs";
 
 const url =
   process.env.DATABASE_URL ??
-  "postgresql://mesa10:mesa10_local@127.0.0.1:54329/mesa10";
+  "postgresql://mesa10:mesa10_local@127.0.0.1:15432/mesa10";
 
 describe("banco local", () => {
   const client = new pg.Client({ connectionString: url });

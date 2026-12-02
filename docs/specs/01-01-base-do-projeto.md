@@ -61,7 +61,7 @@ Itens 1 e 5 concluídos. O item 2 segue aberto: falta o comando de migração (0
 
 Versões presas: ESLint no major 9 e TypeScript em ~6.0, porque os plugins de lint ainda não aceitam versões mais novas. O npm avisa que o ESLint 9 não tem mais suporte.
 
-**01-01b (issue #3), 2026-12-01.** Entregues: `compose.yaml` (PostgreSQL 17, porta 54329 só em 127.0.0.1), `npm run db:up`, `db:down` e `db:migrate`, executor de migrações SQL em `db/migrate.mjs`, migração vazia `0001` e teste de integração `tests/integration/banco.test.ts`. `--passWithNoTests` saiu de `test:integration`. Itens 2 e 3 concluídos. **Não verificado contra um banco real:** o Docker não pôde ser usado no ambiente da entrega; rode o passo 5 abaixo.
+**01-01b (issue #3), 2026-12-01.** Entregues: `compose.yaml` (PostgreSQL 17, porta 15432 só em 127.0.0.1), `npm run db:up`, `db:down` e `db:migrate`, executor de migrações SQL em `db/migrate.mjs`, migração vazia `0001` e teste de integração `tests/integration/banco.test.ts`. `--passWithNoTests` saiu de `test:integration`. Itens 2 e 3 concluídos. **Verificado contra um banco real (Docker Desktop, Windows):** `db:up`, `db:migrate` (1ª vez aplica a `0001`; 2ª diz "Nenhuma migração pendente.") e `npm test` passaram. A porta padrão é 15432: a 54329 cai na faixa TCP reservada pelo Windows (54289-54388) e o Docker a recusa.
 
 ## Como testar
 
