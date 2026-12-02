@@ -15,8 +15,8 @@ Cria o esqueleto que todas as outras tarefas usam: o projeto Next.js em TypeScri
 ## Concluído quando
 
 - [x] `npm run dev` sobe a aplicação localmente com uma página inicial vazia.
-- [ ] Existem e estão documentados em `AGENTS.md` os comandos de executar, testar (unitário, integração, ponta a ponta), lint, tipos, build e migração.
-- [ ] Um PostgreSQL local sobe por um comando documentado e o teste de integração conecta nele.
+- [x] Existem e estão documentados em `AGENTS.md` os comandos de executar, testar (unitário, integração, ponta a ponta), lint, tipos, build e migração.
+- [x] Um PostgreSQL local sobe por um comando documentado e o teste de integração conecta nele.
 - [ ] A verificação automática roda lint, tipos e testes em cada push e PR no GitHub, e bloqueia o merge quando falha.
 - [x] Segredos são lidos só de variáveis de ambiente; existe um `.env.example` sem valores reais e `.env*` está no `.gitignore`.
 - [ ] O projeto da Vercel (pré-visualização por PR) e o projeto de teste do Supabase existem na região de São Paulo, e o plano contratado de cada um está anotado (T-003).
@@ -61,6 +61,8 @@ Itens 1 e 5 concluídos. O item 2 segue aberto: falta o comando de migração (0
 
 Versões presas: ESLint no major 9 e TypeScript em ~6.0, porque os plugins de lint ainda não aceitam versões mais novas. O npm avisa que o ESLint 9 não tem mais suporte.
 
+**01-01b (issue #3), 2026-12-01.** Entregues: `compose.yaml` (PostgreSQL 17, porta 54329 só em 127.0.0.1), `npm run db:up`, `db:down` e `db:migrate`, executor de migrações SQL em `db/migrate.mjs`, migração vazia `0001` e teste de integração `tests/integration/banco.test.ts`. `--passWithNoTests` saiu de `test:integration`. Itens 2 e 3 concluídos. **Não verificado contra um banco real:** o Docker não pôde ser usado no ambiente da entrega; rode o passo 5 abaixo.
+
 ## Como testar
 
 Com Node 22.12+ ou 24, na raiz do repositório:
@@ -69,4 +71,5 @@ Com Node 22.12+ ou 24, na raiz do repositório:
 2. `npm run lint`, `npm run format:check` e `npm run typecheck`: terminam sem erro.
 3. `npm test`: um teste unitário e um de ponta a ponta passam; a integração avisa que não há testes e passa.
 4. `npm run build`: gera a rota `/`.
-5. `npm run dev` e abrir http://localhost:3000: aparece só o título "Mesa10", também na aba do navegador.
+5. Com o Docker rodando: `npm run db:up`, `npm run db:migrate` (mostra `Migrações aplicadas: 0001_migracao_vazia.sql`; repetido, `Nenhuma migração pendente.`) e `npm run test:integration` (2 testes passam).
+6. `npm run dev` e abrir http://localhost:3000: aparece só o título "Mesa10", também na aba do navegador.

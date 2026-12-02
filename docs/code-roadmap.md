@@ -11,7 +11,8 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Área | Caminho | O que há |
 |---|---|---|
 | Aplicação web | `app/` | `layout.tsx` (`lang="pt-BR"`) e `page.tsx` (página inicial) |
-| Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (ainda vazia); Playwright em `e2e` |
+| Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
+| Dados | `db/`, `compose.yaml` | `migrate.mjs` (executor) e `migrations/0001_migracao_vazia.sql`; o compose sobe o PostgreSQL 17 local |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
 
 <!-- blueprint:planned -->
@@ -21,7 +22,7 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 |---|---|---|---|
 | Aplicação web | `app/` | Demais telas e rotas Next.js | 01-03 em diante |
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
-| Dados | `db/` | Esquema, migrações e acesso PostgreSQL | 01-01b, 01-02 |
+| Dados | `db/` | Tabelas do sistema e acesso PostgreSQL | 01-02 |
 | Acesso | `src/access/` | Função única de autorização por papel | 01-02 |
 | Autenticação | `src/auth/` | Conta, sessão e exclusão de conta | 01-04 |
 | Design system | `src/ui/` | Cores, tipos, espaçamento e peças reaproveitadas | 01-03 |
@@ -33,6 +34,10 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Convites | `src/invites/` | Envio e aceite de convites | 05-01 |
 | Scripts | `scripts/` | `specs-para-issues.mjs`: gera e sincroniza as issues do GitHub a partir das specs; `project-mesa10.mjs`: leva as issues ao Project Mesa10 com Status, Data de registro e Type | já existe |
 <!-- /blueprint:planned -->
+
+## Migrações
+
+Escolha da 01-01b: arquivos SQL puros e versionados em `db/migrations/` (`NNNN_nome.sql`), aplicados em ordem por um executor pequeno (`db/migrate.mjs`, biblioteca `pg`). Cada arquivo roda em uma transação e fica registrado na tabela `schema_migrations`. Motivo: sem ORM nem CLI extra, e o SQL puro pode ser copiado para `supabase/migrations/` ou aplicado pelo Supabase CLI quando o projeto existir (01-01d). Para criar uma migração, use o próximo número; não edite uma já aplicada.
 
 ## Convenções
 

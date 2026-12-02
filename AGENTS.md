@@ -20,14 +20,15 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 | Construir e rodar o build | `npm run build` e `npm start` |
 | Testar tudo | `npm test` (unitário, integração e ponta a ponta) |
 | Testar só unitário | `npm run test:unit` |
-| Testar só integração | `npm run test:integration` (sem testes até a 01-01b) |
+| Testar só integração | `npm run test:integration` (precisa do banco local no ar) |
 | Testar só ponta a ponta | `npm run test:e2e` (faz o build e usa a porta 3100; `E2E_PORT` muda) |
 | Lint | `npm run lint` |
 | Formatar e conferir formato | `npm run format` e `npm run format:check` |
 | Tipos | `npm run typecheck` |
-| Migração do banco | Ainda não existe; vem na tarefa 01-01b (issue #3). |
+| Subir o PostgreSQL local | `npm run db:up` (Docker Compose, porta 54329); `npm run db:down` desliga |
+| Migração do banco | `npm run db:migrate` (aplica as `db/migrations/*.sql` pendentes; lê `DATABASE_URL`) |
 
-Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`.
+Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`. A migração e o teste de integração precisam do Docker rodando e de `npm run db:up`.
 
 ### Decisões que não devem ser contrariadas
 
