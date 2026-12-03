@@ -62,13 +62,17 @@ describe("domínios, autorização e RLS", () => {
     );
   });
 
-  it("liga o RLS em todas as tabelas", async () => {
+  it("liga o RLS em todas as tabelas, sem nenhuma política", async () => {
     const { rows } = await sql(
-      `select relname from pg_class
-       where relnamespace = current_schema()::regnamespace
-         and relkind = 'r' and relrowsecurity order by relname`,
+      `select relname, relrowsecurity from pg_class
+       where relnamespace = current_schema()::regnamespace and relkind = 'r'`,
     );
     expect(rows.map((r) => r.relname).sort()).toEqual([...TABELAS].sort());
+    expect(rows.filter((r) => !r.relrowsecurity)).toEqual([]);
+    const politicas = await sql(
+      "select tablename from pg_policies where schemaname = current_schema()",
+    );
+    expect(politicas.rows).toEqual([]);
   });
 
   it("um papel sem política não lê nem grava, mesmo com permissão na tabela", async () => {

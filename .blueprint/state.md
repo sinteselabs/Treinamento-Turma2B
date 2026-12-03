@@ -171,4 +171,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e passou pela revisão do PR #32; as correções (#33) foram feitas e aguardam nova revisão por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32). Próximo passo: nova revisão e concluir a Vercel (#5).
+Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e foi revisada no PR #32, com alterações solicitadas; as correções (#33) foram feitas e aguardam nova revisão por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32). Próximo passo: nova revisão e concluir a Vercel (#5).
