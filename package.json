@@ -20,7 +20,8 @@
     "test:e2e": "playwright test",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
-    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mjs"
+    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env.local db/seed.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",
