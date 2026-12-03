@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { abrirBancoIsolado } from "./banco-isolado";
 
@@ -9,8 +10,8 @@ describe("esquema do banco", () => {
     (await banco.client.query(sql, valores)).rows[0]?.id as string;
   const novoUsuario = (email: string) =>
     inserir(
-      "insert into usuarios (nome, email) values ('A', $1) returning id",
-      [email],
+      "insert into usuarios (id, nome, email) values ($1, 'A', $2) returning id",
+      [randomUUID(), email],
     );
   const novaLoja = (perfil: string) =>
     inserir(
