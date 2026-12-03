@@ -67,6 +67,8 @@ Versões presas: ESLint no major 9 e TypeScript em ~6.0, porque os plugins de li
 
 Para bloquear o merge: no GitHub, Settings › Branches › Add branch ruleset (ou protection rule) para `main` › marcar "Require status checks to pass" e escolher o check `Verificar` (aparece depois da primeira execução) › marcar "Require a pull request before merging" › salvar.
 
+**01-01d (issue #5), 2026-12-03, parcial.** Supabase: projeto de teste `mesa10-teste`, organização `Mesa10` em conta pessoal, plano Free (computação Nano), região South America (São Paulo), `sa-east-1`. Criado com a Data API ativa, sem acesso automático da API a tabelas novas e com RLS automático em tabelas novas. Um primeiro projeto, `mesa10`, foi criado por engano em `us-east-2` e está pausado, sem uso. Vercel: pendente; o item 6 segue aberto.
+
 ## Como testar
 
 Com Node 22.12+ ou 24, na raiz do repositório:
