@@ -2,7 +2,10 @@
 create table credenciais_google (
   estabelecimento_id uuid primary key references estabelecimentos (id) on delete cascade,
   -- Só o texto cifrado pela aplicação (src/data/cifra.ts) é aceito.
-  segredo_cifrado text not null check (segredo_cifrado like 'v1.%.%.%'),
+  -- Formato v1.<kid>.<iv>.<tag>.<dados>; o kid identifica a chave (D-010).
+  segredo_cifrado text not null check (
+    segredo_cifrado ~ '^v1(\.[A-Za-z0-9_-]+){3}\.[A-Za-z0-9_-]*$'
+  ),
   atualizada_em timestamptz not null default now()
 );
 
