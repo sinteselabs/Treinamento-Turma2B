@@ -73,7 +73,7 @@ Com Node 22.12+ ou 24, na raiz do repositório:
 
 1. `npm ci` e `npx playwright install chromium`.
 2. `npm run lint`, `npm run format:check` e `npm run typecheck`: terminam sem erro.
-3. `npm test`: um teste unitário e um de ponta a ponta passam; a integração avisa que não há testes e passa.
+3. Com o banco no ar (`npm run db:up`), `npm test`: 1 teste unitário, 2 de integração e 1 de ponta a ponta passam. Sem o banco, a integração falha com `ECONNREFUSED`.
 4. `npm run build`: gera a rota `/`.
 5. Com o Docker rodando: `npm run db:up`, `npm run db:migrate` (mostra `Migrações aplicadas: 0001_migracao_vazia.sql`; repetido, `Nenhuma migração pendente.`) e `npm run test:integration` (2 testes passam).
 6. `npm run dev` e abrir http://localhost:3000: aparece só o título "Mesa10", também na aba do navegador.

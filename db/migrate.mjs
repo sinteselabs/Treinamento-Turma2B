@@ -1,9 +1,12 @@
 // Aplica as migrações SQL de db/migrations/ em ordem de nome, uma vez cada.
 // Os arquivos são SQL puro, então servem também ao Supabase (supabase/migrations).
 import { readdir, readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import pg from "pg";
+
+// Chave arbitrária da trava de aconselhamento usada durante a migração.
+const CHAVE_TRAVA = 727274;
 
 const pastaPadrao = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -17,6 +20,16 @@ const pastaPadrao = path.join(
  * @returns {Promise<string[]>} nomes aplicados nesta chamada
  */
 export async function migrar(client, pasta = pastaPadrao) {
+  // Uma execução por vez: evita que duas migrações simultâneas apliquem o mesmo arquivo.
+  await client.query("select pg_advisory_lock($1)", [CHAVE_TRAVA]);
+  try {
+    return await aplicarPendentes(client, pasta);
+  } finally {
+    await client.query("select pg_advisory_unlock($1)", [CHAVE_TRAVA]);
+  }
+}
+
+async function aplicarPendentes(client, pasta) {
   await client.query(
     `create table if not exists schema_migrations (
        nome text primary key,
@@ -41,15 +54,21 @@ export async function migrar(client, pasta = pastaPadrao) {
       ]);
       await client.query("commit");
     } catch (erro) {
-      await client.query("rollback");
-      throw new Error(`Falha na migração ${nome}: ${erro.message}`);
+      // O rollback pode falhar (conexão caída); isso não pode esconder o erro original.
+      await client.query("rollback").catch(() => {});
+      throw new Error(`Falha na migração ${nome}: ${erro.message}`, {
+        cause: erro,
+      });
     }
     aplicadas.push(nome);
   }
   return aplicadas;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url
+) {
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("Defina DATABASE_URL (veja .env.example).");

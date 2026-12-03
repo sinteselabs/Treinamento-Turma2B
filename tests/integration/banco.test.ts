@@ -2,9 +2,24 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrar } from "../../db/migrate.mjs";
 
+// Lê o .env.local como o db:migrate faz, para os dois usarem o mesmo banco.
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // sem .env.local: vale o ambiente ou o padrão abaixo
+}
+
 const url =
   process.env.DATABASE_URL ??
   "postgresql://mesa10:mesa10_local@127.0.0.1:15432/mesa10";
+
+// O teste cria tabelas e aplica migrações: nunca rode contra um banco que não seja local.
+const host = new URL(url).hostname;
+if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(host)) {
+  throw new Error(
+    `O teste de integração só roda em banco local (host recebido: ${host}).`,
+  );
+}
 
 describe("banco local", () => {
   const client = new pg.Client({ connectionString: url });
