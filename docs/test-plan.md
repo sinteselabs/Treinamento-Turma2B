@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|
 | T-001 | O Google aprova o acesso à API e a tela OAuth atende aos requisitos aplicáveis. | por uma pessoa | D-001 | 02-02, 05-03 | Enviar o pedido e validar o fluxo OAuth em ambiente de teste. | a fazer |
 | T-002 | A tarefa agendada consulta avaliações a cada 15 minutos no stack escolhido. | integração | D-002 | 02-04 | Executar a tarefa contra a API simulada e medir o intervalo. | a fazer |
-| T-003 | Vercel e Supabase oferecem região e custo compatíveis com a decisão. | por uma pessoa | D-003 | 01-01, 05-03 | Conferir região, plano e fatura inicial ao criar as contas. | em andamento: Supabase Free em `sa-east-1` conferido em 2026-12-03; falta a Vercel |
+| T-003 | Vercel e Supabase oferecem região e custo compatíveis com a decisão. | por uma pessoa | D-003 | 01-01, 05-03 | Conferir região, plano e fatura inicial ao criar as contas. | em andamento: Supabase Free em `sa-east-1` conferido em 2026-12-03; Vercel bloqueada até liberarem o repositório na organização |
 | T-004 | As respostas geradas têm qualidade aceitável e o consumo do Claude Haiku 5.5 cabe no orçamento. | medição após lançamento | D-004 | 03-02, 03-04 | Medir amostras de respostas e tokens do piloto. | a fazer |
 | T-005 | Nome e e-mail não são enviados à IA e dados são apagados no prazo previsto. | integração | D-005 | 02-01, 02-02, 03-02, 05-02 | Inspecionar o pedido ao modelo e executar rotina de retenção. | a fazer |
 | T-006 | Avaliações novas recebem resposta em português no tom escolhido sem identificadores na IA. | integração | AI-01 | 03-02, 03-03 | Executar o fluxo contra serviços simulados. | a fazer |

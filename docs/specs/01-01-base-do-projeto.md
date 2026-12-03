@@ -69,6 +69,8 @@ Para bloquear o merge: no GitHub, Settings › Branches › Add branch ruleset (
 
 **01-01d (issue #5), 2026-12-03, parcial.** Supabase: projeto de teste `mesa10-teste`, organização `Mesa10` em conta pessoal, plano Free (computação Nano), região South America (São Paulo), `sa-east-1`. Criado com a Data API ativa, sem acesso automático da API a tabelas novas e com RLS automático em tabelas novas. Um primeiro projeto, `mesa10`, foi criado por engano em `us-east-2` e está pausado, sem uso. Vercel: pendente; o item 6 segue aberto.
 
+**01-01d, Vercel bloqueada, 2026-12-03.** Conta pessoal conectada, mas o repositório `sinteselabs/Treinamento-Turma2B` não aparece para importar. O app da Vercel já existe na organização e falta liberar este repositório para ele (a tela pede leitura e escrita, inclusive em código, administração e fluxos de trabalho); a liberação será pedida a Ivin. O fluxo de clonagem não foi usado: criaria uma cópia na conta pessoal e oferecia uma equipe Pro, paga. Ainda não testado: se o plano Hobby aceita este repositório privado de organização. Nenhum projeto foi criado na Vercel.
+
 ## Como testar
 
 Com Node 22.12+ ou 24, na raiz do repositório:
