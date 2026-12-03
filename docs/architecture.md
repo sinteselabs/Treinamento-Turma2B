@@ -52,6 +52,13 @@ Tarefa agendada -> Google Business Profile API -> geração/publicação da resp
 - Avaliações e respostas são apagadas após 90 dias.
 - Acesso é limitado ao estabelecimento e ao papel do usuário.
 
+## Conexão com o banco e RLS
+
+- A única conexão é a de `DATABASE_URL`. No banco local, o papel é `mesa10`, dono das tabelas.
+- No Supabase, a conexão direta usa o papel `postgres`, que cria e é dono das tabelas na migração.
+- O dono das tabelas (sem `FORCE`) e o `service_role` ignoram o RLS. Portanto o RLS, ligado sem política, **não** protege o que a aplicação lê com essa conexão: ele só fecha a Data API (`anon` e `authenticated`).
+- O isolamento entre estabelecimentos na aplicação depende de `exigirAcesso` em toda rota. Usar um papel próprio, sujeito ao RLS e com políticas, é uma decisão ainda não tomada.
+
 ## Decisões e pontos abertos
 
 - D-001 a D-005 formam esta arquitetura; D-006 permanece aberto para a próxima versão.

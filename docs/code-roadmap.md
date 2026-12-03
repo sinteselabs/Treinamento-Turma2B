@@ -13,7 +13,7 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Aplicação web | `app/` | `layout.tsx` (`lang="pt-BR"`) e `page.tsx` (página inicial) |
 | Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
 | Dados | `db/`, `compose.yaml` | `migrate.mjs` (executor), `migrations/` (`0001` a `0003`), `seed.mjs` (dados de desenvolvimento) e `local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
-| Dados protegidos | `src/data/` | `cifra.ts` e `credenciais.ts`: credencial do Google cifrada |
+| Dados protegidos | `src/data/` | `cifra.ts` (com identificador de chave) e `credenciais.ts`: credencial do Google cifrada |
 | Acesso | `src/access/` | `exigirAcesso.ts`: função única de autorização por papel |
 | Verificação automática | `.github/workflows/` | `verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |

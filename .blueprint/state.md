@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-03T17:57:05Z
+updated: 2026-12-03T22:20:39Z
 updated_by: Claude
 ---
 
@@ -156,6 +156,10 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 - D-005 · Minimização e proteção de dados pessoais desde a concepção · decided
 - D-006 · Intermediador de pagamentos e assinaturas · open
 - D-007 · Supabase Auth com link de entrada por e-mail, sem senha · decided
+- D-008 · Estabelecimento nunca fica sem root · decided
+- D-009 · Id do usuário vem do Supabase Auth · decided
+- D-010 · Identificador de chave na credencial cifrada · decided
+- D-011 · Convites sem repetição · decided
 
 ## Open points
 
@@ -167,4 +171,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e aguarda a revisão do esquema por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32), que aguarda revisor. Próximo passo: concluir a Vercel (#5) e pedir a revisão.
+Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e passou pela revisão do PR #32; as correções (#33) foram feitas e aguardam nova revisão por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32). Próximo passo: nova revisão e concluir a Vercel (#5).

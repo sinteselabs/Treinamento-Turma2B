@@ -41,6 +41,10 @@ A verificação automática (`.github/workflows/verificacao.yml`) roda em todo p
 - D-004 · Claude Haiku 5.5 para respostas.
 - D-005 · Minimização e proteção de dados desde a concepção.
 - D-007 · Supabase Auth com link de entrada por e-mail, sem senha.
+- D-008 · Estabelecimento nunca fica sem root.
+- D-009 · Id do usuário vem do Supabase Auth.
+- D-010 · Identificador de chave na credencial cifrada.
+- D-011 · Convites sem repetição.
 
 ### Como trabalhar
 

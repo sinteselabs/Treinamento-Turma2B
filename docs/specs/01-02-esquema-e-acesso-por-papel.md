@@ -50,7 +50,11 @@ FR-01, FR-02, FR-11, FR-12, D-002, D-005.
 - `exigirAcesso` em `src/access/exigirAcesso.ts`.
 - Carga de desenvolvimento `npm run db:seed` (só banco local, dados inventados, dois tons provisórios).
 
-Limites: o banco recusa um segundo *root*, mas não obriga que exista um; quem registrar o estabelecimento (02-02) deve criar o acesso *root* na mesma transação. As migrações não foram aplicadas no Supabase.
+**Correções da revisão (#33), 2026-12-03:** o banco recusa rebaixar ou remover o último *root* (D-008); `usuarios.id` é o id do Supabase Auth (D-009); a credencial cifrada leva o identificador da chave (D-010); convite pendente não se repete e e-mail vazio é recusado (D-011). Entraram testes de RLS, domínios, convites, exclusão em cascata, autorização em banco real e cifra. O papel de conexão e o alcance do RLS estão em `docs/architecture.md`.
+
+Limites: o banco não obriga que um estabelecimento recém-criado já tenha *root*; quem registrar (02-02) deve criar o acesso na mesma transação. As migrações não foram aplicadas no Supabase.
+
+Quem já tinha aplicado `0002` e `0003` no banco local precisa recriá-lo: `docker compose down -v`, `npm run db:up` e `npm run db:migrate`.
 
 **Pendente:** revisão do esquema com Ivin, campo a campo com `docs/data-model.md`, antes do merge. Assinatura e pagamento ficaram de fora (D-006).
 
@@ -58,4 +62,4 @@ Limites: o banco recusa um segundo *root*, mas não obriga que exista um; quem r
 
 1. `npm ci`, copiar `.env.example` para `.env.local` e `npm run db:up`.
 2. `npm run db:migrate` e `npm run db:seed` (pode repetir).
-3. `npm test`: 9 testes unitários, 15 de integração e 1 de ponta a ponta passam.
+3. `npm test`: 20 testes unitários, 34 de integração e 1 de ponta a ponta passam.
