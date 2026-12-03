@@ -1,6 +1,6 @@
 # Esquema do banco e acesso por papel
 
-**Fase:** 1 · Fundação · **Situação:** não iniciada · **Necessita:** 01-01
+**Fase:** 1 · Fundação · **Situação:** em revisão · **Necessita:** 01-01
 
 ## O que faz
 
@@ -14,12 +14,12 @@ Cria as tabelas da primeira versão, seguindo `docs/data-model.md`, com as regra
 
 ## Concluído quando
 
-- [ ] Existem as tabelas de usuário, estabelecimento, acesso, convite, credencial do Google, tom de voz, avaliação, resposta e uso de IA, com uma migração versionada.
-- [ ] O banco recusa: um perfil do Google registrado duas vezes; a mesma avaliação do Google duas vezes no mesmo estabelecimento; duas respostas para a mesma avaliação; dois acessos para o mesmo par usuário e estabelecimento; um estabelecimento com mais de um *root*.
-- [ ] A credencial do Google é guardada cifrada, com a chave lida de variável de ambiente, e nunca volta em texto aberto por nenhuma consulta de tela.
-- [ ] A tabela de avaliação não tem campo para e-mail do autor.
-- [ ] Existe uma função de autorização (por exemplo `exigirAcesso(usuario, estabelecimento, papel)`) que nega quem não tem acesso e nega ao convidado o que é só do *root*.
-- [ ] Uma carga de dados de desenvolvimento cria um dono, um convidado, dois estabelecimentos e avaliações de exemplo, sem dados reais.
+- [x] Existem as tabelas de usuário, estabelecimento, acesso, convite, credencial do Google, tom de voz, avaliação, resposta e uso de IA, com uma migração versionada.
+- [x] O banco recusa: um perfil do Google registrado duas vezes; a mesma avaliação do Google duas vezes no mesmo estabelecimento; duas respostas para a mesma avaliação; dois acessos para o mesmo par usuário e estabelecimento; um estabelecimento com mais de um *root*.
+- [x] A credencial do Google é guardada cifrada, com a chave lida de variável de ambiente, e nunca volta em texto aberto por nenhuma consulta de tela.
+- [x] A tabela de avaliação não tem campo para e-mail do autor.
+- [x] Existe uma função de autorização (por exemplo `exigirAcesso(usuario, estabelecimento, papel)`) que nega quem não tem acesso e nega ao convidado o que é só do *root*.
+- [x] Uma carga de dados de desenvolvimento cria um dono, um convidado, dois estabelecimentos e avaliações de exemplo, sem dados reais.
 
 ## Testes
 
@@ -43,8 +43,19 @@ FR-01, FR-02, FR-11, FR-12, D-002, D-005.
 
 ## Resultado da entrega
 
-A escrever na entrega.
+**Issue #6, 2026-12-03.** Entregues:
+
+- Migrações `0002` (usuários, tons de voz, estabelecimentos, acessos, convites) e `0003` (credencial do Google, avaliações, respostas, uso de IA), com RLS ligado e sem política, como segunda barreira no Supabase.
+- Credencial cifrada com AES-256-GCM (`src/data/cifra.ts`, chave em `MESA10_CHAVE_CREDENCIAL`), amarrada ao estabelecimento; entra e sai só por `src/data/credenciais.ts`.
+- `exigirAcesso` em `src/access/exigirAcesso.ts`.
+- Carga de desenvolvimento `npm run db:seed` (só banco local, dados inventados, dois tons provisórios).
+
+Limites: o banco recusa um segundo *root*, mas não obriga que exista um; quem registrar o estabelecimento (02-02) deve criar o acesso *root* na mesma transação. As migrações não foram aplicadas no Supabase.
+
+**Pendente:** revisão do esquema com Ivin, campo a campo com `docs/data-model.md`, antes do merge. Assinatura e pagamento ficaram de fora (D-006).
 
 ## Como testar
 
-A escrever na entrega.
+1. `npm ci`, copiar `.env.example` para `.env.local` e `npm run db:up`.
+2. `npm run db:migrate` e `npm run db:seed` (pode repetir).
+3. `npm test`: 9 testes unitários, 15 de integração e 1 de ponta a ponta passam.

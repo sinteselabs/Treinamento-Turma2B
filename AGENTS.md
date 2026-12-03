@@ -27,6 +27,7 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 | Tipos | `npm run typecheck` |
 | Subir o PostgreSQL local | `npm run db:up` (Docker Compose, porta 15432); `npm run db:down` desliga |
 | Migração do banco | `npm run db:migrate` (aplica as `db/migrations/*.sql` pendentes; lê `DATABASE_URL`) |
+| Dados de desenvolvimento | `npm run db:seed` (só em banco local; pode repetir) |
 
 Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`. A migração e o teste de integração precisam do Docker rodando e de `npm run db:up`.
 

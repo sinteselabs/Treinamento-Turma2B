@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-01T18:23:03Z
+updated: 2026-12-03T17:57:05Z
 updated_by: Claude
 ---
 
@@ -167,4 +167,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 01-01a (issue #2) foi implementada e aguarda revisão por alguém que não seja o autor; a tarefa 01-01 segue em andamento. A 01-01b (#3) foi entregue e a 01-01c (#4) também (falta a pessoa dona ativar o bloqueio de merge no GitHub). Próximo passo: 01-01d.
+Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e aguarda a revisão do esquema por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32), que aguarda revisor. Próximo passo: concluir a Vercel (#5) e pedir a revisão.

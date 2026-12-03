@@ -19,7 +19,7 @@
 | T-009 | Nenhum nome ou e-mail é enviado à IA. | integração | Q-05 | 02-01, 03-02 | Inspecionar a carga enviada ao modelo. | a fazer |
 | T-010 | As métricas batem com os valores esperados em cada recorte, nas datas de borda e no fuso de São Paulo. | unitário | FR-07, FR-09, FR-10 | 04-01 | Calcular sobre uma carga conhecida. | a fazer |
 | T-011 | Os períodos de aumento drástico seguem a regra confirmada no ponto 17. | unitário | FR-08 | 04-02 | Séries de exemplo com e sem picos. | a fazer |
-| T-012 | Ninguém vê dados de estabelecimento ao qual não tem acesso, e o convidado não altera o tom nem convida. | integração | FR-11, FR-12 | 01-02, 01-04, 02-02, 03-01, 04-03, 05-01 | Chamar cada rota com *root*, convidado e sem acesso. | a fazer |
+| T-012 | Ninguém vê dados de estabelecimento ao qual não tem acesso, e o convidado não altera o tom nem convida. | integração | FR-11, FR-12 | 01-02, 01-04, 02-02, 03-01, 04-03, 05-01 | Chamar cada rota com *root*, convidado e sem acesso. | em andamento: a regra de `exigirAcesso` está coberta (01-02); faltam as rotas |
 | T-013 | Nenhuma avaliação ou resposta com mais de 90 dias continua guardada. | integração | D-005, FR-10 | 02-03, 05-02 | Executar a retenção sobre avaliações de 89, 90 e 91 dias. | a fazer |
 | T-014 | Uma avaliação nunca é gravada, respondida ou publicada duas vezes. | integração | UC-02 | 02-04, 03-03 | Repetir rodadas e publicações contra o Google simulado. | a fazer |
 | T-015 | Ao atingir o teto mensal de IA, as respostas param e a equipe é avisada. | integração | UC-02, D-004 | 03-04 | Simular o uso do mês até o teto. | a fazer |

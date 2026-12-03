@@ -12,7 +12,9 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 |---|---|---|
 | Aplicação web | `app/` | `layout.tsx` (`lang="pt-BR"`) e `page.tsx` (página inicial) |
 | Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
-| Dados | `db/`, `compose.yaml` | `migrate.mjs` (executor) e `migrations/0001_migracao_vazia.sql`; o compose sobe o PostgreSQL 17 local |
+| Dados | `db/`, `compose.yaml` | `migrate.mjs` (executor), `migrations/` (`0001` a `0003`), `seed.mjs` (dados de desenvolvimento) e `local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
+| Dados protegidos | `src/data/` | `cifra.ts` e `credenciais.ts`: credencial do Google cifrada |
+| Acesso | `src/access/` | `exigirAcesso.ts`: função única de autorização por papel |
 | Verificação automática | `.github/workflows/` | `verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
 
@@ -23,8 +25,6 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 |---|---|---|---|
 | Aplicação web | `app/` | Demais telas e rotas Next.js | 01-03 em diante |
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
-| Dados | `db/` | Tabelas do sistema e acesso PostgreSQL | 01-02 |
-| Acesso | `src/access/` | Função única de autorização por papel | 01-02 |
 | Autenticação | `src/auth/` | Conta, sessão e exclusão de conta | 01-04 |
 | Design system | `src/ui/` | Cores, tipos, espaçamento e peças reaproveitadas | 01-03 |
 | Integração Google | `src/google/` | OAuth, cliente da Business Profile API e versão simulada | 02-01 |
