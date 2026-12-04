@@ -58,6 +58,28 @@ Tarefa agendada -> Google Business Profile API -> geração/publicação da resp
 - No Supabase, a conexão direta usa o papel `postgres`, que cria e é dono das tabelas na migração.
 - O dono das tabelas (sem `FORCE`) e o `service_role` ignoram o RLS. Portanto o RLS, ligado sem política, **não** protege o que a aplicação lê com essa conexão: ele só fecha a Data API (`anon` e `authenticated`).
 - O isolamento entre estabelecimentos na aplicação depende de `exigirAcesso` em toda rota. Usar um papel próprio, sujeito ao RLS e com políticas, é uma decisão ainda não tomada. Se ela vier, rever o gatilho do *root* (D-008), que roda com as permissões de quem executa e precisa enxergar `estabelecimentos`.
+- **Gatilho do *root* sem `security definer` (registrado em 2026-12-04, #34):** sob um papel sujeito ao RLS e sem política em `estabelecimentos`, o gatilho `exigir_root_restante` não enxerga a loja e deixaria rebaixar o *root*. Hoje a única conexão é a do dono das tabelas, então isso não acontece. A troca para `security definer`, mantendo o `search_path` fixo, fica para quando o papel próprio for escolhido.
+- **`TRUNCATE acessos` (registrado em 2026-12-04, #34):** não dispara gatilhos por linha e deixa estabelecimentos sem *root*. O risco é aceito: exige o privilégio de `TRUNCATE`, que só o dono das tabelas tem, e a aplicação nunca usa esse comando.
+
+## Chave da credencial e rotação
+
+A credencial do Google é cifrada com AES-256-GCM (`src/data/cifra.ts`). O texto gravado é `v1.<kid>.<iv>.<tag>.<dados>` (D-010). O AAD liga cada texto à versão, ao `kid` e ao estabelecimento.
+
+| Variável | O que guarda |
+|---|---|
+| `MESA10_CHAVE_CREDENCIAL` | A chave atual: 32 bytes em base64 canônico, nunca toda zerada. Cifra e abre. |
+| `MESA10_CHAVE_CREDENCIAL_ID` | O `kid` da chave atual: de 1 a 32 caracteres, só letras, números, `_` e `-`. Padrão `k1`. |
+| `MESA10_CHAVES_ANTERIORES` | As chaves antigas, só para abrir: itens `kid:base64` separados por vírgula. Um item malformado invalida a lista. |
+
+Para trocar a chave:
+
+1. Gerar a chave nova: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+2. Escolher um `kid` novo, que nunca foi usado (por exemplo `k2`).
+3. Na Vercel, acrescentar a chave atual a `MESA10_CHAVES_ANTERIORES` como `<kid atual>:<chave atual>`, e depois trocar `MESA10_CHAVE_CREDENCIAL` pela chave nova e `MESA10_CHAVE_CREDENCIAL_ID` pelo `kid` novo. Publicar.
+4. Recifrar as credenciais: para cada estabelecimento, ler com `lerCredencial` e gravar de novo com `guardarCredencial`. Conferir que nenhum `segredo_cifrado` começa mais com `v1.<kid antigo>.`.
+5. Aposentar a chave antiga: tirá-la de `MESA10_CHAVES_ANTERIORES`, publicar e apagá-la de onde estiver guardada.
+
+Nunca grave chaves no repositório. Se uma chave vazar, faça a troca na hora e trate o caso também como um vazamento das credenciais do Google: peça a cada *root* que reconecte o estabelecimento.
 
 ## Decisões e pontos abertos
 

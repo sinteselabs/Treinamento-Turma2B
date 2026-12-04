@@ -45,6 +45,7 @@ Cada linha vira uma issue. A coluna "Concluído quando" diz quais itens daquela 
 
 - **Abordagem:** rota que inicia o OAuth com `state` ligado à sessão, rota de retorno que troca o código e lista os perfis, e uma transação que grava estabelecimento, credencial e acesso *root* juntos.
 - **O que toca que outros usam:** a situação conectado/desconectado do estabelecimento, lida por 02-04 e 03-03.
+- **Transferir o *root*** (ajuste de 2026-12-04, #34): se alguma rota passar o *root* a outra pessoa, ela rebaixa o *root* atual primeiro e promove o novo depois, na mesma transação. O inverso viola o índice `acessos_um_root` na hora; o gatilho `acessos_root_obrigatorio` só confere no fim da transação.
 - **Risco:** a aprovação do Google e a verificação da tela de consentimento (T-001) podem atrasar o uso real. Ivin abre o pedido no início da fase 1; esta tarefa não espera por ele, usa o simulado.
 
 ## Onde no código

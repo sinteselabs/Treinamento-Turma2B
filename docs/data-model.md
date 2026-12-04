@@ -16,8 +16,8 @@
 | Tom de voz | Cada tom pré-definido que a IA pode usar | Poucos, definidos pela equipe |
 | Avaliação | Estrelas, texto, nome do autor e data de uma avaliação do Google | De 50 a 100 por semana (ponto 6 sobre ser por estabelecimento), guardadas por 90 dias |
 | Resposta | O texto respondido e publicado, com o tom usado | Uma por avaliação respondida |
-| Assinatura | A assinatura de um dono e a situação dela | Uma por dono (deduzido) |
-| Pagamento | O que o intermediador confirmou de cada cobrança | Um por cobrança |
+| Assinatura | A assinatura de um dono e a situação dela. **Fora da primeira versão (D-006).** | Uma por dono (deduzido) |
+| Pagamento | O que o intermediador confirmou de cada cobrança. **Fora da primeira versão (D-006).** | Um por cobrança |
 | Uso de IA | O custo de IA do mês, para respeitar o teto | Um por mês |
 
 ## Como se relacionam
@@ -29,7 +29,7 @@ Usuário ──< Acesso >── Estabelecimento ──1:1── Credencial do Go
    │                        └──< Avaliação ──0..1── Resposta
    │
    ├──< Convite (para um Estabelecimento)
-   └──< Assinatura ──< Pagamento
+   └──< Assinatura ──< Pagamento   (fora da primeira versão, D-006)
 Uso de IA: um registro por mês, para a aplicação toda
 ```
 
@@ -63,6 +63,8 @@ Uso de IA: um registro por mês, para a aplicação toda
 | usuário | Quem tem o acesso | sim | - |
 | estabelecimento | Onde tem o acesso | sim | Um acesso por par usuário e estabelecimento |
 | papel | *root* ou convidado | sim | Cada estabelecimento tem exatamente um *root*, quem o registrou. O convidado só vê métricas. |
+
+**Passar o *root* a outra pessoa:** rebaixar o *root* atual primeiro e promover o novo depois, na mesma transação. O inverso é recusado pelo índice `acessos_um_root`.
 
 ## Convite
 
@@ -119,6 +121,8 @@ Uso de IA: um registro por mês, para a aplicação toda
 
 ## Assinatura e pagamento
 
+> **Fora da primeira versão (D-006).** Estas tabelas não existem nas migrações. O intermediador e o modelo de assinatura dependem do cliente, na próxima versão.
+
 | Campo | O que é | Obrigatório | Regra |
 |---|---|---|---|
 | dono | Quem assina | sim | - |
@@ -135,6 +139,19 @@ Uso de IA: um registro por mês, para a aplicação toda
 |---|---|---|---|
 | mês | Mês de referência | sim | Um registro por mês |
 | custo | Quanto a IA custou no mês | sim | Ao chegar ao teto, as respostas novas pausam (UC-02) |
+
+## Campos de apoio
+
+Campos que o banco preenche e que não aparecem nas tabelas acima:
+
+| Tabela | Campo | O que é |
+|---|---|---|
+| usuários, estabelecimentos, acessos, convites | `criado_em` | Quando o registro foi criado |
+| respostas | `criada_em` | Quando a resposta foi gerada |
+| credenciais do Google | `atualizada_em` | Quando a credencial foi gravada ou trocada pela última vez |
+| tons de voz | `padrao` | Marca o tom usado até o *root* escolher outro. Só um tom pode ser o padrão. |
+
+Textos obrigatórios (nome e e-mail do usuário, nome e instrução do tom, e-mail do convite) não aceitam valor vazio nem só com espaços.
 
 ## Regras que valem para todos
 
