@@ -40,7 +40,7 @@ Uso de IA: um registro por mês, para a aplicação toda
 | nome | Nome de quem tem conta | sim | - |
 | e-mail | E-mail de quem tem conta | sim | Único no sistema |
 
-**Quando um é apagado:** a conta é removida junto com o nome e o e-mail. Estabelecimentos dos quais ele é *root* ficam em aberto (ponto 13). (deduzido)
+**Quando um é apagado:** a conta é removida junto com o nome e o e-mail. Enquanto for *root* de algum estabelecimento, o banco recusa a exclusão (D-008); o destino desses estabelecimentos segue em aberto (ponto 13).
 **Dados pessoais:** nome e e-mail. Detalhe em `data-classification.md`.
 
 ## Estabelecimento

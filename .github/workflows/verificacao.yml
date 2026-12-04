@@ -1,0 +1,48 @@
+# Verificação automática (01-01c): lint, formato, tipos e todos os testes.
+# A senha do banco abaixo é descartável e vale só dentro do job; não é segredo.
+name: Verificação
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mesa10
+          POSTGRES_PASSWORD: mesa10_ci
+          POSTGRES_DB: mesa10
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mesa10 -d mesa10"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://mesa10:mesa10_ci@127.0.0.1:5432/mesa10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test

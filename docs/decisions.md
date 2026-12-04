@@ -69,3 +69,43 @@
 - **Fontes:** `docs/wireframes.md` (nota da tela "Entrar e criar conta"), `docs/research.md`.
 - **Situação:** decided
 - **A testar:** o limite de envio de e-mail do serviço embutido do Supabase e se a produção precisa de um serviço de envio próprio, com custo.
+
+## D-008 · Estabelecimento nunca fica sem root
+
+- **Decisão:** O banco impede que um estabelecimento fique sem *root*: nunca rebaixar nem remover o último *root*, por gatilho.
+- **Motivo:** A regra "exatamente um root" (`data-model.md`) precisa valer sem depender de cada rota.
+- **Alternativas:** Só no código; permitir loja órfã; bloquear e tratar a transferência como tarefa futura.
+- **Decidido por:** Ivin · **Data:** 2026-12-03
+- **Fontes:** revisão do PR #32 e issue #33.
+- **Situação:** decided
+- **A testar:** O gatilho confere no fim da transação; a 05-02 precisa recusar a exclusão de conta de um *root* com mensagem clara.
+
+## D-009 · Id do usuário vem do Supabase Auth
+
+- **Decisão:** `usuarios.id` é o id do usuário no Supabase Auth, sem chave estrangeira no banco.
+- **Motivo:** A sessão já traz o id e ele vai direto para `exigirAcesso`, sem consulta nem coluna extra. A migração segue rodando no PostgreSQL local, que não tem o schema `auth`.
+- **Alternativas:** Coluna `auth_id` única; vínculo por e-mail; decidir na 01-04.
+- **Decidido por:** Ivin · **Data:** 2026-12-03
+- **Fontes:** revisão do PR #32 e issue #33.
+- **Situação:** decided
+- **A testar:** Na 01-04, criar o usuário com o id da sessão.
+
+## D-010 · Identificador de chave na credencial cifrada
+
+- **Decisão:** O texto cifrado leva um identificador de chave: `v1.<kid>.<iv>.<tag>.<dados>`.
+- **Motivo:** Permite trocar a chave sem invalidar as credenciais gravadas.
+- **Alternativas:** Criar uma `v2` só quando precisar; só documentar a rotação; aceitar o risco.
+- **Decidido por:** Ivin · **Data:** 2026-12-03
+- **Fontes:** revisão do PR #32 e issue #33.
+- **Situação:** decided
+- **A testar:** Uma troca de chave completa, com a recifragem das credenciais antigas.
+
+## D-011 · Convites sem repetição
+
+- **Decisão:** Um único convite pendente por estabelecimento e e-mail (sem diferenciar caixa) e e-mail não vazio, garantidos pelo banco. A expiração fica para a 05-01.
+- **Motivo:** A 05-01 exige que reenviar um convite pendente não crie dois acessos. O prazo ainda depende do ponto 19.
+- **Alternativas:** Coluna `expira_em` agora; sem restrição no banco.
+- **Decidido por:** Ivin · **Data:** 2026-12-03
+- **Fontes:** revisão do PR #32 e issue #33.
+- **Situação:** decided
+- **A testar:** Na 05-01, tratar o reenvio de um convite pendente.

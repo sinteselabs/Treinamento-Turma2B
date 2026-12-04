@@ -15,7 +15,23 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 
 | Para | Executar |
 |---|---|
-| Rodar, testar, construir e validar | Criado pela tarefa 01-01. |
+| Instalar (uma vez) | `npm ci` e `npx playwright install chromium` |
+| Rodar em desenvolvimento | `npm run dev` (http://localhost:3000) |
+| Construir e rodar o build | `npm run build` e `npm start` |
+| Testar tudo | `npm test` (unitário, integração e ponta a ponta) |
+| Testar só unitário | `npm run test:unit` |
+| Testar só integração | `npm run test:integration` (precisa do banco local no ar) |
+| Testar só ponta a ponta | `npm run test:e2e` (faz o build e usa a porta 3100; `E2E_PORT` muda) |
+| Lint | `npm run lint` |
+| Formatar e conferir formato | `npm run format` e `npm run format:check` |
+| Tipos | `npm run typecheck` |
+| Subir o PostgreSQL local | `npm run db:up` (Docker Compose, porta 15432); `npm run db:down` desliga |
+| Migração do banco | `npm run db:migrate` (aplica as `db/migrations/*.sql` pendentes; lê `DATABASE_URL`) |
+| Dados de desenvolvimento | `npm run db:seed` (só em banco local; pode repetir) |
+
+Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`. A migração e o teste de integração precisam do Docker rodando e de `npm run db:up`.
+
+A verificação automática (`.github/workflows/verificacao.yml`) roda em todo push e pull request: `npm ci`, lint, formato, tipos e `npm test`, com um PostgreSQL de serviço. O build é feito pelo `npm run test:e2e`. Um PR só deve ser integrado com ela verde.
 
 ### Decisões que não devem ser contrariadas
 
@@ -25,6 +41,10 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 - D-004 · Claude Haiku 5.5 para respostas.
 - D-005 · Minimização e proteção de dados desde a concepção.
 - D-007 · Supabase Auth com link de entrada por e-mail, sem senha.
+- D-008 · Estabelecimento nunca fica sem root.
+- D-009 · Id do usuário vem do Supabase Auth.
+- D-010 · Identificador de chave na credencial cifrada.
+- D-011 · Convites sem repetição.
 
 ### Como trabalhar
 
@@ -36,3 +56,13 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 6. Entregas incluem testes, resultado e instruções de validação na especificação.
 7. Registre cada sessão em `.blueprint/journal/sessions/`.
 <!-- blueprint:end -->
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
