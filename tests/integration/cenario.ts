@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { Client } from "pg";
 
-/** Uma loja com um root e um convidado, e um usuário sem acesso. */
+/**
+ * Uma loja com um root e um convidado, e um usuário sem acesso.
+ * Os nomes são únicos: pode ser chamada várias vezes no mesmo schema.
+ */
 export async function criarCenario(client: Client) {
+  const sufixo = randomUUID();
   const [dono, convidado, estranho] = [
     randomUUID(),
     randomUUID(),
@@ -15,9 +19,10 @@ export async function criarCenario(client: Client) {
     );
   }
   const { rows } = await client.query(
-    `with tom as (insert into tons_de_voz (nome, instrucao) values ('t', 'i') returning id)
+    `with tom as (insert into tons_de_voz (nome, instrucao) values ($1, 'i') returning id)
      insert into estabelecimentos (perfil_google, nome, tom_de_voz_id)
-     select 'perfil-1', 'Loja', id from tom returning id, tom_de_voz_id`,
+     select $2, 'Loja', id from tom returning id, tom_de_voz_id`,
+    [`tom-${sufixo}`, `perfil-${sufixo}`],
   );
   const loja: string = rows[0].id;
   const tom: string = rows[0].tom_de_voz_id;
