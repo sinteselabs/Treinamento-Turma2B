@@ -49,6 +49,9 @@
   --alvo-toque: 44px; /* mínimo do que se toca no celular */
   --largura-minima: 360px;
   --largura-conteudo: 72rem;
+  /* A partir daqui o menu fica sempre aberto. @media não lê variável: os @media usam
+     este valor escrito, e tests/unit/ui-tokens.test.ts confere que é o mesmo. */
+  --ponto-de-quebra-largo: 48rem;
   --borda-fina: 1px;
   --borda-foco: 3px;
   --raio: 0.5rem;
