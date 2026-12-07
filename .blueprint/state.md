@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-07T03:06:26Z
+updated: 2026-12-07T03:26:07Z
 updated_by: Claude
 ---
 
@@ -149,7 +149,7 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ### plan · Execução das issues (2026-12-04 a 2026-12-06)
 
-Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do GitHub ou o "Necessita" do texto cita uma issue aberta, e que issues bloqueadas não são feitas. A #7 (01-03a) foi feita como exceção autorizada por ele, porque o design system não depende da Vercel (#5). A #5 continua aberta: a Vercel segue pendente.
+Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do GitHub ou o "Necessita" do texto cita uma issue aberta, e que issues bloqueadas não são feitas. A #7 (01-03a), a #8 (01-03b) e a #9 (01-04) foram feitas como exceções autorizadas por ele. A #5 continua aberta: a Vercel segue pendente.
 
 ## Decisions
 
@@ -175,4 +175,4 @@ Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do Git
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A spec 01-03 está entregue: #7 (01-03a) no PR #36 e #8 (01-03b) num PR empilhado sobre o #36. A #34 está no PR #35. Os três aguardam revisão por alguém além de Eduardo. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar #35, #36 e o PR da #8. As demais issues de Eduardo esperam a #5 (Lanna) e a #12 e a #18 (Ivin). O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.
+Nenhuma pergunta de planejamento pendente. A spec 01-03 está entregue (#7 no PR #36, #8 no PR #37) e a 01-04 (#9) num PR empilhado sobre o #37, com provedor simulado até o projeto Supabase existir. A #34 está no PR #35. Os quatro aguardam revisão por alguém além de Eduardo. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar #35, #36, #37 e o PR da #9. O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.
