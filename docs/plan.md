@@ -92,6 +92,8 @@ Pode andar em paralelo com a Fase 3 assim que 02-03 estiver concluída.
 | 05-02 | Retenção e exclusão de dados | 02-03, 03-03 | backend | `specs/05-02-retencao-e-exclusao-de-dados.md` |
 | 05-03 | Produção e entrega ao cliente | todas as anteriores | IA e integrações | `specs/05-03-producao-e-entrega-ao-cliente.md` |
 
+**Deploy na Vercel e no Supabase (issue #42, sem nome nem número definitivos).** É o último passo do desenvolvimento: até lá o sistema roda local, com o Google e a autenticação simulados. Reúne o que precisa acontecer para rodar de verdade nos dois serviços (variáveis de ambiente, configuração do Supabase Auth, migrações, ambientes e liberação). Ainda não tem spec; a relação com a 05-03 (issue #27) está para ser combinada com o Ivin.
+
 ## Dependências de pessoas
 
 | O quê | Quem | Tarefa que espera |
