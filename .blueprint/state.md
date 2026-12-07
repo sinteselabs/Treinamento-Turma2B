@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-07T02:14:40Z
+updated: 2026-12-07T03:06:26Z
 updated_by: Claude
 ---
 
@@ -175,4 +175,4 @@ Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do Git
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. Entregas aguardando revisão: #34 (complementos da 01-02) no PR #35 e #7 (01-03a, design system) na branch `feat/07-design-system`. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar os PRs #35 e o da #7; depois a #8 (01-03b) fica livre. As demais issues de Eduardo esperam a #5 (Lanna) e a #12 e a #18 (Ivin). O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.
+Nenhuma pergunta de planejamento pendente. A spec 01-03 está entregue: #7 (01-03a) no PR #36 e #8 (01-03b) num PR empilhado sobre o #36. A #34 está no PR #35. Os três aguardam revisão por alguém além de Eduardo. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar #35, #36 e o PR da #8. As demais issues de Eduardo esperam a #5 (Lanna) e a #12 e a #18 (Ivin). O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.

@@ -10,8 +10,8 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 
 | Área | Caminho | O que há |
 |---|---|---|
-| Aplicação web | `app/` | `app/layout.tsx` (`lang="pt-BR"`, fonte e variáveis do design system), `app/page.tsx` (página inicial) e `app/design-system/page.tsx` (vitrine das peças, onde roda o axe) |
-| Design system | `src/ui/` | `src/ui/tokens.css` (única fonte de cores, tipos, espaçamento e medidas, provisória), `src/ui/base.css` (estilos globais) e as peças, exportadas por `src/ui/index.ts`: `Botao`, `Campo`, `CartaoMetrica`, `BotoesDePeriodo`, `SeletorDeEstabelecimento`, `EscolhaUnica`, `MensagemDeErro`, `MensagemDeVazio`, `AcessoNegado`, `Grafico` e `Logo` (provisória) |
+| Aplicação web | `app/` | `app/layout.tsx` (`lang="pt-BR"`, fonte e variáveis do design system), `app/page.tsx` (página inicial) `app/design-system/page.tsx` (vitrine das peças, onde roda o axe), `app/design-system/estrutura/page.tsx` (vitrine da estrutura) e `app/icon.svg` (ícone da aba) |
+| Design system | `src/ui/` | `src/ui/tokens.css` (única fonte de cores, tipos, espaçamento e medidas, provisória), `src/ui/base.css` (estilos globais) e as peças, exportadas por `src/ui/index.ts`: `Botao`, `Campo`, `CartaoMetrica`, `BotoesDePeriodo`, `SeletorDeEstabelecimento`, `EscolhaUnica`, `MensagemDeErro`, `MensagemDeVazio`, `AcessoNegado`, `Grafico`, `Logo` (provisória) e a estrutura das telas internas: `src/ui/Estrutura.tsx` (topo, seletor e menu), `src/ui/MenuPrincipal.tsx` e `src/ui/menu.ts` (itens e rotas do menu, por papel) |
 | Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
 | Dados | `db/`, `compose.yaml` | `db/migrate.mjs` (executor), `db/migrations/` (`0001` a `0003`), `db/seed.mjs` (dados de desenvolvimento) e `db/local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
 | Dados protegidos | `src/data/` | `src/data/cifra.ts` (com identificador de chave) e `src/data/credenciais.ts`: credencial do Google cifrada |
@@ -24,7 +24,7 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 
 | Área | Caminho | O que existirá | Tarefa |
 |---|---|---|---|
-| Aplicação web | `app/` | Estrutura das telas (topo, seletor e menu por papel) e demais telas e rotas Next.js | 01-03b em diante |
+| Aplicação web | `app/` | As telas internas, dentro de `Estrutura`: `/painel`, `/tom-da-ia`, `/convites` e `/estabelecimentos/novo` (rotas em `src/ui/menu.ts`) | 01-04 em diante |
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
 | Autenticação | `src/auth/` | Conta, sessão e exclusão de conta | 01-04 |
 | Integração Google | `src/google/` | OAuth, cliente da Business Profile API e versão simulada | 02-01 |
