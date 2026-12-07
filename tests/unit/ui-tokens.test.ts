@@ -84,6 +84,13 @@ describe("variáveis do design system", () => {
       /\b(rgb|rgba|hsl|hsla)\(/i,
       /\d(px|rem|em|pt|vh|vw)\b/i,
     ];
+    // @media não lê variável: só pode usar o valor de --ponto-de-quebra-largo.
+    const quebra = /--ponto-de-quebra-largo:\s*([\d.]+rem)/.exec(
+      readFileSync(TOKENS, "utf8"),
+    )?.[1];
+    expect(quebra).toBeDefined();
+    const mediaPermitida = (linha: string) =>
+      linha.trim() === `@media (min-width: ${quebra}) {`;
     const css = arquivos(["src", "app"], [".css"]).filter(
       (f) => !f.replaceAll("\\", "/").endsWith(TOKENS),
     );
@@ -92,6 +99,7 @@ describe("variáveis do design system", () => {
       readFileSync(f, "utf8")
         .split("\n")
         .map((linha, i) => ({ f, i: i + 1, linha }))
+        .filter(({ linha }) => !mediaPermitida(linha))
         .filter(({ linha }) => proibidos.some((p) => p.test(linha))),
     );
     expect(

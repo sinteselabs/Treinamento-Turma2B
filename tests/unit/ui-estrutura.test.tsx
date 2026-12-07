@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { Estrutura, ITENS_DO_MENU, ROTAS, itensDoMenu } from "../../src/ui";
+
+afterEach(cleanup);
+
+const lojas = [
+  { id: "a", nome: "Loja A" },
+  { id: "b", nome: "Loja B" },
+];
+
+function nomesDoMenu() {
+  const menu = screen.getByRole("navigation", { name: "Menu principal" });
+  return within(menu)
+    .getAllByRole("link", { hidden: true })
+    .map((l) => l.textContent);
+}
+
+describe("menu por papel", () => {
+  it("o root vê todos os itens", () => {
+    expect(itensDoMenu("root").map((i) => i.rotulo)).toEqual([
+      "Painel",
+      "Tom da IA",
+      "Convites",
+      "Registrar estabelecimento",
+    ]);
+  });
+
+  it("o convidado não vê Tom da IA nem Convites", () => {
+    const rotulos = itensDoMenu("convidado").map((i) => i.rotulo);
+    expect(rotulos).toEqual(["Painel", "Registrar estabelecimento"]);
+    expect(rotulos).not.toContain("Tom da IA");
+    expect(rotulos).not.toContain("Convites");
+  });
+
+  it("só Tom da IA e Convites são exclusivos do root", () => {
+    expect(
+      ITENS_DO_MENU.filter((i) => i.somenteRoot).map((i) => i.href),
+    ).toEqual([ROTAS.tomDaIa, ROTAS.convites]);
+  });
+});
+
+describe("estrutura das telas", () => {
+  it("tem topo, logo que leva ao Painel, menu e conteúdo principal", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <h1>Conteúdo</h1>
+      </Estrutura>,
+    );
+    screen.getByRole("banner");
+    expect(
+      screen
+        .getByRole("link", { name: "Mesa10, ir ao Painel" })
+        .getAttribute("href"),
+    ).toBe(ROTAS.painel);
+    expect(screen.getByRole("main").textContent).toContain("Conteúdo");
+    expect(
+      screen
+        .getByRole("link", { name: "Pular para o conteúdo" })
+        .getAttribute("href"),
+    ).toBe("#conteudo");
+  });
+
+  it("o menu do root na estrutura mostra os 4 itens", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    expect(nomesDoMenu()).toEqual([
+      "Painel",
+      "Tom da IA",
+      "Convites",
+      "Registrar estabelecimento",
+    ]);
+  });
+
+  it("o menu do convidado na estrutura esconde Tom da IA e Convites", () => {
+    render(
+      <Estrutura
+        estabelecimentos={lojas}
+        estabelecimentoAtual="a"
+        papel="convidado"
+      >
+        <p>x</p>
+      </Estrutura>,
+    );
+    expect(nomesDoMenu()).toEqual(["Painel", "Registrar estabelecimento"]);
+  });
+
+  it("marca a tela atual com aria-current", () => {
+    render(
+      <Estrutura
+        estabelecimentos={lojas}
+        estabelecimentoAtual="a"
+        papel="root"
+        paginaAtual={ROTAS.convites}
+      >
+        <p>x</p>
+      </Estrutura>,
+    );
+    const atual = screen.getByRole("link", { name: "Convites", hidden: true });
+    expect(atual.getAttribute("aria-current")).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "Painel", hidden: true })
+        .hasAttribute("aria-current"),
+    ).toBe(false);
+  });
+
+  it("o botão Menu abre e fecha o menu e diz se está aberto", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    const botao = screen.getByRole("button", { name: "Menu" });
+    expect(botao.getAttribute("aria-expanded")).toBe("false");
+    expect(botao.getAttribute("aria-controls")).toBe("menu-principal");
+    fireEvent.click(botao);
+    expect(botao.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(botao);
+    expect(botao.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("com mais de um estabelecimento, troca por seletor e botão Abrir", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="b" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    const seletor = screen.getByRole("combobox", { name: "Estabelecimento" });
+    expect(seletor).toHaveProperty("value", "b");
+    expect(seletor.getAttribute("name")).toBe("estabelecimento");
+    const abrir = screen.getByRole("button", { name: "Abrir" });
+    expect(abrir.getAttribute("type")).toBe("submit");
+    expect(abrir.closest("form")?.getAttribute("method")).toBe("get");
+  });
+
+  it("com um só estabelecimento, mostra o nome sem seletor", () => {
+    render(
+      <Estrutura
+        estabelecimentos={lojas.slice(0, 1)}
+        estabelecimentoAtual="a"
+        papel="root"
+      >
+        <p>x</p>
+      </Estrutura>,
+    );
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByRole("banner").textContent).toContain("Loja A");
+  });
+});
