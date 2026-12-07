@@ -1,0 +1,39 @@
+.cartao {
+  padding: var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+}
+
+.rotulo {
+  margin: 0;
+  font-size: var(--texto-p);
+  font-weight: var(--peso-normal);
+  color: var(--cor-texto-suave);
+}
+
+.valor {
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--texto-numero);
+  font-weight: var(--peso-forte);
+  line-height: var(--altura-linha-titulo);
+}
+
+.variacao {
+  display: inline-block;
+  margin: var(--espaco-2) 0 0;
+  padding: var(--espaco-1) var(--espaco-2);
+  border-radius: var(--raio);
+  font-size: var(--texto-p);
+  font-weight: var(--peso-forte);
+}
+
+.positivo {
+  color: var(--cor-positivo);
+  background: var(--cor-positivo-fundo);
+}
+
+.negativo {
+  color: var(--cor-negativo);
+  background: var(--cor-negativo-fundo);
+}

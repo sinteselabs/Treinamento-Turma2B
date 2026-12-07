@@ -1,0 +1,42 @@
+.mensagem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-p);
+}
+
+.erro {
+  color: var(--cor-erro);
+}
+
+.vazio {
+  padding: var(--espaco-5);
+  border: var(--borda-fina) dashed var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: var(--texto-m);
+}
+
+.icone {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--texto-g);
+  height: var(--texto-g);
+  border-radius: var(--raio-pilula);
+  border: var(--borda-fina) solid currentColor;
+  font-weight: var(--peso-forte);
+  line-height: 1;
+}
+
+.titulo {
+  margin: 0;
+  font-weight: var(--peso-forte);
+}
+
+.texto {
+  margin: var(--espaco-1) 0 0;
+  color: var(--cor-texto-suave);
+}
