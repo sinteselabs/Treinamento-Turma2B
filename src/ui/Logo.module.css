@@ -1,0 +1,23 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-primaria);
+}
+
+.marca {
+  flex: none;
+  width: var(--espaco-6);
+  height: var(--espaco-6);
+}
+
+.nome {
+  color: var(--cor-texto);
+  font-size: var(--texto-g);
+  font-weight: var(--peso-forte);
+  letter-spacing: var(--espaco-letras-titulo);
+}
+
+.destaque {
+  color: var(--cor-primaria);
+}
