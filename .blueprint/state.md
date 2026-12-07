@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-03T22:20:39Z
+updated: 2026-12-07T02:14:40Z
 updated_by: Claude
 ---
 
@@ -147,6 +147,10 @@ O primeiro incremento registra estabelecimentos e recebe avaliações. Todo PR t
 
 A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases e 18 tarefas, com uma spec cada em `docs/specs/`. As antigas 01-02 (cadastro e OAuth) e 01-03 (recepção) viraram 02-02 e 02-04; nenhuma tinha começado. A nova 01-03 é o design system e a 01-04 é a autenticação. Cada spec gera uma ou mais issues no GitHub (seção "Divisão em issues" quando a spec é grande). D-007 decidida por Erick: Supabase Auth com link por e-mail.
 
+### plan · Execução das issues (2026-12-04 a 2026-12-06)
+
+Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do GitHub ou o "Necessita" do texto cita uma issue aberta, e que issues bloqueadas não são feitas. A #7 (01-03a) foi feita como exceção autorizada por ele, porque o design system não depende da Vercel (#5). A #5 continua aberta: a Vercel segue pendente.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -171,4 +175,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e foi revisada no PR #32, com alterações solicitadas; as correções (#33) foram feitas e aguardam nova revisão por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32). Próximo passo: nova revisão e concluir a Vercel (#5).
+Nenhuma pergunta de planejamento pendente. Entregas aguardando revisão: #34 (complementos da 01-02) no PR #35 e #7 (01-03a, design system) na branch `feat/07-design-system`. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar os PRs #35 e o da #7; depois a #8 (01-03b) fica livre. As demais issues de Eduardo esperam a #5 (Lanna) e a #12 e a #18 (Ivin). O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.
