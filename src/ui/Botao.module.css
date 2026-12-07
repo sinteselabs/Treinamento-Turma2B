@@ -1,0 +1,37 @@
+.botao {
+  min-height: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio);
+  border: var(--borda-fina) solid var(--cor-primaria);
+  font: inherit;
+  font-weight: var(--peso-forte);
+  cursor: pointer;
+}
+
+.primaria {
+  background: var(--cor-primaria);
+  color: var(--cor-texto-sobre-primaria);
+}
+
+.primaria:hover {
+  background: var(--cor-primaria-escura);
+}
+
+.secundaria {
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+}
+
+.secundaria:hover {
+  background: var(--cor-superficie);
+}
+
+/* Desabilitado: fundo, texto e borda mudam juntos, não só a cor. */
+.botao:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+}
