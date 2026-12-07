@@ -1,0 +1,63 @@
+/* Estilos globais mínimos. Só usa as variáveis de tokens.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-m);
+  line-height: var(--altura-linha);
+}
+
+body {
+  margin: 0;
+  min-width: var(--largura-minima);
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--altura-linha-titulo);
+  margin: 0 0 var(--espaco-3);
+}
+
+h1 {
+  font-size: var(--texto-gg);
+}
+
+h2 {
+  font-size: var(--texto-g);
+}
+
+a {
+  color: var(--cor-primaria);
+}
+
+:focus-visible {
+  outline: var(--borda-foco) solid var(--cor-foco);
+  outline-offset: var(--borda-foco);
+}
+
+/* Some da tela e continua lido pelo leitor de tela. */
+.so-leitor {
+  position: absolute;
+  width: var(--borda-fina);
+  height: var(--borda-fina);
+  margin: calc(-1 * var(--borda-fina));
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
