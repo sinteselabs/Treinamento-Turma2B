@@ -55,6 +55,7 @@ A verificação automática (`.github/workflows/verificacao.yml`) roda em todo p
 5. Não grave chaves, tokens ou senhas no repositório.
 6. Entregas incluem testes, resultado e instruções de validação na especificação.
 7. Registre cada sessão em `.blueprint/journal/sessions/`.
+8. No máximo 200 linhas por commit e no mínimo 3 issues por PR. O `package-lock.json` vai em commit próprio, só com a dependência nova.
 <!-- blueprint:end -->
 
 <!-- BEGIN:nextjs-agent-rules -->

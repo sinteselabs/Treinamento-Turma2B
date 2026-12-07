@@ -10,12 +10,14 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 
 | Área | Caminho | O que há |
 |---|---|---|
-| Aplicação web | `app/` | `layout.tsx` (`lang="pt-BR"`) e `page.tsx` (página inicial) |
+| Aplicação web | `app/` | `app/layout.tsx` (`lang="pt-BR"`, fonte e variáveis do design system), `app/page.tsx` (página inicial) `app/design-system/page.tsx` (vitrine das peças, onde roda o axe), `app/design-system/estrutura/page.tsx` (vitrine da estrutura) e `app/icon.svg` (ícone da aba); da 01-04: `app/entrar/` (Entrar e criar conta, com as Server Actions), `app/auth/confirmar/route.ts` (volta do link), `app/painel/` e `app/estabelecimentos/novo/` (provisórias) e `app/dev/caixa-de-entrada/` (só com o provedor simulado) |
+| Autenticação | `src/auth/`, `proxy.ts` | `src/auth/provedor.ts` (contrato), `src/auth/provedor-supabase.ts` e `src/auth/provedor-simulado.ts`, `src/auth/escolher.ts` (qual usar), `src/auth/servico.ts` (regras de entrar e criar conta), `src/auth/sessao.ts` (`usuarioAtual`, `exigirUsuario`), `src/auth/usuarios.ts` (consultas), `src/auth/validacao.ts` e `src/auth/registro.ts` (log com e-mail mascarado); `proxy.ts` leva rota interna sem sessão a Entrar |
+| Design system | `src/ui/` | `src/ui/tokens.css` (única fonte de cores, tipos, espaçamento e medidas, provisória), `src/ui/base.css` (estilos globais) e as peças, exportadas por `src/ui/index.ts`: `Botao`, `Campo`, `CartaoMetrica`, `BotoesDePeriodo`, `SeletorDeEstabelecimento`, `EscolhaUnica`, `MensagemDeErro`, `MensagemDeVazio`, `AcessoNegado`, `Grafico`, `Logo` (provisória) e a estrutura das telas internas: `src/ui/Estrutura.tsx` (topo, seletor e menu), `src/ui/MenuPrincipal.tsx` e `src/ui/menu.ts` (itens e rotas do menu, por papel) |
 | Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
-| Dados | `db/`, `compose.yaml` | `migrate.mjs` (executor), `migrations/` (`0001` a `0003`), `seed.mjs` (dados de desenvolvimento) e `local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
-| Dados protegidos | `src/data/` | `cifra.ts` (com identificador de chave) e `credenciais.ts`: credencial do Google cifrada |
-| Acesso | `src/access/` | `exigirAcesso.ts`: função única de autorização por papel |
-| Verificação automática | `.github/workflows/` | `verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
+| Dados | `db/`, `compose.yaml` | `db/migrate.mjs` (executor), `db/migrations/` (`0001` a `0003`), `db/seed.mjs` (dados de desenvolvimento) e `db/local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
+| Dados protegidos | `src/data/` | `src/data/cifra.ts` (com identificador de chave) e `src/data/credenciais.ts`: credencial do Google cifrada; `src/data/banco.ts`: conexão com o PostgreSQL |
+| Acesso | `src/access/` | `src/access/exigirAcesso.ts`: função única de autorização por papel |
+| Verificação automática | `.github/workflows/` | `.github/workflows/verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
 
 <!-- blueprint:planned -->
@@ -23,10 +25,9 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 
 | Área | Caminho | O que existirá | Tarefa |
 |---|---|---|---|
-| Aplicação web | `app/` | Demais telas e rotas Next.js | 01-03 em diante |
+| Aplicação web | `app/` | O conteúdo das telas internas, dentro de `Estrutura`: `/painel`, `/tom-da-ia`, `/convites` e `/estabelecimentos/novo` (rotas em `src/ui/menu.ts`) | 02-02 em diante |
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
-| Autenticação | `src/auth/` | Conta, sessão e exclusão de conta | 01-04 |
-| Design system | `src/ui/` | Cores, tipos, espaçamento e peças reaproveitadas | 01-03 |
+| Autenticação | `src/auth/` | Exclusão de conta | 05-02 |
 | Integração Google | `src/google/` | OAuth, cliente da Business Profile API e versão simulada | 02-01 |
 | Estabelecimentos | `src/establishments/` | Registro, reconexão e tom | 02-02 |
 | Avaliações | `src/reviews/` | Importação, busca agendada e persistência | 02-03 |
@@ -43,4 +44,5 @@ Escolha da 01-01b: arquivos SQL puros e versionados em `db/migrations/` (`NNNN_n
 ## Convenções
 
 - Os comandos estão em `AGENTS.md`. TypeScript estrito; formato pelo Prettier (documentos e `scripts/` ficam de fora).
+- Cor, tamanho e fonte só por variáveis de `src/ui/tokens.css`; `tests/unit/ui-tokens.test.ts` recusa valores escritos à mão em CSS e estilos em linha. Peça nova é criada em `src/ui/` antes de ser usada numa tela.
 - Não editar nem versionar os gerados: `node_modules/`, `.next/`, `next-env.d.ts`, `test-results/`, `playwright-report/`.
