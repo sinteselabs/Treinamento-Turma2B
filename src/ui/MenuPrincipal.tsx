@@ -13,9 +13,11 @@ import estilos from "./Estrutura.module.css";
 export function MenuPrincipal({
   papel,
   paginaAtual,
+  acaoSair,
 }: {
   papel: Papel;
   paginaAtual?: string;
+  acaoSair?: () => Promise<void>;
 }) {
   const [aberto, setAberto] = useState(false);
   return (
@@ -52,6 +54,15 @@ export function MenuPrincipal({
               </li>
             );
           })}
+          {acaoSair && (
+            <li className={estilos.itemSair}>
+              <form action={acaoSair}>
+                <button type="submit" className={estilos.item}>
+                  Sair
+                </button>
+              </form>
+            </li>
+          )}
         </ul>
       </nav>
     </>

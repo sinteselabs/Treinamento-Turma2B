@@ -14,12 +14,14 @@ import estilos from "./Estrutura.module.css";
 type Props = {
   /** Estabelecimentos que o usuário pode abrir. */
   estabelecimentos: EstabelecimentoDoSeletor[];
-  /** Id do estabelecimento aberto. */
-  estabelecimentoAtual: string;
+  /** Id do estabelecimento aberto; ausente para quem ainda não tem estabelecimento. */
+  estabelecimentoAtual?: string;
   /** Papel do usuário no estabelecimento aberto: decide o menu. */
   papel: Papel;
   /** Endereço da tela, para marcar o item atual do menu. */
   paginaAtual?: string;
+  /** Ação de servidor que encerra a sessão; com ela, o menu ganha "Sair". */
+  acaoSair?: () => Promise<void>;
   children: ReactNode;
 };
 
@@ -34,6 +36,7 @@ export function Estrutura({
   estabelecimentoAtual,
   papel,
   paginaAtual,
+  acaoSair,
   children,
 }: Props) {
   const atual = estabelecimentos.find((e) => e.id === estabelecimentoAtual);
@@ -60,13 +63,17 @@ export function Estrutura({
               Abrir
             </Botao>
           </form>
-        ) : (
+        ) : atual ? (
           <p className={estilos.unico}>
             <span className={estilos.unicoRotulo}>Estabelecimento</span>
-            <span>{atual?.nome}</span>
+            <span>{atual.nome}</span>
           </p>
-        )}
-        <MenuPrincipal papel={papel} paginaAtual={paginaAtual} />
+        ) : null}
+        <MenuPrincipal
+          papel={papel}
+          paginaAtual={paginaAtual}
+          acaoSair={acaoSair}
+        />
       </header>
       <main id="conteudo" tabIndex={-1} className={estilos.conteudo}>
         {children}
