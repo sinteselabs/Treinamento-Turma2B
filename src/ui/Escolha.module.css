@@ -1,0 +1,105 @@
+.grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legenda {
+  padding: 0;
+  margin-bottom: var(--espaco-2);
+  font-weight: var(--peso-forte);
+}
+
+/* Escolha única em lista (tom da IA) */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-3);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.opcao:has(input:checked) {
+  border-color: var(--cor-primaria);
+  border-width: var(--borda-foco);
+  background: var(--cor-superficie);
+}
+
+.radio {
+  flex: none;
+  width: var(--texto-g);
+  height: var(--texto-g);
+  margin: 0;
+  accent-color: var(--cor-primaria);
+}
+
+.rotulo {
+  display: block;
+  font-weight: var(--peso-forte);
+}
+
+.descricao {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+/* Botões de período */
+.segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.segmento {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-weight: var(--peso-forte);
+  cursor: pointer;
+}
+
+.segmento:has(input:checked) {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-texto-sobre-primaria);
+}
+
+.segmento:has(input:checked)::before {
+  content: "✓" / ""; /* o leitor de tela já diz "marcado" */
+  margin-right: var(--espaco-1);
+}
+
+.segmento:has(input:focus-visible) {
+  outline: var(--borda-foco) solid var(--cor-foco);
+  outline-offset: var(--borda-foco);
+}
+
+/* O rádio continua focável e lido; só a bolinha some, porque o rótulo é o botão. */
+.radioOculto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

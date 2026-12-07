@@ -1,0 +1,56 @@
+/*
+ * Design system do Mesa10: a única fonte de cores, tipos, espaçamento e medidas.
+ * Paleta e fonte são PROVISÓRIAS (ponto 16): troque aqui e todas as telas mudam.
+ * Nenhuma tela nem peça escreve cor ou tamanho à mão (tests/unit/ui-tokens.test.ts).
+ * Os pares texto/fundo listados em tests/unit/ui-tokens.test.ts têm contraste ≥ 4,5:1.
+ */
+:root {
+  /* Cores */
+  --cor-fundo: #ffffff;
+  --cor-superficie: #f4f6f8;
+  --cor-texto: #1a1f29;
+  --cor-texto-suave: #4b5563;
+  --cor-borda: #6b7280;
+  --cor-primaria: #1d5bb8;
+  --cor-primaria-escura: #164a96;
+  --cor-texto-sobre-primaria: #ffffff;
+  --cor-erro: #b42318;
+  --cor-erro-fundo: #fef1f0;
+  --cor-positivo: #1a6b3a;
+  --cor-positivo-fundo: #ecf7ef;
+  --cor-negativo: #b42318;
+  --cor-negativo-fundo: #fef1f0;
+  --cor-foco: #1d5bb8;
+
+  /* Tipos: a fonte vem de next/font (app/layout.tsx), servida pela própria aplicação. */
+  --fonte-base:
+    var(--fonte-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --texto-p: 0.875rem;
+  --texto-m: 1rem;
+  --texto-g: 1.25rem;
+  --texto-gg: 1.75rem;
+  --texto-numero: 2.25rem;
+  --peso-normal: 400;
+  --peso-forte: 600;
+  --altura-linha: 1.5;
+  --altura-linha-titulo: 1.2;
+
+  /* Espaçamento */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+
+  /* Medidas */
+  --alvo-toque: 44px; /* mínimo do que se toca no celular */
+  --largura-minima: 360px;
+  --largura-conteudo: 72rem;
+  --borda-fina: 1px;
+  --borda-foco: 3px;
+  --raio: 0.5rem;
+  --raio-pilula: 999px;
+  --largura-barra: 1.5rem;
+}
