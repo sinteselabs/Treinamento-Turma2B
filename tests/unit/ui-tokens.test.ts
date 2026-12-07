@@ -99,6 +99,17 @@ describe("variáveis do design system", () => {
     ).toEqual([]);
   });
 
+  it("o ícone da aba usa as cores dos tokens e é XML válido", () => {
+    const icone = readFileSync("app/icon.svg", "utf8");
+    const c = cores();
+    expect(icone).toContain(`fill="${c["cor-primaria"]}"`);
+    expect(icone).toContain(c["cor-texto-sobre-primaria"]);
+    // "--" dentro de um comentário XML quebra o arquivo inteiro.
+    for (const [, comentario] of icone.matchAll(/<!--([\s\S]*?)-->/g)) {
+      expect(comentario).not.toContain("--");
+    }
+  });
+
   it("nenhuma tela nem peça usa estilo em linha", () => {
     const tsx = arquivos(["src", "app"], [".tsx"]);
     const achados = tsx.filter((f) =>

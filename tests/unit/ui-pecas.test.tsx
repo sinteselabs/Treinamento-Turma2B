@@ -169,8 +169,12 @@ describe("peças do design system", () => {
   });
 
   it("logo: com nome mostra o texto; sozinha tem nome acessível", () => {
-    const { rerender } = render(<Logo />);
-    screen.getByText("Mesa10");
+    const { container, rerender } = render(<Logo />);
+    // O "10" fica num span próprio, mas o texto lido continua "Mesa10".
+    expect(container.textContent).toBe("Mesa10");
+    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
     rerender(<Logo comNome={false} />);
     screen.getByRole("img", { name: "Mesa10" });
   });

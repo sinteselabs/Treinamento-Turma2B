@@ -43,6 +43,17 @@ export default function DesignSystem() {
         Paleta, fonte e logo provisórias, até a identidade visual (ponto 16).
       </p>
 
+      <section aria-labelledby="sec-logo" className={estilos.secao}>
+        <h2 id="sec-logo">Logo</h2>
+        <p className={estilos.aviso}>
+          O &quot;10&quot; com um garfo e um prato, e a estrela da avaliação.
+        </p>
+        <div className={estilos.linha}>
+          <Logo />
+          <Logo comNome={false} />
+        </div>
+      </section>
+
       <section aria-labelledby="sec-botoes" className={estilos.secao}>
         <h2 id="sec-botoes">Botões</h2>
         <div className={estilos.linha}>

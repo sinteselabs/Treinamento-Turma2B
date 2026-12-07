@@ -34,6 +34,7 @@
   --peso-forte: 600;
   --altura-linha: 1.5;
   --altura-linha-titulo: 1.2;
+  --espaco-letras-titulo: -0.02em;
 
   /* Espaçamento */
   --espaco-1: 0.25rem;

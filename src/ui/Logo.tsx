@@ -1,8 +1,10 @@
 import estilos from "./Logo.module.css";
 
 /**
- * Logo PROVISÓRIA do Mesa10 (ponto 16): uma mesa vista de cima com o "10".
- * Vetorial, herda a cor primária e escala do ícone à tela cheia.
+ * Logo PROVISÓRIA do Mesa10 (ponto 16). A marca escreve "10" com um garfo (o 1) e um
+ * prato visto de cima (o 0), com uma estrela no prato: restaurante e nota máxima.
+ * Vetorial: escala do ícone à tela cheia. O fundo herda a cor primária; o traço usa
+ * a cor de texto sobre a primária. O ícone da aba (app/icon.svg) repete este desenho.
  */
 export function Logo({ comNome = true }: { comNome?: boolean }) {
   return (
@@ -15,20 +17,32 @@ export function Logo({ comNome = true }: { comNome?: boolean }) {
         aria-hidden={comNome ? true : undefined}
         focusable="false"
       >
-        <rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" />
-        <text
-          x="16"
-          y="21"
-          textAnchor="middle"
-          fontSize="13"
-          fontWeight="700"
-          fill="var(--cor-texto-sobre-primaria)"
-          fontFamily="inherit"
+        <rect width="32" height="32" rx="8" fill="currentColor" />
+        <g
+          fill="none"
+          stroke="var(--cor-texto-sobre-primaria)"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          10
-        </text>
+          {/* garfo: o "1" */}
+          <path
+            d="M8.5 7.5v4q0 2.5 2 2.5t2-2.5v-4M10.5 7.5v4M10.5 14v10.5"
+            strokeWidth="1.6"
+          />
+          {/* prato: o "0" */}
+          <circle cx="21" cy="16" r="6.6" strokeWidth="2.2" />
+        </g>
+        {/* estrela: a avaliação */}
+        <path
+          d="M21 12.9l.76 2.05 2.19.09-1.71 1.36.58 2.11L21 17.3l-1.82 1.21.58-2.11-1.71-1.36 2.19-.09z"
+          fill="var(--cor-texto-sobre-primaria)"
+        />
       </svg>
-      {comNome && <span className={estilos.nome}>Mesa10</span>}
+      {comNome && (
+        <span className={estilos.nome}>
+          Mesa<span className={estilos.destaque}>10</span>
+        </span>
+      )}
     </span>
   );
 }
