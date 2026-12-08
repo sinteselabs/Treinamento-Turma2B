@@ -58,9 +58,19 @@ Registrar estabelecimento
 | Conectar com o Google | Leva à tela de consentimento do Google, onde o dono autoriza o Mesa10. Nenhuma credencial é digitada no Mesa10 (02-02). |
 | Qual perfil do Google registrar? | Os perfis da conta do Google autorizada; o primeiro vem marcado |
 | Registrar estabelecimento | Registra o perfil escolhido (estabelecimento, credencial e acesso *root* juntos) e leva ao Painel dele |
+| Desconectados do Google | Só aparece se o usuário é *root* de algum estabelecimento desconectado: um link "Reconectar <nome>" para cada um (#12) |
 
-**Enquanto carrega:** os botões mostram "Conectando ao Google…" e "Registrando…" e ficam desativados, para não enviar de novo.
-**Quando algo está errado:** diz se o acesso ao Google falhou (negado no Google, credencial recusada ou conexão expirada), se a conta do Google não tem perfil no Google Business Profile (o perfil é obrigatório) ou se o perfil já foi registrado por outra conta, e mantém a tela para tentar de novo. Nada fica registrado pela metade.
+**Reconectar** (`/estabelecimentos/novo?reconectar=<id>`, #12): a mesma tela, com o título "Reconectar <nome>". "Conectar com o Google" leva ao mesmo consentimento; de volta, a pergunta é "Qual é o perfil do Google deste estabelecimento?" e o botão é "Reconectar" ("Reconectando…"). Só o perfil do próprio estabelecimento é aceito: a credencial antiga é trocada pela nova, o estabelecimento volta a conectado e a tela leva ao Painel dele. Quem não é *root* do estabelecimento vê "Acesso negado". Estabelecimento já conectado: diz que está conectado, com link para o Painel.
+
+```
+[logo]  [seletor de estabelecimento]
+Reconectar Restaurante do Centro
+  O Mesa10 perdeu o acesso a este estabelecimento no Google. Autorize de novo...
+  [Conectar com o Google]
+```
+
+**Enquanto carrega:** os botões mostram "Conectando ao Google…", "Registrando…" e "Reconectando…" e ficam desativados, para não enviar de novo.
+**Quando algo está errado:** diz se o acesso ao Google falhou (negado no Google, credencial recusada ou conexão expirada), se a conta do Google não tem perfil no Google Business Profile (o perfil é obrigatório), se o perfil já foi registrado por outra conta ou, na reconexão, se o perfil escolhido não é o do estabelecimento, e mantém a tela para tentar de novo. Nada fica registrado nem reconectado pela metade.
 
 ## Painel de métricas
 
