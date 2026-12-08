@@ -1,7 +1,7 @@
-# Sessão 2026-12-08 04:00 · playmaker (docs-estado)
+# Sessão 2026-12-08 03:35 · playmaker (docs-estado)
 
-- **Início:** 2026-12-08T04:00:00Z (aproximado)
-- **Fim:** 2026-12-08T04:20:00Z (aproximado)
+- **Início:** 2026-12-08T03:35:00Z (aproximado)
+- **Fim:** 2026-12-08T03:45:00Z (aproximado)
 - **Branch:** playmaker/b20261208-025949/docs-estado (worker "docs-estado" do run b20261208-025949)
 
 ## Pedido
@@ -15,6 +15,7 @@ Por Ivin: atualizar a documentação de acompanhamento depois das issues #41, #1
 - `.blueprint/journal/milestones.md`: marco "02-01 e 02-02 entregues (Google simulado e cadastro com OAuth)".
 - `docs/specs/03-01-tons-de-voz-e-tela-tom-da-ia.md`: item em "Concluído quando" e seção "Como é construído" (não existia) com o tom padrão por migração.
 - `docs/plan.md`: sem mudança; nenhum ponto em aberto da tabela foi resolvido nesta execução.
+- Portões: `npm ci`, lint, formato, tipos, `db:migrate` (nenhuma pendente) e `npm test` (175 unitários, 123 de integração com 6 pulados, 24 de ponta a ponta) passam; limite de 200 linhas por commit ok.
 
 ## Decidido
 

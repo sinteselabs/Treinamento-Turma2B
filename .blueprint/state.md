@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-08T04:00:00Z
+updated: 2026-12-08T03:45:00Z
 updated_by: Claude (Playmaker, a pedido do Ivin)
 ---
 
