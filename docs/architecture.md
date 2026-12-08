@@ -51,6 +51,9 @@ Tarefa agendada -> Google Business Profile API -> geração/publicação da resp
 - Credenciais OAuth não aparecem em telas, logs nem chamadas à IA.
 - Avaliações e respostas são apagadas após 90 dias.
 - Acesso é limitado ao estabelecimento e ao papel do usuário.
+- **Riscos aceitos em Entrar e Criar conta (registrados em 2026-12-08, #41):**
+  - As telas dizem se o e-mail já tem conta ("Este e-mail já tem conta" e "Não há conta com este e-mail"), como a spec 01-04 exige. Isso permite descobrir quem usa o Mesa10 testando e-mails.
+  - O app não tem limite de taxa próprio nos pedidos de link: vale só o limite do Supabase Auth (erro 429, mostrado como "Muitos pedidos de link agora"). A consulta de conta acima também não tem limite no app.
 
 ## Conexão com o banco e RLS
 
