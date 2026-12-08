@@ -13,7 +13,6 @@ import {
 } from "../../../src/establishments/mensagens";
 import { clienteGoogle } from "../../../src/google/escolher";
 import {
-  Botao,
   EscolhaUnica,
   Estrutura,
   MensagemDeErro,
@@ -21,6 +20,7 @@ import {
 } from "../../../src/ui";
 import { sair } from "../../entrar/acoes";
 import { conectarComGoogle, registrarPerfil } from "./acoes";
+import { BotaoDeEnvio } from "./BotaoDeEnvio";
 import estilos from "./novo.module.css";
 
 export const metadata: Metadata = {
@@ -73,7 +73,10 @@ export default async function RegistrarEstabelecimento({
             }))}
             valorInicial={conexao.perfis[0].id}
           />
-          <Botao type="submit">Registrar estabelecimento</Botao>
+          <BotaoDeEnvio
+            texto="Registrar estabelecimento"
+            enviando="Registrando…"
+          />
         </form>
       ) : (
         <form action={conectarComGoogle} className={estilos.formulario}>
@@ -82,7 +85,10 @@ export default async function RegistrarEstabelecimento({
             perfil dele no Google Business Profile. O Mesa10 lê as avaliações e
             publica as respostas; a senha do Google não passa por aqui.
           </p>
-          <Botao type="submit">Conectar com o Google</Botao>
+          <BotaoDeEnvio
+            texto="Conectar com o Google"
+            enviando="Conectando ao Google…"
+          />
         </form>
       )}
     </Estrutura>
