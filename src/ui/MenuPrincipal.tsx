@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Papel } from "../access/exigirAcesso";
 import { itensDoMenu } from "./menu";
 import estilos from "./Estrutura.module.css";
@@ -9,15 +9,19 @@ import estilos from "./Estrutura.module.css";
 /**
  * Menu das telas internas. No celular abre e fecha por um botão; em telas largas
  * fica sempre aberto e o botão some (Estrutura.module.css).
+ * `children` (o seletor de estabelecimento) entra entre o botão e a lista, para que a ordem
+ * do Tab siga a ordem visual: botão "Menu", seletor, lista (WCAG 1.3.2 e 2.4.3).
  */
 export function MenuPrincipal({
   papel,
   paginaAtual,
   acaoSair,
+  children,
 }: {
   papel: Papel;
   paginaAtual?: string;
   acaoSair?: () => Promise<void>;
+  children?: ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
   return (
@@ -34,6 +38,7 @@ export function MenuPrincipal({
         </span>
         Menu
       </button>
+      {children}
       <nav
         id="menu-principal"
         aria-label="Menu principal"

@@ -56,12 +56,39 @@ test.describe("estrutura das telas no celular (360 px)", () => {
     expect(pequenos).toEqual([]);
   });
 
+  test("a ordem do Tab segue a ordem visual: logo, Menu, seletor, Abrir", async ({
+    page,
+  }) => {
+    await page.goto(CAMINHO);
+    const logo = page.getByRole("link", { name: "Mesa10, ir ao Painel" });
+    const botao = page.getByRole("button", { name: "Menu" });
+    const seletor = page.getByRole("combobox", { name: "Estabelecimento" });
+    const abrir = page.getByRole("button", { name: "Abrir" });
+
+    // Confere também a ordem na tela: o que vem antes no Tab está antes (acima) na página.
+    const [caixaBotao, caixaSeletor] = await Promise.all([
+      botao.boundingBox(),
+      seletor.boundingBox(),
+    ]);
+    expect(caixaBotao!.y).toBeLessThan(caixaSeletor!.y);
+
+    await logo.focus();
+    await expect(logo).toBeFocused();
+    for (const alvo of [botao, seletor, abrir]) {
+      await page.keyboard.press("Tab");
+      await expect(alvo).toBeFocused();
+    }
+  });
+
   test("o menu abre e fecha pelo teclado", async ({ page }) => {
     await page.goto(CAMINHO);
     const botao = page.getByRole("button", { name: "Menu" });
     await botao.focus();
     await page.keyboard.press("Enter");
     await expect(botao).toHaveAttribute("aria-expanded", "true");
+    // Menu aberto: depois do botão vêm o seletor e o "Abrir", e só então a lista.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(
       page

@@ -29,7 +29,7 @@ type Props = {
  * Estrutura comum das telas internas: topo com logo, seletor de estabelecimento e menu.
  * Trocar de estabelecimento é um formulário GET para a própria tela, com botão "Abrir" (parâmetro
  * `estabelecimento`): funciona sem JavaScript e não muda de tela só por escolher na lista
- * (WCAG 3.2.2).
+ * (WCAG 3.2.2). A ordem no código (logo, botão "Menu", seletor, menu) é a ordem visual, a do Tab.
  */
 export function Estrutura({
   estabelecimentos,
@@ -53,27 +53,28 @@ export function Estrutura({
         >
           <Logo />
         </Link>
-        {estabelecimentos.length > 1 ? (
-          <form method="get" className={estilos.troca}>
-            <SeletorDeEstabelecimento
-              estabelecimentos={estabelecimentos}
-              valorInicial={estabelecimentoAtual}
-            />
-            <Botao type="submit" variante="secundaria">
-              Abrir
-            </Botao>
-          </form>
-        ) : atual ? (
-          <p className={estilos.unico}>
-            <span className={estilos.unicoRotulo}>Estabelecimento</span>
-            <span>{atual.nome}</span>
-          </p>
-        ) : null}
         <MenuPrincipal
           papel={papel}
           paginaAtual={paginaAtual}
           acaoSair={acaoSair}
-        />
+        >
+          {estabelecimentos.length > 1 ? (
+            <form method="get" className={estilos.troca}>
+              <SeletorDeEstabelecimento
+                estabelecimentos={estabelecimentos}
+                valorInicial={estabelecimentoAtual}
+              />
+              <Botao type="submit" variante="secundaria">
+                Abrir
+              </Botao>
+            </form>
+          ) : atual ? (
+            <p className={estilos.unico}>
+              <span className={estilos.unicoRotulo}>Estabelecimento</span>
+              <span>{atual.nome}</span>
+            </p>
+          ) : null}
+        </MenuPrincipal>
       </header>
       <main id="conteudo" tabIndex={-1} className={estilos.conteudo}>
         {children}
