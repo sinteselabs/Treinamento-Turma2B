@@ -9,7 +9,7 @@ import type {
   Tokens,
 } from "./cliente";
 import {
-  converterAvaliacao,
+  converterAvaliacoes,
   converterResposta,
   dataDeAlteracao,
   type AvaliacaoDoGoogle,
@@ -146,7 +146,7 @@ export function criarClienteReal(config: ConfiguracaoGoogle): ClienteGoogle {
       // Ordem decrescente: achou uma mais antiga que `desde`, as páginas seguintes também são.
       const acabou = novas.length < todas.length || !r.nextPageToken;
       return {
-        avaliacoes: novas.map(converterAvaliacao),
+        avaliacoes: converterAvaliacoes(novas),
         proximaPagina: acabou ? null : r.nextPageToken!,
       };
     },

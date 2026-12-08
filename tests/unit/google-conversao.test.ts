@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AUTOR_ANONIMO,
   converterAvaliacao,
+  converterAvaliacoes,
   converterResposta,
   EMAIL_REMOVIDO,
   type AvaliacaoDoGoogle,
@@ -23,7 +24,7 @@ const base: AvaliacaoDoGoogle = {
 
 describe("conversão de avaliação do Google", () => {
   it("guarda só nome exibido, estrelas, texto, data, id e se tem resposta", () => {
-    const a = converterAvaliacao(base);
+    const a = converterAvaliacao(base)!;
     expect(a).toEqual({
       id: "abc",
       nomeExibido: "Ana Souza",
@@ -52,7 +53,7 @@ describe("conversão de avaliação do Google", () => {
         email: "carla@exemplo.com",
       },
       comment: "Falem comigo em carla.s@exemplo.com.br, obrigado",
-    });
+    })!;
     const tudo = JSON.stringify(a);
     expect(tudo).not.toMatch(/@/);
     expect(a.nomeExibido).toBe(AUTOR_ANONIMO);
@@ -65,7 +66,7 @@ describe("conversão de avaliação do Google", () => {
       reviewer: { displayName: "Fulano", isAnonymous: true },
       comment: undefined,
       starRating: "FIVE",
-    });
+    })!;
     expect(a.nomeExibido).toBe(AUTOR_ANONIMO);
     expect(a.texto).toBe("");
     expect(a.estrelas).toBe(5);
@@ -74,12 +75,42 @@ describe("conversão de avaliação do Google", () => {
   it("marca a avaliação já respondida pelo dono e lê a resposta", () => {
     const reply = { comment: "Obrigado!", updateTime: "2026-12-03T00:00:00Z" };
     expect(
-      converterAvaliacao({ ...base, reviewReply: reply }).respondidaPeloDono,
+      converterAvaliacao({ ...base, reviewReply: reply })?.respondidaPeloDono,
     ).toBe(true);
     expect(converterResposta(reply)).toEqual({
       texto: "Obrigado!",
       data: new Date("2026-12-03T00:00:00Z"),
     });
     expect(converterResposta(undefined)).toBeNull();
+  });
+
+  describe("nota desconhecida ou ausente (#44)", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([["STAR_RATING_UNSPECIFIED"], ["SIX"], [undefined]])(
+      "starRating %s não vira 1 estrela: a avaliação é descartada",
+      (starRating) => {
+        expect(converterAvaliacao({ ...base, starRating })).toBeNull();
+      },
+    );
+
+    it("a lista mantém as válidas e registra a descartada sem dados do autor", () => {
+      const log = vi.spyOn(console, "info").mockImplementation(() => {});
+      const lista = converterAvaliacoes([
+        {
+          ...base,
+          reviewId: "sem-nota",
+          starRating: "STAR_RATING_UNSPECIFIED",
+        },
+        base,
+        { ...base, reviewId: "ausente", starRating: undefined },
+      ]);
+      expect(lista.map((a) => a.id)).toEqual(["abc"]);
+      expect(log).toHaveBeenCalledTimes(2);
+      const linhas = log.mock.calls.map((c) => String(c[0])).join("\n");
+      expect(linhas).toContain("sem-nota");
+      expect(linhas).toContain("STAR_RATING_UNSPECIFIED");
+      expect(linhas).not.toContain("Ana Souza");
+    });
   });
 });

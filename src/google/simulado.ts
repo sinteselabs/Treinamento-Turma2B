@@ -13,7 +13,7 @@ import type {
   RespostaDoDono,
 } from "./cliente";
 import {
-  converterAvaliacao,
+  converterAvaliacoes,
   converterResposta,
   dataDeAlteracao,
   type AvaliacaoDoGoogle,
@@ -179,9 +179,9 @@ export function criarGoogleSimulado(
         );
       const inicio = pagina ? Number(pagina) : 0;
       const fim = inicio + tamanhoDaPagina;
-      const avaliacoes: Avaliacao[] = ordenadas
-        .slice(inicio, fim)
-        .map(converterAvaliacao);
+      const avaliacoes: Avaliacao[] = converterAvaliacoes(
+        ordenadas.slice(inicio, fim),
+      );
       return {
         avaliacoes,
         proximaPagina: fim < ordenadas.length ? String(fim) : null,
