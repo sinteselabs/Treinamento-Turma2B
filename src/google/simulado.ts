@@ -47,6 +47,8 @@ export type CenarioDoGoogle = {
   /** Cada chamada demora `ms` milissegundos. */
   atrasar(ms: number): void;
   definirTamanhoDaPagina(n: number): void;
+  /** A conta deixa de ter perfis no Google Business Profile (02-02). */
+  removerLocais(): void;
   /** Volta ao estado inicial. */
   reiniciar(): void;
 };
@@ -130,6 +132,7 @@ export function criarGoogleSimulado(
       void falhas.push(...Array<FalhaSimulada>(vezes).fill(tipo)),
     atrasar: (ms) => void (atraso = ms),
     definirTamanhoDaPagina: (n) => void (tamanhoDaPagina = n),
+    removerLocais: () => void (locais = new Map()),
     reiniciar,
   };
 

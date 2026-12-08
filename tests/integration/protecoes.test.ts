@@ -7,6 +7,7 @@ import { criarCenario, type Cenario } from "./cenario";
 const TABELAS = [
   "acessos",
   "avaliacoes",
+  "conexoes_google_pendentes",
   "convites",
   "credenciais_google",
   "estabelecimentos",
