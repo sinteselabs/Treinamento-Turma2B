@@ -179,7 +179,7 @@ Ivin pediu a execução da #41 (ajustes de baixa gravidade da revisão do PR #39
 - Aprovação da Google Business Profile API e requisitos da tela OAuth; pode afetar o prazo. Depende de teste e do Google.
 - Pontos 10, 11, 17, 18 e 19 (tons, avaliações só com estrelas, aumento drástico, "respondidos", convites). Dependem do cliente; ver `docs/plan.md`.
 - Tom padrão em produção: hoje só `db/seed.mjs` cria o tom padrão, e o registro de estabelecimento falha sem ele. Decidido por Ivin (2026-12-08): a 03-01 cria o tom padrão por migração, antes do deploy (registrado em `docs/specs/03-01-tons-de-voz-e-tela-tom-da-ia.md`).
-- 401 e 403 do Google viram `credencial-revogada` (`src/google/erros.ts`): um token só expirado pode ser tratado como revogado e o estabelecimento ser marcado desconectado sem precisar. Precisa de decisão antes da 02-04, que marca desconectado.
+- 403 do Google (#45, D-014): só vira `credencial-revogada` com motivo de autorização no corpo; os outros 403 viram `sem-permissao` e não desconectam. Implementado na branch do PR #43; falta Ivin confirmar a D-014.
 - Painel e aviso ao *root* (02-04) devem levar o desconectado a `/estabelecimentos/novo?reconectar=<id>`.
 
 ## Next question

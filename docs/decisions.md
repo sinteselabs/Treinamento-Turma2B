@@ -130,3 +130,13 @@
 - **Fontes:** issue #11 e `docs/specs/02-02-cadastro-do-estabelecimento-com-oauth.md`.
 - **Situação:** decided
 - **A testar:** O fluxo com o Google real, quando T-001 for aprovado, incluindo o endereço de retorno cadastrado no cliente OAuth.
+
+## D-014 · 403 do Google só vale revogação com motivo de autorização
+
+- **Decisão:** Um 403 do Google vira `credencial-revogada` (e pode desconectar o estabelecimento) só quando o `ErrorInfo` em `error.details` traz `ACCESS_TOKEN_SCOPE_INSUFFICIENT` ou `ACCESS_TOKEN_EXPIRED`. Os demais 403 (`SERVICE_DISABLED`, falta de permissão no local, corpo sem motivo) viram `sem-permissao`, que não desconecta e não é temporário. 401 e `invalid_grant` continuam `credencial-revogada`.
+- **Motivo:** API desabilitada ou falta de permissão no local não se resolvem com uma nova autorização; desconectar nesses casos faria a recepção periódica (02-04) pedir ao *root* uma reconexão que não adianta.
+- **Alternativas:** Manter todo 403 como revogação e documentar o risco.
+- **Decidido por:** Ivin (pendente de confirmação) · **Data:** 2026-12-08
+- **Fontes:** issue #45, revisão do PR #43.
+- **Situação:** proposed
+- **A testar:** O corpo real dos 403 da Google Business Profile API, quando T-001 for aprovado.
