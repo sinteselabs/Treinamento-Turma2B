@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { marcacao } from "../../src/ui/EscolhaUnica";
 import {
   AcessoNegado,
   Botao,
@@ -85,6 +92,55 @@ describe("peças do design system", () => {
     );
   });
 
+  it("botões de período controlados: o clique avisa o pai e só muda quando ele muda o valor", () => {
+    const aoMudar = vi.fn();
+    const { rerender } = render(
+      <BotoesDePeriodo valor="30d" aoMudar={aoMudar} />,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "90 dias" }));
+    expect(aoMudar).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("radio", { name: "30 dias" })).toHaveProperty(
+      "checked",
+      true,
+    );
+    rerender(<BotoesDePeriodo valor="90d" aoMudar={aoMudar} />);
+    expect(screen.getByRole("radio", { name: "90 dias" })).toHaveProperty(
+      "checked",
+      true,
+    );
+  });
+
+  it("botões de período não controlados: marcam o valor inicial e mudam sozinhos", () => {
+    const aoMudar = vi.fn();
+    render(<BotoesDePeriodo valorInicial="90d" aoMudar={aoMudar} />);
+    expect(screen.getByRole("radio", { name: "90 dias" })).toHaveProperty(
+      "checked",
+      true,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "7 dias" }));
+    expect(aoMudar).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("radio", { name: "7 dias" })).toHaveProperty(
+      "checked",
+      true,
+    );
+  });
+
+  it("marcacao: com valor é controlada; sem valor usa o valor inicial", () => {
+    expect(marcacao("a", "a", "b", undefined)).toMatchObject({
+      checked: true,
+    });
+    expect(marcacao("b", "a", "b", undefined)).toMatchObject({
+      checked: false,
+    });
+    // Controlado sem aoMudar ganha um onChange vazio, para o React não avisar.
+    expect(typeof marcacao("a", "a", undefined, undefined).onChange).toBe(
+      "function",
+    );
+    const solto = marcacao("b", undefined, "b", undefined);
+    expect(solto).toEqual({ defaultChecked: true, onChange: undefined });
+    expect("checked" in solto).toBe(false);
+  });
+
   it("escolha única: legenda nomeia o grupo e a descrição descreve a opção", () => {
     render(
       <EscolhaUnica
@@ -102,6 +158,30 @@ describe("peças do design system", () => {
     expect(formal).toHaveProperty("checked", true);
     expect(formal.getAttribute("aria-describedby")).toBe(
       "tom-formal-descricao",
+    );
+    // O nome vem só do <label>, sem aria-labelledby repetindo o rótulo.
+    expect(formal.hasAttribute("aria-labelledby")).toBe(false);
+    expect(document.querySelector('label[for="tom-formal"]')?.textContent).toBe(
+      "Formal",
+    );
+  });
+
+  it("escolha única: clicar no rótulo marca a opção", () => {
+    render(
+      <EscolhaUnica
+        legenda="Tom da IA"
+        nome="tom"
+        valorInicial="formal"
+        opcoes={[
+          { valor: "cordial", rotulo: "Cordial" },
+          { valor: "formal", rotulo: "Formal" },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByText("Cordial"));
+    expect(screen.getByRole("radio", { name: "Cordial" })).toHaveProperty(
+      "checked",
+      true,
     );
   });
 
