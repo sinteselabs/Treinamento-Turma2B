@@ -69,7 +69,7 @@ A credencial do Google é cifrada com AES-256-GCM (`src/data/cifra.ts`). O texto
 |---|---|
 | `MESA10_CHAVE_CREDENCIAL` | A chave atual: 32 bytes em base64 canônico, nunca toda zerada. Cifra e abre. |
 | `MESA10_CHAVE_CREDENCIAL_ID` | O `kid` da chave atual: de 1 a 32 caracteres, só letras, números, `_` e `-`. Padrão `k1`. |
-| `MESA10_CHAVES_ANTERIORES` | As chaves antigas, só para abrir: itens `kid:base64` separados por vírgula. Um item malformado invalida a lista. |
+| `MESA10_CHAVES_ANTERIORES` | As chaves antigas, só para abrir: itens `kid:base64` separados por vírgula. A lista só é lida ao ser usada, ao abrir um texto cifrado com chave antiga; aí, um item malformado invalida a lista inteira. |
 
 Para trocar a chave:
 

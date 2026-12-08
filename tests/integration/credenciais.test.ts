@@ -38,6 +38,16 @@ describe("credencial do Google", () => {
     expect(await lerCredencial(banco.client, loja)).toBe("outro-segredo");
   });
 
+  it.each(["", "   ", "\t\n "])(
+    "recusa segredo vazio ou só com espaços (%j) e mantém o guardado",
+    async (vazio) => {
+      await expect(
+        guardarCredencial(banco.client, loja, vazio),
+      ).rejects.toThrow("A credencial do Google não pode ser vazia.");
+      expect(await lerCredencial(banco.client, loja)).not.toBeNull();
+    },
+  );
+
   it("o banco recusa um segredo gravado sem cifrar", async () => {
     await expect(
       banco.client.query("update credenciais_google set segredo_cifrado = $1", [

@@ -20,7 +20,9 @@ export async function guardarCredencial(
   segredo: string,
 ) {
   const id = idDoEstabelecimento(estabelecimentoId);
-  if (!segredo) throw new Error("A credencial do Google não pode ser vazia.");
+  if (!segredo.trim()) {
+    throw new Error("A credencial do Google não pode ser vazia.");
+  }
   await banco.query(
     `insert into credenciais_google (estabelecimento_id, segredo_cifrado)
      values ($1, $2)

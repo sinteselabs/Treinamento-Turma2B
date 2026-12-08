@@ -51,21 +51,33 @@ describe("root obrigatório e convites", () => {
       papel,
     ]);
 
+  // Transação no cliente compartilhado: se algo falhar no meio, o rollback a fecha e os
+  // próximos testes não rodam dentro dela. Depois de um commit, o rollback só avisa.
+  async function emTransacao(corpo: () => Promise<void>) {
+    await sql("begin");
+    try {
+      await corpo();
+    } finally {
+      await sql("rollback");
+    }
+  }
+
   it("aceita passar o root a outra pessoa na mesma transação", async () => {
     // Ordem obrigatória: rebaixar primeiro, promover depois.
-    await sql("begin");
-    await trocar(c.dono, "convidado");
-    await trocar(c.convidado, "root");
-    await expect(sql("commit")).resolves.toBeDefined();
+    await emTransacao(async () => {
+      await trocar(c.dono, "convidado");
+      await trocar(c.convidado, "root");
+      await expect(sql("commit")).resolves.toBeDefined();
+    });
   });
 
   it("recusa promover antes de rebaixar (índice acessos_um_root)", async () => {
-    await sql("begin");
-    await expect(trocar(c.convidado, "root")).rejects.toMatchObject({
-      code: "23505",
-      constraint: "acessos_um_root",
+    await emTransacao(async () => {
+      await expect(trocar(c.convidado, "root")).rejects.toMatchObject({
+        code: "23505",
+        constraint: "acessos_um_root",
+      });
     });
-    await sql("rollback");
   });
 
   it("recusa um segundo convite pendente, mesmo com outra caixa", async () => {
