@@ -1,19 +1,49 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { exigirUsuario } from "../../../src/auth/sessao";
 import { estabelecimentosDoUsuario } from "../../../src/auth/usuarios";
 import { banco } from "../../../src/data/banco";
-import { Estrutura, MensagemDeVazio, ROTAS } from "../../../src/ui";
+import {
+  COOKIE_DA_CONEXAO,
+  perfisDaConexao,
+} from "../../../src/establishments/conexao";
+import {
+  MENSAGENS,
+  mensagemDoMotivo,
+} from "../../../src/establishments/mensagens";
+import { clienteGoogle } from "../../../src/google/escolher";
+import {
+  Botao,
+  EscolhaUnica,
+  Estrutura,
+  MensagemDeErro,
+  ROTAS,
+} from "../../../src/ui";
 import { sair } from "../../entrar/acoes";
+import { conectarComGoogle, registrarPerfil } from "./acoes";
+import estilos from "./novo.module.css";
 
 export const metadata: Metadata = {
   title: "Registrar estabelecimento · Mesa10",
 };
 
-/** Registrar estabelecimento. Por ora só a estrutura; o registro com o Google chega na 02-02. */
-export default async function RegistrarEstabelecimento() {
+/**
+ * Registrar estabelecimento (UC-01, docs/wireframes.md). Sem conexão, mostra
+ * "Conectar com o Google"; de volta do Google, a lista de perfis da conta.
+ */
+export default async function RegistrarEstabelecimento({
+  searchParams,
+}: {
+  searchParams: Promise<{ [chave: string]: string | string[] | undefined }>;
+}) {
   const usuario = await exigirUsuario();
   const lojas = await estabelecimentosDoUsuario(banco(), usuario.id);
   const atual = lojas[0];
+  const erro = mensagemDoMotivo((await searchParams).erro);
+  const conexao = await perfisDaConexao(banco(), clienteGoogle(), {
+    usuarioId: usuario.id,
+    pendenteId: (await cookies()).get(COOKIE_DA_CONEXAO)?.value,
+  });
 
   return (
     <Estrutura
@@ -25,10 +55,36 @@ export default async function RegistrarEstabelecimento() {
       acaoSair={sair}
     >
       <h1>Registrar estabelecimento</h1>
-      <p>Bem-vindo, {usuario.nome}.</p>
-      <MensagemDeVazio titulo="Conectar com o Google chega em breve">
-        O registro do estabelecimento pelo Google é construído na tarefa 02-02.
-      </MensagemDeVazio>
+      {erro && <MensagemDeErro>{erro}</MensagemDeErro>}
+      {conexao.situacao === "acesso-falhou" && (
+        <MensagemDeErro>{MENSAGENS["acesso-falhou"]}</MensagemDeErro>
+      )}
+      {conexao.situacao === "sem-perfil" && (
+        <MensagemDeErro>{MENSAGENS["sem-perfil"]}</MensagemDeErro>
+      )}
+      {conexao.situacao === "perfis" ? (
+        <form action={registrarPerfil} className={estilos.formulario}>
+          <EscolhaUnica
+            legenda="Qual perfil do Google registrar?"
+            nome="perfil"
+            opcoes={conexao.perfis.map((p) => ({
+              valor: p.id,
+              rotulo: p.titulo,
+            }))}
+            valorInicial={conexao.perfis[0].id}
+          />
+          <Botao type="submit">Registrar estabelecimento</Botao>
+        </form>
+      ) : (
+        <form action={conectarComGoogle} className={estilos.formulario}>
+          <p>
+            Para registrar um estabelecimento, autorize o Mesa10 a acessar o
+            perfil dele no Google Business Profile. O Mesa10 lê as avaliações e
+            publica as respostas; a senha do Google não passa por aqui.
+          </p>
+          <Botao type="submit">Conectar com o Google</Botao>
+        </form>
+      )}
     </Estrutura>
   );
 }
