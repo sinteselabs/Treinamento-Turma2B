@@ -17,12 +17,21 @@ export type Acao =
   /** Perfil do próprio dono, desconectado: troca a credencial (#12). */
   | "reconectar"
   /** Perfil registrado por outra conta: recusa. */
-  | "de-outra-conta";
+  | "de-outra-conta"
+  /** Reconexão pedida, mas o perfil escolhido não é o do estabelecimento: recusa. */
+  | "outro-perfil";
 
+/**
+ * @param alvoId o estabelecimento que o dono pediu para reconectar, quando pediu
+ *   (`?reconectar=<id>`): o perfil escolhido tem de ser o dele.
+ */
 export function escolherAcao(
   existente: EstabelecimentoExistente | null,
   usuarioId: string,
+  alvoId?: string | null,
 ): Acao {
+  if (alvoId && existente?.id.toLowerCase() !== alvoId.toLowerCase())
+    return "outro-perfil";
   if (!existente) return "criar";
   if (existente.rootId !== usuarioId) return "de-outra-conta";
   return existente.situacao === "desconectado" ? "reconectar" : "ja-registrado";

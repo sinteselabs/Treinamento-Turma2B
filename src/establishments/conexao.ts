@@ -26,6 +26,15 @@ export const ROTA_DE_RETORNO = "/google/retorno";
 
 export type MotivoDaConexao = "state-invalido" | "expirada" | "acesso-falhou";
 
+/**
+ * Se o cookie da conexão deve ser apagado depois de um retorno recusado. Só quando a
+ * conexão foi de fato consumida ou venceu: um retorno sem state, ou com ele trocado,
+ * pode vir de um link de outro site e não deve derrubar a conexão de quem está no meio.
+ */
+export function apagarCookieDepoisDe(motivo: MotivoDaConexao): boolean {
+  return motivo !== "state-invalido";
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** O id da conexão amarra os tokens cifrados a ela: não abrem em outra linha. */
