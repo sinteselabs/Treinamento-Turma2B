@@ -1,7 +1,9 @@
 // Única função de autorização: toda rota que lê ou grava dados de um estabelecimento passa aqui.
 import type { ClientBase } from "pg";
+import type { Papel } from "./papel";
 
-export type Papel = "root" | "convidado";
+// Reexportado para quem já importa daqui.
+export type { Papel };
 
 export class AcessoNegado extends Error {
   constructor() {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Papel } from "../access/exigirAcesso";
+import type { Papel } from "../access/papel";
 import { Botao } from "./Botao";
 import { Logo } from "./Logo";
 import { MenuPrincipal } from "./MenuPrincipal";

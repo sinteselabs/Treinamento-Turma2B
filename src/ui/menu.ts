@@ -1,6 +1,6 @@
 // Itens do menu das telas internas e quem vê cada um (FR-12, docs/wireframes.md).
 // Esconder um item não protege a tela: cada rota chama exigirAcesso (src/access/).
-import type { Papel } from "../access/exigirAcesso";
+import type { Papel } from "../access/papel";
 
 export type ItemDoMenu = { rotulo: string; href: string; somenteRoot: boolean };
 

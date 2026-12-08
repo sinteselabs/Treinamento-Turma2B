@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import type { Papel } from "../access/exigirAcesso";
+import type { Papel } from "../access/papel";
 import { itensDoMenu } from "./menu";
 import estilos from "./Estrutura.module.css";
 
