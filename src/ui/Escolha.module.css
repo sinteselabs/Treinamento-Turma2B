@@ -19,6 +19,7 @@
 }
 
 .opcao {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--espaco-3);
@@ -46,6 +47,14 @@
 .rotulo {
   display: block;
   font-weight: var(--peso-forte);
+  cursor: pointer;
+}
+
+/* O rótulo cobre o cartão inteiro: clicar em qualquer parte marca a opção. */
+.rotulo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .descricao {

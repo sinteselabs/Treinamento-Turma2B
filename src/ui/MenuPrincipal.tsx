@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import type { Papel } from "../access/exigirAcesso";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { Papel } from "../access/papel";
 import { itensDoMenu } from "./menu";
 import estilos from "./Estrutura.module.css";
 
@@ -11,6 +12,8 @@ import estilos from "./Estrutura.module.css";
  * fica sempre aberto e o botão some (Estrutura.module.css).
  * `children` (o seletor de estabelecimento) entra entre o botão e a lista, para que a ordem
  * do Tab siga a ordem visual: botão "Menu", seletor, lista (WCAG 1.3.2 e 2.4.3).
+ * Aberto, fecha com Escape e devolve o foco ao botão "Menu".
+ * O item atual vem de `paginaAtual` (usada pela vitrine) ou, sem ela, do endereço da tela.
  */
 export function MenuPrincipal({
   papel,
@@ -24,9 +27,25 @@ export function MenuPrincipal({
   children?: ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
+  const botao = useRef<HTMLButtonElement>(null);
+  const endereco = usePathname();
+  const atualDaTela = paginaAtual ?? endereco;
+
+  useEffect(() => {
+    if (!aberto) return;
+    function aoTeclar(evento: KeyboardEvent) {
+      if (evento.key !== "Escape") return;
+      setAberto(false);
+      botao.current?.focus();
+    }
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, [aberto]);
+
   return (
     <>
       <button
+        ref={botao}
         type="button"
         className={estilos.botaoMenu}
         aria-expanded={aberto}
@@ -46,7 +65,7 @@ export function MenuPrincipal({
       >
         <ul className={estilos.itens}>
           {itensDoMenu(papel).map((item) => {
-            const atual = item.href === paginaAtual;
+            const atual = item.href === atualDaTela;
             return (
               <li key={item.href}>
                 <Link

@@ -1,0 +1,183 @@
+// UC-01 com o Google simulado (02-02): criar conta, conectar com o Google, escolher o
+// perfil e chegar ao Painel do estabelecimento.
+import AxeBuilder from "@axe-core/playwright";
+import { randomUUID } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+import { idSimulado } from "../../src/auth/provedor-simulado";
+import { LOCAL_SIMULADO, TITULO_SIMULADO } from "../../src/google/simulado";
+import { consultar } from "./banco";
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+// Todos usam o mesmo perfil simulado: um teste por vez.
+test.describe.configure({ mode: "serial" });
+
+async function semViolacoes(page: Page) {
+  const resultado = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(resultado.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+}
+
+/** Cria a conta pela caixa de entrada simulada; termina em "Registrar estabelecimento". */
+async function criarConta(page: Page, nome = "Dona E2E") {
+  const email = `e2e-${randomUUID().slice(0, 8)}@exemplo.com`;
+  await page.goto("/entrar?modo=criar");
+  await page.getByLabel("Nome").fill(nome);
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByText("Confira seu e-mail")).toBeVisible();
+  await page.goto("/dev/caixa-de-entrada");
+  await page
+    .getByRole("link", { name: `Entrar no Mesa10 (${email})` })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/estabelecimentos\/novo$/);
+  return idSimulado(email);
+}
+
+const conectar = (page: Page) =>
+  page.getByRole("button", { name: "Conectar com o Google" }).click();
+
+test.beforeEach(async () => {
+  // O banco local é compartilhado entre execuções: o perfil simulado volta a ficar livre.
+  await consultar("delete from estabelecimentos where perfil_google like $1", [
+    "accounts/simulada/%",
+  ]);
+  // Tom padrão provisório, como na carga de desenvolvimento (só se não houver um).
+  await consultar(
+    `insert into tons_de_voz (nome, instrucao, padrao)
+     values ('Cordial (provisório)', 'Responda com cordialidade.', true)
+     on conflict do nothing`,
+  );
+});
+
+test("UC-01: conecta com o Google, escolhe o perfil e chega ao Painel", async ({
+  page,
+}) => {
+  const dono = await criarConta(page);
+  await semViolacoes(page);
+
+  await conectar(page);
+  await expect(page).toHaveURL(/\/dev\/google\/consentimento\?/);
+  await semViolacoes(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+
+  await expect(page).toHaveURL(/\/estabelecimentos\/novo$/);
+  await expect(page.getByLabel(TITULO_SIMULADO)).toBeChecked();
+  await semViolacoes(page);
+  expect(await page.content()).not.toMatch(/simulado-(acesso|renovacao)/);
+  await page.getByRole("button", { name: "Registrar estabelecimento" }).click();
+
+  await expect(page).toHaveURL(/\/painel\?estabelecimento=[0-9a-f-]{36}$/);
+  await expect(page.getByText(TITULO_SIMULADO, { exact: true })).toBeVisible();
+  const linhas = await consultar<{ usuario_id: string; papel: string }>(
+    `select a.usuario_id, a.papel from acessos a
+       join estabelecimentos e on e.id = a.estabelecimento_id
+      where e.perfil_google = $1`,
+    [LOCAL_SIMULADO],
+  );
+  expect(linhas).toEqual([{ usuario_id: dono, papel: "root" }]);
+
+  // A conexão foi usada: a tela volta ao botão de conectar.
+  await page.goto("/estabelecimentos/novo");
+  await expect(
+    page.getByRole("button", { name: "Conectar com o Google" }),
+  ).toBeVisible();
+});
+
+test("negar no Google não registra nada e diz que o acesso falhou", async ({
+  page,
+}) => {
+  await criarConta(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Negar" }).click();
+  await expect(page).toHaveURL(/\/estabelecimentos\/novo\?erro=acesso-falhou$/);
+  await expect(page.getByText("O acesso ao Google falhou.")).toBeVisible();
+  await semViolacoes(page);
+  const linhas = await consultar(
+    "select 1 from estabelecimentos where perfil_google = $1",
+    [LOCAL_SIMULADO],
+  );
+  expect(linhas).toHaveLength(0);
+});
+
+test("retorno com state trocado é recusado", async ({ page }) => {
+  await criarConta(page);
+  await conectar(page);
+  await expect(page).toHaveURL(/\/dev\/google\/consentimento\?/);
+  await page.goto("/google/retorno?code=simulado-codigo&state=trocado");
+  await expect(page).toHaveURL(/\?erro=state-invalido$/);
+  await expect(
+    page.getByText("Não foi possível confirmar que a autorização"),
+  ).toBeVisible();
+});
+
+test("perfil já registrado por outra conta: recusa e avisa", async ({
+  page,
+}) => {
+  const outro = randomUUID();
+  await consultar(
+    `with u as (insert into usuarios (id, nome, email) values ($1, 'Outra', $2) returning id),
+          loja as (insert into estabelecimentos (perfil_google, nome, tom_de_voz_id)
+                   select $3, 'Já registrado', id from tons_de_voz where padrao returning id)
+     insert into acessos (usuario_id, estabelecimento_id, papel)
+     select u.id, loja.id, 'root' from u, loja`,
+    [outro, `${outro}@exemplo.com`, LOCAL_SIMULADO],
+  );
+  await criarConta(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+  await page.getByRole("button", { name: "Registrar estabelecimento" }).click();
+  await expect(
+    page.getByText("já foi registrado por outra conta do Mesa10"),
+  ).toBeVisible();
+  await semViolacoes(page);
+});
+
+test("#12: reconecta um estabelecimento desconectado pela mesma tela", async ({
+  page,
+}) => {
+  await criarConta(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+  await page.getByRole("button", { name: "Registrar estabelecimento" }).click();
+  await expect(page).toHaveURL(/\/painel\?estabelecimento=/);
+  const [antes] = await consultar<{ id: string; segredo: string }>(
+    `update estabelecimentos e set situacao = 'desconectado'
+       from credenciais_google c
+      where c.estabelecimento_id = e.id and e.perfil_google = $1
+     returning e.id, c.segredo_cifrado as segredo`,
+    [LOCAL_SIMULADO],
+  );
+  const tela = `/estabelecimentos/novo?reconectar=${antes.id}`;
+
+  await page.goto("/estabelecimentos/novo");
+  await page
+    .getByRole("link", { name: `Reconectar ${TITULO_SIMULADO}` })
+    .click();
+  await expect(page).toHaveURL(tela);
+  await expect(
+    page.getByRole("heading", { name: `Reconectar ${TITULO_SIMULADO}` }),
+  ).toBeVisible();
+  await semViolacoes(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+
+  await expect(page).toHaveURL(tela);
+  await expect(page.getByLabel(TITULO_SIMULADO)).toBeChecked();
+  await semViolacoes(page);
+  expect(await page.content()).not.toMatch(/simulado-(acesso|renovacao)/);
+  await page.getByRole("button", { name: "Reconectar" }).click();
+
+  await expect(page).toHaveURL(`/painel?estabelecimento=${antes.id}`);
+  const depois = await consultar<{ situacao: string; segredo: string }>(
+    `select e.situacao, c.segredo_cifrado as segredo
+       from estabelecimentos e
+       join credenciais_google c on c.estabelecimento_id = e.id
+      where e.perfil_google = $1`,
+    [LOCAL_SIMULADO],
+  );
+  expect(depois).toHaveLength(1);
+  expect(depois[0].situacao).toBe("conectado");
+  // Cifrada de novo: o texto guardado mudou.
+  expect(depois[0].segredo).not.toBe(antes.segredo);
+});

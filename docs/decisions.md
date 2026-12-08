@@ -110,3 +110,33 @@
 - **Fontes:** revisão do PR #32 e issue #33.
 - **Situação:** decided
 - **A testar:** Na 05-01, tratar o reenvio de um convite pendente.
+
+## D-012 · HTTP do Google com `fetch` nativo
+
+- **Decisão:** O cliente do Google (02-01) faz os pedidos HTTP com o `fetch` nativo do Node, sem biblioteca nova.
+- **Motivo:** São poucas chamadas REST (OAuth, contas, locais, avaliações e resposta), o módulo fica pequeno e fácil de simular (o `fetch` é trocado nos testes), e não entra um `package-lock.json` grande.
+- **Alternativas:** `googleapis`; `google-auth-library` só para o OAuth.
+- **Decidido por:** Ivin · **Data:** 2026-12-08
+- **Fontes:** issue #10 e `docs/specs/02-01-cliente-google-e-google-simulado.md`.
+- **Situação:** decided
+- **A testar:** O contrato contra o Google real, quando T-001 for aprovado.
+
+## D-013 · Conexão com o Google pendente numa tabela temporária
+
+- **Decisão:** O `state` do OAuth (só o hash SHA-256) e os tokens recebidos do Google (cifrados com `src/data/cifra.ts`, com `kid`, D-010) ficam na tabela `conexoes_google_pendentes` até o dono escolher o perfil. Cada linha é ligada ao usuário da sessão, vale 10 minutos, é usada uma única vez e perde os tokens ao ser usada; as vencidas são apagadas quando uma nova conexão começa. O cookie (httpOnly, secure, sameSite=lax, 10 minutos) guarda só o id opaco da linha. RLS ligado sem política, como nas outras tabelas.
+- **Motivo:** O registro tem dois passos (autorizar no Google e escolher o perfil) e os tokens não podem ir ao navegador. No banco, o uso único e a ligação ao usuário são garantidos por consulta, e os tokens ficam cifrados como a credencial.
+- **Alternativas:** Guardar `state` e tokens num cookie cifrado; guardar na memória do servidor (não serve na Vercel, que roda várias instâncias).
+- **Decidido por:** Ivin · **Data:** 2026-12-08
+- **Fontes:** issue #11 e `docs/specs/02-02-cadastro-do-estabelecimento-com-oauth.md`.
+- **Situação:** decided
+- **A testar:** O fluxo com o Google real, quando T-001 for aprovado, incluindo o endereço de retorno cadastrado no cliente OAuth.
+
+## D-014 · 403 do Google só vale revogação com motivo de autorização
+
+- **Decisão:** Um 403 do Google vira `credencial-revogada` (e pode desconectar o estabelecimento) só quando o `ErrorInfo` em `error.details` traz `ACCESS_TOKEN_SCOPE_INSUFFICIENT` ou `ACCESS_TOKEN_EXPIRED`. Os demais 403 (`SERVICE_DISABLED`, falta de permissão no local, corpo sem motivo) viram `sem-permissao`, que não desconecta e não é temporário. 401 e `invalid_grant` continuam `credencial-revogada`.
+- **Motivo:** API desabilitada ou falta de permissão no local não se resolvem com uma nova autorização; desconectar nesses casos faria a recepção periódica (02-04) pedir ao *root* uma reconexão que não adianta.
+- **Alternativas:** Manter todo 403 como revogação e documentar o risco.
+- **Decidido por:** Ivin · **Data:** 2026-12-08
+- **Fontes:** issue #45, revisão do PR #43.
+- **Situação:** decided
+- **A testar:** O corpo real dos 403 da Google Business Profile API, quando T-001 for aprovado.

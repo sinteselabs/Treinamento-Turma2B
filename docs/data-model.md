@@ -13,6 +13,7 @@
 | Acesso | Que usuário entra em que estabelecimento, como *root* ou convidado | Um por usuário e estabelecimento |
 | Convite | O convite de um *root* para um e-mail ver as métricas | Poucos por estabelecimento |
 | Credencial do Google | O acesso à Google Business Profile API de um estabelecimento | Uma por estabelecimento |
+| Conexão com o Google pendente | A autorização do Google em andamento, até o dono escolher o perfil (D-013) | Poucas, cada uma vale 10 minutos |
 | Tom de voz | Cada tom pré-definido que a IA pode usar | Poucos, definidos pela equipe |
 | Avaliação | Estrelas, texto, nome do autor e data de uma avaliação do Google | De 50 a 100 por semana (ponto 6 sobre ser por estabelecimento), guardadas por 90 dias |
 | Resposta | O texto respondido e publicado, com o tom usado | Uma por avaliação respondida |
@@ -29,6 +30,7 @@ Usuário ──< Acesso >── Estabelecimento ──1:1── Credencial do Go
    │                        └──< Avaliação ──0..1── Resposta
    │
    ├──< Convite (para um Estabelecimento)
+   ├──< Conexão com o Google pendente   (dura 10 minutos, D-013)
    └──< Assinatura ──< Pagamento   (fora da primeira versão, D-006)
 Uso de IA: um registro por mês, para a aplicação toda
 ```
@@ -84,6 +86,21 @@ Uso de IA: um registro por mês, para a aplicação toda
 
 **Quando um é apagado:** apagada com o estabelecimento, ou quando o *root* a troca. (deduzido)
 **Dados pessoais:** o cliente a classificou como dado pessoal. Como será protegida é decisão da arquitetura.
+
+## Conexão com o Google pendente
+
+Tabela `conexoes_google_pendentes` (02-02, D-013). Guarda o fluxo OAuth entre o clique em "Conectar com o Google" e a escolha do perfil.
+
+| Campo | O que é | Obrigatório | Regra |
+|---|---|---|---|
+| usuário | Quem iniciou a conexão (o da sessão) | sim | Só esse usuário conclui a conexão |
+| hash do `state` | SHA-256 do `state` do OAuth | sim | Único. O `state` em claro nunca é gravado |
+| tokens cifrados | Tokens recebidos do Google, cifrados como a credencial (`v1.<kid>...`, D-010; o contexto da cifra é o id da conexão) | não | Preenchido no retorno do Google; apagado ao usar |
+| expira em | Fim da validade | sim | 10 minutos depois da criação |
+| usada em | Quando foi usada (registro, recusa ou falha) | não | Usada uma única vez; usada não guarda tokens |
+
+**Quando um é apagado:** retenção curta. Os tokens somem ao registrar o estabelecimento, quando o Google recusa o acesso ou quando a conta não tem perfil. A linha vencida, usada ou não, é apagada quando qualquer usuário inicia uma nova conexão. Apagar o usuário apaga as conexões dele.
+**Dados pessoais:** nenhum além do vínculo com o usuário; os tokens são segredo (ver `data-classification.md`).
 
 ## Avaliação
 
@@ -149,6 +166,7 @@ Campos que o banco preenche e que não aparecem nas tabelas acima:
 | usuários, estabelecimentos, acessos, convites | `criado_em` | Quando o registro foi criado |
 | respostas | `criada_em` | Quando a resposta foi gerada |
 | credenciais do Google | `atualizada_em` | Quando a credencial foi gravada ou trocada pela última vez |
+| conexões com o Google pendentes | `criada_em` | Quando a conexão começou |
 | tons de voz | `padrao` | Marca o tom usado até o *root* escolher outro. Só um tom pode ser o padrão. |
 
 Textos obrigatórios (nome e e-mail do usuário, nome e instrução do tom, e-mail do convite) não aceitam valor vazio nem só com espaços.

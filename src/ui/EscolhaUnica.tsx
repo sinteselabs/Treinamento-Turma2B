@@ -33,7 +33,9 @@ export function EscolhaUnica({
         {opcoes.map((opcao) => {
           const id = `${nome}-${opcao.valor}`;
           return (
-            <label key={opcao.valor} htmlFor={id} className={estilos.opcao}>
+            // O <label> envolve só o rótulo: o nome é o rótulo e a descrição entra como
+            // descrição. O cartão inteiro continua clicável (.rotulo::after em Escolha.module.css).
+            <div key={opcao.valor} className={estilos.opcao}>
               <input
                 id={id}
                 type="radio"
@@ -41,23 +43,21 @@ export function EscolhaUnica({
                 value={opcao.valor}
                 className={estilos.radio}
                 {...marcacao(opcao.valor, valor, valorInicial, aoMudar)}
-                // O nome é só o rótulo; a descrição entra como descrição.
-                aria-labelledby={`${id}-rotulo`}
                 aria-describedby={
                   opcao.descricao ? `${id}-descricao` : undefined
                 }
               />
               <span>
-                <span id={`${id}-rotulo`} className={estilos.rotulo}>
+                <label htmlFor={id} className={estilos.rotulo}>
                   {opcao.rotulo}
-                </span>
+                </label>
                 {opcao.descricao && (
                   <span id={`${id}-descricao`} className={estilos.descricao}>
                     {opcao.descricao}
                   </span>
                 )}
               </span>
-            </label>
+            </div>
           );
         })}
       </div>

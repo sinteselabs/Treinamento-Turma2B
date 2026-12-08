@@ -122,6 +122,8 @@ export function criarProvedorSimulado(opcoes: Opcoes = {}): ProvedorSimulado {
       const corpo = Buffer.from(JSON.stringify(sessao)).toString("base64url");
       pote.set(COOKIE_SIMULADO, `${corpo}.${assinar(corpo)}`, {
         httpOnly: true,
+        // Navegadores aceitam cookie secure em http://localhost (os testes ponta a ponta).
+        secure: true,
         sameSite: "lax",
         path: "/",
         maxAge: Math.floor(duracaoDaSessao / 1000),
@@ -137,7 +139,13 @@ export function criarProvedorSimulado(opcoes: Opcoes = {}): ProvedorSimulado {
     },
 
     async sair(pote) {
-      pote.set(COOKIE_SIMULADO, "", { path: "/", maxAge: 0 });
+      pote.set(COOKIE_SIMULADO, "", {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
     },
   };
 }

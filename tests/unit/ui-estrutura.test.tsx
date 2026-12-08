@@ -6,10 +6,17 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Estrutura, ITENS_DO_MENU, ROTAS, itensDoMenu } from "../../src/ui";
 
-afterEach(cleanup);
+// Endereço da tela que usePathname() devolve nos testes.
+const navegacao = vi.hoisted(() => ({ endereco: null as string | null }));
+vi.mock("next/navigation", () => ({ usePathname: () => navegacao.endereco }));
+
+afterEach(() => {
+  cleanup();
+  navegacao.endereco = null;
+});
 
 const lojas = [
   { id: "a", nome: "Loja A" },
@@ -128,6 +135,106 @@ describe("estrutura das telas", () => {
     expect(botao.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(botao);
     expect(botao.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("sem paginaAtual, marca o item pelo endereço da tela", () => {
+    navegacao.endereco = ROTAS.tomDaIa;
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    const atual = screen.getByRole("link", { name: "Tom da IA", hidden: true });
+    expect(atual.getAttribute("aria-current")).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "Painel", hidden: true })
+        .hasAttribute("aria-current"),
+    ).toBe(false);
+  });
+
+  it("paginaAtual vale mais que o endereço da tela", () => {
+    navegacao.endereco = ROTAS.tomDaIa;
+    render(
+      <Estrutura
+        estabelecimentos={lojas}
+        estabelecimentoAtual="a"
+        papel="root"
+        paginaAtual={ROTAS.painel}
+      >
+        <p>x</p>
+      </Estrutura>,
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "Painel", hidden: true })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "Tom da IA", hidden: true })
+        .hasAttribute("aria-current"),
+    ).toBe(false);
+  });
+
+  it("Escape fecha o menu aberto e devolve o foco ao botão Menu", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    const botao = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(botao);
+    const painel = screen.getByRole("link", { name: "Painel", hidden: true });
+    painel.focus();
+    fireEvent.keyDown(painel, { key: "Escape" });
+    expect(botao.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(botao);
+  });
+
+  it("outras teclas não fecham o menu", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    const botao = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(botao);
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(botao.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  // acaoSair e o botão "Sair" vieram da 01-04 (#9), não da 01-03.
+  it("com acaoSair, o menu tem o botão Sair num formulário", () => {
+    const sair = vi.fn(async () => {});
+    render(
+      <Estrutura
+        estabelecimentos={lojas}
+        estabelecimentoAtual="a"
+        papel="convidado"
+        acaoSair={sair}
+      >
+        <p>x</p>
+      </Estrutura>,
+    );
+    const menu = screen.getByRole("navigation", { name: "Menu principal" });
+    const botaoSair = within(menu).getByRole("button", {
+      name: "Sair",
+      hidden: true,
+    });
+    expect(botaoSair.getAttribute("type")).toBe("submit");
+    expect(botaoSair.closest("form")).not.toBeNull();
+  });
+
+  it("sem acaoSair, o menu não tem Sair", () => {
+    render(
+      <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
+        <p>x</p>
+      </Estrutura>,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Sair", hidden: true }),
+    ).toBeNull();
   });
 
   it("com mais de um estabelecimento, troca por seletor e botão Abrir", () => {
