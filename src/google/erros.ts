@@ -7,6 +7,7 @@ export type TipoDeErroGoogle =
   | "limite-de-uso"
   | "indisponivel"
   | "nao-encontrado"
+  | "sem-permissao"
   | "inesperado";
 
 const MENSAGENS: Record<TipoDeErroGoogle, string> = {
@@ -15,6 +16,8 @@ const MENSAGENS: Record<TipoDeErroGoogle, string> = {
   "limite-de-uso": "O limite de uso da API do Google foi atingido.",
   indisponivel: "O Google está indisponível no momento.",
   "nao-encontrado": "O Google não encontrou o recurso pedido.",
+  "sem-permissao":
+    "O Google negou o pedido: a API não está habilitada ou falta permissão no local.",
   inesperado: "O Google recusou o pedido.",
 };
 
@@ -37,14 +40,38 @@ export class ErroGoogle extends Error {
   }
 }
 
-/** Corpo de erro do Google: `{ error: { status } }` nas APIs, `{ error: "invalid_grant" }` no OAuth. */
+/**
+ * Corpo de erro do Google: `{ error: { status, details } }` nas APIs, `{ error: "invalid_grant" }`
+ * no OAuth. `details` traz o `ErrorInfo` com o `reason` (por exemplo `SERVICE_DISABLED`).
+ */
 type CorpoDeErro = {
-  error?: string | { status?: string; code?: number };
+  error?:
+    | string
+    | { status?: string; code?: number; details?: { reason?: unknown }[] };
 };
+
+/**
+ * Motivos de 403 que só uma nova autorização resolve (D-014, #45). Os outros 403 (API
+ * desabilitada, sem permissão no local) viram `sem-permissao` e não desconectam.
+ */
+const REVOGACAO_NO_403 = new Set([
+  "ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+  "ACCESS_TOKEN_EXPIRED",
+]);
+
+function motivos(corpo: CorpoDeErro | null): string[] {
+  const erro = corpo?.error;
+  if (!erro || typeof erro === "string" || !Array.isArray(erro.details))
+    return [];
+  return erro.details
+    .map((d) => d?.reason)
+    .filter((r): r is string => typeof r === "string");
+}
 
 /** Converte uma resposta HTTP de erro do Google no tipo próprio. */
 export function erroDaResposta(status: number, corpo: unknown): ErroGoogle {
-  const erro = (corpo as CorpoDeErro | null)?.error;
+  const c = corpo as CorpoDeErro | null;
+  const erro = c?.error;
   const codigo = typeof erro === "string" ? erro : erro?.status;
   const detalhe = codigo ? `${status} ${codigo}` : String(status);
 
@@ -53,7 +80,9 @@ export function erroDaResposta(status: number, corpo: unknown): ErroGoogle {
   if (status === 429 || codigo === "RESOURCE_EXHAUSTED")
     return new ErroGoogle("limite-de-uso", detalhe, status);
   if (status === 403)
-    return new ErroGoogle("credencial-revogada", detalhe, status);
+    return motivos(c).some((m) => REVOGACAO_NO_403.has(m))
+      ? new ErroGoogle("credencial-revogada", detalhe, status)
+      : new ErroGoogle("sem-permissao", detalhe, status);
   if (status === 404) return new ErroGoogle("nao-encontrado", detalhe, status);
   if (status >= 500) return new ErroGoogle("indisponivel", detalhe, status);
   return new ErroGoogle("inesperado", detalhe, status);

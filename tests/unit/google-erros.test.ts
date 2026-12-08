@@ -1,11 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { erroDaResposta, erroDeRede, ErroGoogle } from "../../src/google/erros";
 
+/** 403 no formato das APIs do Google, com o `ErrorInfo` em `details` (#45). */
+function negado(reason: string) {
+  return {
+    error: {
+      code: 403,
+      status: "PERMISSION_DENIED",
+      details: [
+        { "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason },
+      ],
+    },
+  };
+}
+
 describe("mapeamento de erros do Google", () => {
   it.each([
     [400, { error: "invalid_grant" }, "credencial-revogada"],
     [401, { error: { status: "UNAUTHENTICATED" } }, "credencial-revogada"],
-    [403, { error: { status: "PERMISSION_DENIED" } }, "credencial-revogada"],
+    [403, { error: { status: "PERMISSION_DENIED" } }, "sem-permissao"],
+    [403, negado("SERVICE_DISABLED"), "sem-permissao"],
+    [403, negado("ACCESS_TOKEN_SCOPE_INSUFFICIENT"), "credencial-revogada"],
+    [403, negado("ACCESS_TOKEN_EXPIRED"), "credencial-revogada"],
+    [
+      403,
+      { error: { status: "PERMISSION_DENIED", details: "x" } },
+      "sem-permissao",
+    ],
     [429, { error: { status: "RESOURCE_EXHAUSTED" } }, "limite-de-uso"],
     [403, { error: { status: "RESOURCE_EXHAUSTED" } }, "limite-de-uso"],
     [404, { error: { status: "NOT_FOUND" } }, "nao-encontrado"],
@@ -28,6 +49,7 @@ describe("mapeamento de erros do Google", () => {
     expect(new ErroGoogle("indisponivel").temporario).toBe(true);
     expect(new ErroGoogle("credencial-revogada").temporario).toBe(false);
     expect(new ErroGoogle("nao-encontrado").temporario).toBe(false);
+    expect(new ErroGoogle("sem-permissao").temporario).toBe(false);
   });
 
   it("a mensagem não repete o corpo da resposta", () => {
