@@ -104,17 +104,28 @@ export async function concluirEntrada(
   if (!doProvedor) return { ok: false, motivo: "link-invalido" };
 
   const email = normalizarEmail(doProvedor.email);
+  const recusar = async (motivo: "sem-conta" | "conta-divergente") => {
+    registrar("entrada recusada", { motivo, email });
+    await provedor.sair(pote);
+    return { ok: false as const, motivo };
+  };
+
   if (!(await buscarUsuarioPorId(banco, doProvedor.id))) {
-    const outro = await buscarUsuarioPorEmail(banco, email);
-    const nome = doProvedor.nome?.trim();
-    const motivo = outro ? "conta-divergente" : !nome ? "sem-conta" : null;
-    if (motivo) {
-      registrar("entrada recusada", { motivo, email });
-      await provedor.sair(pote);
-      return { ok: false, motivo };
+    if (await buscarUsuarioPorEmail(banco, email)) {
+      return recusar("conta-divergente");
     }
-    await criarUsuario(banco, { id: doProvedor.id, nome: nome!, email });
-    registrar("conta criada", { email });
+    // O nome vem do provedor (user_metadata no Supabase): passa pela mesma validação do
+    // formulário. Sem nome válido, não há conta a criar.
+    const nome = (doProvedor.nome ?? "").trim();
+    if (validarEntrada("criar", { nome, email }).nome) {
+      return recusar("sem-conta");
+    }
+    if (await criarUsuario(banco, { id: doProvedor.id, nome, email })) {
+      registrar("conta criada", { email });
+    } else if (!(await buscarUsuarioPorId(banco, doProvedor.id))) {
+      // Não gravou e o id não existe: o e-mail ganhou conta com outro id no meio.
+      return recusar("conta-divergente");
+    }
   }
 
   const lojas = await estabelecimentosDoUsuario(banco, doProvedor.id);

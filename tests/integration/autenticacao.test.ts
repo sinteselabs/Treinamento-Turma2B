@@ -163,6 +163,71 @@ describe("entrar e criar conta", () => {
     expect(await provedor.usuario(pote)).toBe(null);
   });
 
+  describe("confirmação com o usuário que o provedor devolve", () => {
+    // Provedor que confirma sempre o mesmo usuário, como o Supabase com user_metadata.
+    function provedorFixo(usuario: {
+      id: string;
+      email: string;
+      nome?: string;
+    }) {
+      const saidas: string[] = [];
+      return {
+        saidas,
+        provedor: {
+          ...provedor,
+          confirmar: async () => usuario,
+          sair: async () => {
+            saidas.push(usuario.id);
+          },
+        },
+      };
+    }
+    const confirmar = (p: ReturnType<typeof provedorFixo>["provedor"]) =>
+      concluirEntrada(banco.client, p, poteEmMemoria(), new URLSearchParams());
+    const existe = async (id: string) =>
+      (await banco.client.query("select 1 from usuarios where id = $1", [id]))
+        .rowCount;
+
+    it("conta-divergente: o e-mail já tem conta com outro id", async () => {
+      const id = "00000000-0000-4000-8000-000000000001";
+      const f = provedorFixo({ id, email: "ANA@exemplo.com", nome: "Ana" });
+      expect(await confirmar(f.provedor)).toEqual({
+        ok: false,
+        motivo: "conta-divergente",
+      });
+      expect(f.saidas).toEqual([id]);
+      expect(await existe(id)).toBe(0);
+    });
+
+    it.each([
+      ["sem nome", undefined],
+      ["nome só com espaços", "   "],
+      ["nome acima de 120 caracteres", "a".repeat(121)],
+    ])("sem-conta: %s no provedor não cria usuário", async (_caso, nome) => {
+      const id = "00000000-0000-4000-8000-000000000002";
+      const f = provedorFixo({ id, email: "novo@exemplo.com", nome });
+      expect(await confirmar(f.provedor)).toEqual({
+        ok: false,
+        motivo: "sem-conta",
+      });
+      expect(f.saidas).toEqual([id]);
+      expect(await existe(id)).toBe(0);
+    });
+
+    it("dois confirmes simultâneos do mesmo usuário novo criam uma conta só", async () => {
+      const id = "00000000-0000-4000-8000-000000000003";
+      const f = provedorFixo({ id, email: "par@exemplo.com", nome: "Par" });
+      // O cliente enfileira as consultas intercaladas: as duas buscas pelo id rodam antes
+      // dos dois inserts, e o segundo insert encontra a conta já gravada.
+      const resultados = await Promise.all([
+        confirmar(f.provedor),
+        confirmar(f.provedor),
+      ]);
+      expect(resultados.map((r) => r.ok)).toEqual([true, true]);
+      expect(await existe(id)).toBe(1);
+    });
+  });
+
   it("falha do provedor vira aviso, sem detalhe técnico", async () => {
     const quebrado = {
       ...provedor,

@@ -32,14 +32,19 @@ export async function buscarUsuarioPorId(
   return rows[0] ?? null;
 }
 
+/**
+ * Cria o usuário; se já existe (outra confirmação simultânea gravou antes, ou o e-mail já
+ * tem conta), não faz nada. Devolve true só quando gravou.
+ */
 export async function criarUsuario(
   banco: Banco,
   usuario: UsuarioDoSistema,
-): Promise<void> {
-  await banco.query(
-    "insert into usuarios (id, nome, email) values ($1, $2, $3)",
+): Promise<boolean> {
+  const { rowCount } = await banco.query(
+    "insert into usuarios (id, nome, email) values ($1, $2, $3) on conflict do nothing",
     [usuario.id, usuario.nome, usuario.email],
   );
+  return rowCount === 1;
 }
 
 /** Os estabelecimentos que o usuário pode abrir, com o papel em cada um, por nome. */
