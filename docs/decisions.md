@@ -99,6 +99,7 @@
 - **Fontes:** revisão do PR #32 e issue #33.
 - **Situação:** decided
 - **A testar:** Uma troca de chave completa, com a recifragem das credenciais antigas.
+- **Ajuste (Ivin, 2026-12-04, #34):** as chaves antigas ficam em `MESA10_CHAVES_ANTERIORES` (itens `kid:base64` separados por vírgula), como foi implementado. O nome `MESA10_CHAVES_CREDENCIAL_ANTIGAS`, da #33, está substituído. O `kid` tem de 1 a 32 caracteres e entra no AAD, junto do estabelecimento. O procedimento de rotação está em `docs/architecture.md`.
 
 ## D-011 · Convites sem repetição
 

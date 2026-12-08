@@ -1,0 +1,83 @@
+.grafico {
+  margin: 0;
+  padding: var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.titulo {
+  margin-bottom: var(--espaco-3);
+  font-weight: var(--peso-forte);
+}
+
+/* Uma grade só, para as barras de todas as linhas começarem no mesmo ponto. */
+.desenho {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-p);
+}
+
+.linha {
+  display: contents;
+}
+
+.rotulo {
+  white-space: nowrap;
+}
+
+.barra {
+  width: 100%;
+  height: var(--largura-barra);
+  appearance: none;
+  border: 0;
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  accent-color: var(--cor-primaria);
+}
+
+.barra::-webkit-progress-bar {
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+}
+
+.barra::-webkit-progress-value {
+  background: var(--cor-primaria);
+  border-radius: var(--raio);
+}
+
+.barra::-moz-progress-bar {
+  background: var(--cor-primaria);
+  border-radius: var(--raio);
+}
+
+.valor {
+  text-align: right;
+  font-weight: var(--peso-forte);
+}
+
+.tabela {
+  margin-top: var(--espaco-3);
+}
+
+.tabela summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--cor-primaria);
+  font-weight: var(--peso-forte);
+  cursor: pointer;
+}
+
+.tabela table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espaco-2);
+  border-bottom: var(--borda-fina) solid var(--cor-borda);
+  text-align: left;
+}

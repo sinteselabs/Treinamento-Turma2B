@@ -8,7 +8,7 @@ Faz valer os prazos de D-005: uma rotina diária apaga avaliações e respostas 
 
 ## O que não faz
 
-- O que acontece com os estabelecimentos de um *root* que exclui a conta: ponto 13, depende do cliente. Até a resposta, a exclusão é recusada enquanto a pessoa for *root* de algum estabelecimento, com o motivo na tela (deduzido).
+- O que acontece com os estabelecimentos de um *root* que exclui a conta: ponto 13, depende do cliente. Até a resposta, a exclusão é recusada enquanto a pessoa for *root* de algum estabelecimento, com o motivo na tela (deduzido). Se o cliente optar por transferir o *root*, a ordem é rebaixar primeiro e promover depois, na mesma transação (ver spec 02-02, ajuste de 2026-12-04).
 - Prazo de backups e pedidos de titulares: ponto 15, depende do cliente.
 
 ## Concluído quando

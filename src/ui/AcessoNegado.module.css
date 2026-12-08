@@ -1,0 +1,15 @@
+.tela {
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-primaria);
+  border-radius: var(--raio);
+  font-weight: var(--peso-forte);
+}

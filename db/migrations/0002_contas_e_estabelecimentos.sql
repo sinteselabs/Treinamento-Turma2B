@@ -2,8 +2,8 @@
 create table usuarios (
   -- É o id do usuário no Supabase Auth, sem chave estrangeira (D-009).
   id uuid primary key,
-  nome text not null,
-  email text not null,
+  nome text not null check (nome ~ '\S'),
+  email text not null check (email ~ '\S'),
   criado_em timestamptz not null default now()
 );
 -- O e-mail é único sem diferenciar maiúsculas de minúsculas.
@@ -11,8 +11,8 @@ create unique index usuarios_email_unico on usuarios (lower(email));
 
 create table tons_de_voz (
   id uuid primary key default gen_random_uuid(),
-  nome text not null unique,
-  instrucao text not null,
+  nome text not null unique check (nome ~ '\S'),
+  instrucao text not null check (instrucao ~ '\S'),
   padrao boolean not null default false
 );
 create unique index tons_de_voz_um_padrao on tons_de_voz (padrao) where padrao;

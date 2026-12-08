@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-03T22:20:39Z
+updated: 2026-12-07T03:49:15Z
 updated_by: Claude
 ---
 
@@ -147,6 +147,10 @@ O primeiro incremento registra estabelecimentos e recebe avaliações. Todo PR t
 
 A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases e 18 tarefas, com uma spec cada em `docs/specs/`. As antigas 01-02 (cadastro e OAuth) e 01-03 (recepção) viraram 02-02 e 02-04; nenhuma tinha começado. A nova 01-03 é o design system e a 01-04 é a autenticação. Cada spec gera uma ou mais issues no GitHub (seção "Divisão em issues" quando a spec é grande). D-007 decidida por Erick: Supabase Auth com link por e-mail.
 
+### plan · Execução das issues (2026-12-04 a 2026-12-06)
+
+Eduardo definiu: no máximo 200 linhas por commit e no mínimo 3 issues por PR (regra 8 do `AGENTS.md`). Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do GitHub ou o "Necessita" do texto cita uma issue aberta, e que issues bloqueadas não são feitas. A #7 (01-03a), a #8 (01-03b) e a #9 (01-04) foram feitas como exceções autorizadas por ele. A #5 continua aberta: a Vercel segue pendente.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -171,4 +175,4 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 01-02 (#6) foi implementada e foi revisada no PR #32, com alterações solicitadas; as correções (#33) foram feitas e aguardam nova revisão por Ivin. A 01-01d (#5) está parcial: o Supabase de teste existe em `sa-east-1` no plano Free; falta a Vercel. As entregas das issues #2 a #6 estão na branch `feat/01-01-base-do-projeto` (PR #32). Próximo passo: nova revisão e concluir a Vercel (#5).
+Nenhuma pergunta de planejamento pendente. A #34 (correções da 01-02), a 01-03 (#7, #8) e a 01-04 (#9) estão num PR único, o #39, que substitui os #35, #36, #37 e #38. A 01-04 usa o provedor simulado até o projeto Supabase existir. O #39 aguarda revisão por alguém além de Eduardo. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar o #39. O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.

@@ -58,8 +58,20 @@ Quem já tinha aplicado `0002` e `0003` no banco local precisa recriá-lo: `dock
 
 **Pendente:** revisão do esquema com Ivin, campo a campo com `docs/data-model.md`, antes do merge. Assinatura e pagamento ficaram de fora (D-006).
 
+**Complementos da segunda revisão (#34), 2026-12-04:**
+
+- Ajuste de nome (Ivin, 2026-12-04): as chaves antigas ficam em `MESA10_CHAVES_ANTERIORES`, como implementado; o nome `MESA10_CHAVES_CREDENCIAL_ANTIGAS` da #33 está substituído (D-010).
+- Esquema, editado em `0002` e `0003` (ainda não aplicadas no Supabase): `usuarios.nome`, `usuarios.email`, `tons_de_voz.nome` e `tons_de_voz.instrucao` não aceitam texto vazio ou só com espaços; `segredo_cifrado` exige `kid` de 1 a 32 caracteres, iv com 16, tag com 22 e dados não vazios.
+- `cifra.ts`: recusa chave fora do base64 canônico ou toda zerada, a atual e as anteriores, e lista de anteriores malformada; o `kid` tem de 1 a 32 caracteres e entra no AAD. Credenciais gravadas antes deste ajuste não abrem mais, e nenhuma real foi gravada.
+- `credenciais.ts`: recusa id de estabelecimento que não é UUID antes do banco, e segredo vazio.
+- Testes novos em `tests/integration/validacoes.test.ts` e `tests/unit/cifra.test.ts`; `regras.test.ts` cria uma loja por teste e `criarCenario` usa nomes únicos.
+- Documentação: rotação da chave em `docs/architecture.md`; Assinatura e Pagamento fora da primeira versão e campos de apoio em `docs/data-model.md`; ordem de transferência do *root* nas specs 02-02 e 05-02.
+- Opcionais registrados em `docs/architecture.md`, sem mudança: o gatilho do *root* continua sem `security definer` até a escolha de um papel próprio, e o risco do `TRUNCATE acessos` é aceito.
+
+Quem já tinha o banco local precisa recriá-lo de novo: `docker compose down -v`, `npm run db:up` e `npm run db:migrate`.
+
 ## Como testar
 
 1. `npm ci`, copiar `.env.example` para `.env.local` e `npm run db:up`.
 2. `npm run db:migrate` e `npm run db:seed` (pode repetir).
-3. `npm test`: 20 testes unitários, 34 de integração e 1 de ponta a ponta passam.
+3. `npm test`: 39 testes unitários, 55 de integração e 1 de ponta a ponta passam.
