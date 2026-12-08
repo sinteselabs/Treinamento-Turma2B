@@ -8,8 +8,8 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-07T03:49:15Z
-updated_by: Claude
+updated: 2026-12-08T04:00:00Z
+updated_by: Claude (Playmaker, a pedido do Ivin)
 ---
 
 # Project state
@@ -151,6 +151,10 @@ A pessoa usuária pediu as tarefas do MVP inteiro. O plano passou a ter 5 fases 
 
 Eduardo definiu: no máximo 200 linhas por commit e no mínimo 3 issues por PR (regra 8 do `AGENTS.md`). Eduardo definiu que uma issue está bloqueada quando o campo "blocked-by" do GitHub ou o "Necessita" do texto cita uma issue aberta, e que issues bloqueadas não são feitas. A #7 (01-03a), a #8 (01-03b) e a #9 (01-04) foram feitas como exceções autorizadas por ele. A #5 continua aberta: a Vercel segue pendente.
 
+### plan · Execução das issues #41, #10, #11 e #12 (2026-12-08)
+
+Ivin pediu a execução da #41 (ajustes de baixa gravidade da revisão do PR #39, sobre #34, #7, #8 e #9), da #10 (02-01, cliente Google e Google simulado), da #11 (02-02a, fluxo OAuth e registro do estabelecimento) e da #12 (02-02b, reconexão de estabelecimento desconectado). Com isso, as specs 02-01 e 02-02 estão concluídas: o dono registra e reconecta estabelecimentos pelo OAuth contra o Google simulado (`MESA10_GOOGLE=simulado`, consentimento em `/dev/google/consentimento`). Ivin decidiu D-012 (HTTP do Google com `fetch` nativo, sem dependência nova) e D-013 (o `state` do OAuth e os tokens recebidos do Google ficam numa tabela temporária, `conexoes_google_pendentes`, até a escolha do perfil). O trabalho foi feito por uma execução paralela do Playmaker (run `b20261208-025949`), um worker por issue, com commits de até 200 linhas, e tudo vai num PR único da branch `feat/41-10-11-12-google-oauth` para a `main`. Ivin decidiu também que o tom padrão em produção fica para a 03-01, por migração, antes do deploy. As escolhas que os agentes fizeram e que pedem confirmação estão nos diários `.blueprint/journal/sessions/2026-12-08-*`.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -164,6 +168,8 @@ Eduardo definiu: no máximo 200 linhas por commit e no mínimo 3 issues por PR (
 - D-009 · Id do usuário vem do Supabase Auth · decided
 - D-010 · Identificador de chave na credencial cifrada · decided
 - D-011 · Convites sem repetição · decided
+- D-012 · HTTP do Google com `fetch` nativo · decided
+- D-013 · Conexão com o Google pendente numa tabela temporária · decided
 
 ## Open points
 
@@ -172,7 +178,10 @@ Eduardo definiu: no máximo 200 linhas por commit e no mínimo 3 issues por PR (
 - Perfil no Google Business Profile em cada estabelecimento: não confirmado. Depende do cliente.
 - Aprovação da Google Business Profile API e requisitos da tela OAuth; pode afetar o prazo. Depende de teste e do Google.
 - Pontos 10, 11, 17, 18 e 19 (tons, avaliações só com estrelas, aumento drástico, "respondidos", convites). Dependem do cliente; ver `docs/plan.md`.
+- Tom padrão em produção: hoje só `db/seed.mjs` cria o tom padrão, e o registro de estabelecimento falha sem ele. Decidido por Ivin (2026-12-08): a 03-01 cria o tom padrão por migração, antes do deploy (registrado em `docs/specs/03-01-tons-de-voz-e-tela-tom-da-ia.md`).
+- 401 e 403 do Google viram `credencial-revogada` (`src/google/erros.ts`): um token só expirado pode ser tratado como revogado e o estabelecimento ser marcado desconectado sem precisar. Precisa de decisão antes da 02-04, que marca desconectado.
+- Painel e aviso ao *root* (02-04) devem levar o desconectado a `/estabelecimentos/novo?reconectar=<id>`.
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A #34 (correções da 01-02), a 01-03 (#7, #8) e a 01-04 (#9) estão num PR único, o #39, que substitui os #35, #36, #37 e #38. A 01-04 usa o provedor simulado até o projeto Supabase existir. O #39 aguarda revisão por alguém além de Eduardo. A 01-01d (#5) segue parcial: falta a Vercel. Próximo passo: revisar e integrar o #39. O `blueprint check` aponta Q-02 e Q-04 sem linha no plano de testes.
+Nenhuma pergunta de planejamento pendente. A #41, a 02-01 (#10) e a 02-02 (#11, #12) estão na branch `feat/41-10-11-12-google-oauth`, que vai num PR único para a `main`. Próximo passo: o PR ser revisado por alguém que não seja o Ivin e integrado com a verificação automática verde; depois, a 02-03 (#13, importação inicial de avaliações). Seguem abertos: a #5 e a #42 (Vercel e Supabase ainda não existem; o app usa os provedores simulados), T-001 (aprovação da Google Business Profile API e da tela OAuth, que libera o teste contra o Google real) e, se continuarem sem linha no plano de testes, Q-02 e Q-04 apontados pelo `blueprint check`.

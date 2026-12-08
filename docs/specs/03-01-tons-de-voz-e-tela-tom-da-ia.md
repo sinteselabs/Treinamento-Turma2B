@@ -18,12 +18,17 @@ Entrega a tela "Tom da IA". O *root* vê os tons pré-definidos, com o atual mar
 - [ ] Se salvar falha, o tom anterior continua e a tela avisa.
 - [ ] Enquanto carrega, a lista aparece desativada.
 - [ ] O convidado não vê o item no menu, e quem abre o endereço direto recebe acesso negado, inclusive pela rota de gravação (FR-12).
+- [ ] Uma migração cria o tom padrão em `tons_de_voz`, para que o registro de estabelecimento (02-02) funcione em produção sem `npm run db:seed`; ela roda antes do deploy (decisão de Ivin, 2026-12-08).
 
 ## Testes
 
 - **Integração:** salvar o tom como *root*; tentativa de salvar como convidado recusada no servidor.
 - **Ponta a ponta:** UC-05 com o *root*; convidado recebe acesso negado.
 - **Linhas do plano de testes:** T-012.
+
+## Como é construído
+
+- **Tom padrão por migração:** hoje só `db/seed.mjs` cria o tom padrão, e `registrarEstabelecimento` (`src/establishments/registro.ts`) falha sem ele; esta tarefa cria o tom padrão numa migração em `db/migrations/` (sem repetir se já existir, por causa do índice `tons_de_voz_um_padrao`), aplicada antes do deploy.
 
 ## Onde no código
 
