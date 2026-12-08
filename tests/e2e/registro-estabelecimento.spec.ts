@@ -132,3 +132,52 @@ test("perfil já registrado por outra conta: recusa e avisa", async ({
   ).toBeVisible();
   await semViolacoes(page);
 });
+
+test("#12: reconecta um estabelecimento desconectado pela mesma tela", async ({
+  page,
+}) => {
+  await criarConta(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+  await page.getByRole("button", { name: "Registrar estabelecimento" }).click();
+  await expect(page).toHaveURL(/\/painel\?estabelecimento=/);
+  const [antes] = await consultar<{ id: string; segredo: string }>(
+    `update estabelecimentos e set situacao = 'desconectado'
+       from credenciais_google c
+      where c.estabelecimento_id = e.id and e.perfil_google = $1
+     returning e.id, c.segredo_cifrado as segredo`,
+    [LOCAL_SIMULADO],
+  );
+  const tela = `/estabelecimentos/novo?reconectar=${antes.id}`;
+
+  await page.goto("/estabelecimentos/novo");
+  await page
+    .getByRole("link", { name: `Reconectar ${TITULO_SIMULADO}` })
+    .click();
+  await expect(page).toHaveURL(tela);
+  await expect(
+    page.getByRole("heading", { name: `Reconectar ${TITULO_SIMULADO}` }),
+  ).toBeVisible();
+  await semViolacoes(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+
+  await expect(page).toHaveURL(tela);
+  await expect(page.getByLabel(TITULO_SIMULADO)).toBeChecked();
+  await semViolacoes(page);
+  expect(await page.content()).not.toMatch(/simulado-(acesso|renovacao)/);
+  await page.getByRole("button", { name: "Reconectar" }).click();
+
+  await expect(page).toHaveURL(`/painel?estabelecimento=${antes.id}`);
+  const depois = await consultar<{ situacao: string; segredo: string }>(
+    `select e.situacao, c.segredo_cifrado as segredo
+       from estabelecimentos e
+       join credenciais_google c on c.estabelecimento_id = e.id
+      where e.perfil_google = $1`,
+    [LOCAL_SIMULADO],
+  );
+  expect(depois).toHaveLength(1);
+  expect(depois[0].situacao).toBe("conectado");
+  // Cifrada de novo: o texto guardado mudou.
+  expect(depois[0].segredo).not.toBe(antes.segredo);
+});
