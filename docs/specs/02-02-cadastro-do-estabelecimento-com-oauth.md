@@ -1,6 +1,6 @@
 # Cadastro do estabelecimento com OAuth
 
-**Fase:** 2 · Conexão com o Google e avaliações · **Situação:** não iniciada · **Necessita:** 01-03, 01-04, 02-01
+**Fase:** 2 · Conexão com o Google e avaliações · **Situação:** em andamento (issue a, #11, entregue; falta a reconexão, #12) · **Necessita:** 01-03, 01-04, 02-01
 
 ## O que faz
 
@@ -13,17 +13,17 @@ Entrega a tela "Registrar estabelecimento". O dono clica em "Conectar com o Goog
 
 ## Concluído quando
 
-- [ ] O dono autoriza no Google, vê os perfis da conta e registra um deles; ao fim vai ao Painel do estabelecimento.
-- [ ] O mesmo dono registra mais de um estabelecimento (FR-02).
-- [ ] Sem autorização válida, nada é registrado e a tela diz que o acesso ao Google falhou (FR-03).
-- [ ] Conta sem perfil no Google Business Profile: nada é registrado e a tela explica que o perfil é obrigatório.
-- [ ] Perfil já registrado por outra conta: recusa e avisa.
-- [ ] Enviar duas vezes cria um só estabelecimento.
-- [ ] Queda no meio do processo não deixa registro pela metade.
-- [ ] O parâmetro `state` do OAuth é verificado, e um retorno sem ele ou com ele trocado é recusado.
+- [x] O dono autoriza no Google, vê os perfis da conta e registra um deles; ao fim vai ao Painel do estabelecimento.
+- [x] O mesmo dono registra mais de um estabelecimento (FR-02).
+- [x] Sem autorização válida, nada é registrado e a tela diz que o acesso ao Google falhou (FR-03).
+- [x] Conta sem perfil no Google Business Profile: nada é registrado e a tela explica que o perfil é obrigatório.
+- [x] Perfil já registrado por outra conta: recusa e avisa.
+- [x] Enviar duas vezes cria um só estabelecimento.
+- [x] Queda no meio do processo não deixa registro pela metade.
+- [x] O parâmetro `state` do OAuth é verificado, e um retorno sem ele ou com ele trocado é recusado.
 - [ ] Um estabelecimento desconectado é reconectado pela mesma tela, trocando a credencial antiga pela nova.
-- [ ] A credencial não aparece em tela, log, endereço ou resposta.
-- [ ] `docs/wireframes.md` passa a descrever o botão "Conectar com o Google" no lugar do campo de credencial.
+- [x] A credencial não aparece em tela, log, endereço ou resposta.
+- [x] `docs/wireframes.md` passa a descrever o botão "Conectar com o Google" no lugar do campo de credencial.
 
 ## Divisão em issues
 
