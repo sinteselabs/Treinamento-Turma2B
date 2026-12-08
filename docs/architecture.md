@@ -29,6 +29,25 @@ Tarefa agendada -> Google Business Profile API -> geração/publicação da resp
 3. A resposta recebe o primeiro nome somente antes da publicação no Google.
 4. Falhas deixam a avaliação pendente para nova tentativa; nada é publicado parcialmente.
 
+## Fluxo de registro · conectar com o Google (02-02)
+
+O código fica em `src/establishments/`; as rotas em `app/` só chamam esse módulo.
+
+1. Em "Registrar estabelecimento" (`/estabelecimentos/novo`), o dono clica em "Conectar com o Google". A Server Action apaga as conexões vencidas, cria uma linha em `conexoes_google_pendentes` (D-013) com o usuário da sessão e o hash SHA-256 de um `state` aleatório, grava o id dela no cookie `mesa10_conexao_google` (httpOnly, secure, sameSite=lax, 10 minutos) e leva ao consentimento do Google com o `state` e o endereço de retorno `<origem>/google/retorno`.
+2. O Google volta a `/google/retorno` com `code` e `state`. A rota confere que a conexão do cookie é do usuário da sessão, não foi usada, não venceu e que o hash do `state` confere. Sem `state`, com `state` trocado ou repetido, recusa. Troca o código por tokens e os guarda cifrados na conexão (contexto da cifra: o id da conexão). Negar no Google ou o Google recusar o código marca a conexão como usada e mostra "O acesso ao Google falhou". O código não vai adiante: a rota volta à tela sem ele.
+3. A tela lista os perfis da conta (`listarLocais`). Conta sem perfil: explica que o perfil é obrigatório e apaga os tokens.
+4. O dono escolhe o perfil. Numa única transação, com a conexão travada (`for update`): confere que o perfil está na conta conectada, cria o estabelecimento com o tom padrão, guarda o token de renovação como credencial (`guardarCredencial`), cria o acesso *root* (D-008) e marca a conexão como usada, sem tokens. Qualquer erro desfaz tudo. Um segundo envio encontra a conexão usada e o perfil já do dono, e vai ao mesmo estabelecimento. Perfil de outra conta é recusado (a unicidade de `perfil_google` cobre a corrida). Ao fim, vai a `/painel?estabelecimento=<id>`.
+5. Perfil do próprio dono, desconectado, é a reconexão (#12): a escolha já distingue o caso (`escolherAcao`), mas por ora a tela só avisa.
+
+Com o Google simulado, o consentimento é a tela `/dev/google/consentimento` (só fora de produção; 404 com o Google real ou com `VERCEL_ENV=production`), com "Permitir" e "Negar".
+
+| Variável | O que guarda |
+|---|---|
+| `MESA10_GOOGLE` | `simulado` ou `real`. Vazio: o real se `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem, senão o simulado fora de produção. O simulado é recusado com `VERCEL_ENV=production`. |
+| `GOOGLE_CLIENT_ID` | Id do cliente OAuth do projeto do Mesa10 no Google Cloud (D-001). O endereço `https://<domínio>/google/retorno` precisa estar cadastrado nele. |
+| `GOOGLE_CLIENT_SECRET` | Segredo desse cliente. Nunca no repositório. |
+| `GOOGLE_CONTRATO_REAL`, `GOOGLE_TESTE_RENOVACAO` | Só no teste de contrato manual contra o Google real (02-01). |
+
 ## Qualidades
 
 | Nº | Qualidade | Meta | Como é atendida | Como verificar | Vem de |
@@ -66,7 +85,7 @@ Tarefa agendada -> Google Business Profile API -> geração/publicação da resp
 
 ## Chave da credencial e rotação
 
-A credencial do Google é cifrada com AES-256-GCM (`src/data/cifra.ts`). O texto gravado é `v1.<kid>.<iv>.<tag>.<dados>` (D-010). O AAD liga cada texto à versão, ao `kid` e ao estabelecimento.
+A credencial do Google é cifrada com AES-256-GCM (`src/data/cifra.ts`). O texto gravado é `v1.<kid>.<iv>.<tag>.<dados>` (D-010). O AAD liga cada texto à versão, ao `kid` e ao estabelecimento. Os tokens da conexão pendente (D-013) usam a mesma cifra e o mesmo formato, com o contexto `conexao-pendente:<id>`; vivem só 10 minutos, então não precisam ser recifrados numa troca de chave, basta manter a chave antiga em `MESA10_CHAVES_ANTERIORES` por esse tempo.
 
 | Variável | O que guarda |
 |---|---|

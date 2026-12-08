@@ -9,7 +9,7 @@
 | Tela | Quem vê | O que faz ali | Jornada |
 |---|---|---|---|
 | Entrar e criar conta | Qualquer pessoa | Cria a conta ou entra | UC-01 |
-| Registrar estabelecimento | Dono (*root*) | Registra um estabelecimento e informa a credencial do Google | UC-01 |
+| Registrar estabelecimento | Dono (*root*) | Registra um estabelecimento conectando com o Google | UC-01 |
 | Painel de métricas | Dono e convidado | Vê as métricas e filtra o período | UC-03 |
 | Tom da IA | Dono (*root*) | Escolhe o tom de voz da IA | UC-05 |
 | Convites | Dono (*root*) | Convida usuários para ver as métricas | UC-06 |
@@ -42,17 +42,25 @@ Entrar | Criar conta
 ```
 [logo]  [seletor de estabelecimento]
 Registrar estabelecimento
-  Credencial do Google  [__________]
-  [Conectar e registrar]
+  Autorize o Mesa10 a acessar o perfil no Google Business Profile.
+  [Conectar com o Google]
+
+(de volta do Google)
+Registrar estabelecimento
+  Qual perfil do Google registrar?
+    (o) Restaurante do Centro
+    ( ) Restaurante da Praia
+  [Registrar estabelecimento]
 ```
 
 | O que há nela | O que faz |
 |---|---|
-| Credencial do Google | Recebe o acesso à Google Business Profile API |
-| Conectar e registrar | Confere o acesso, registra o estabelecimento e leva ao Painel dele |
+| Conectar com o Google | Leva à tela de consentimento do Google, onde o dono autoriza o Mesa10. Nenhuma credencial é digitada no Mesa10 (02-02). |
+| Qual perfil do Google registrar? | Os perfis da conta do Google autorizada; o primeiro vem marcado |
+| Registrar estabelecimento | Registra o perfil escolhido (estabelecimento, credencial e acesso *root* juntos) e leva ao Painel dele |
 
-**Enquanto carrega:** mostra "Conectando ao Google" e impede enviar de novo.
-**Quando algo está errado:** diz se o acesso ao Google falhou ou se o estabelecimento não tem perfil no Google Business Profile, e mantém a tela para tentar de novo. Nada fica registrado pela metade.
+**Enquanto carrega:** os botões mostram "Conectando ao Google…" e "Registrando…" e ficam desativados, para não enviar de novo.
+**Quando algo está errado:** diz se o acesso ao Google falhou (negado no Google, credencial recusada ou conexão expirada), se a conta do Google não tem perfil no Google Business Profile (o perfil é obrigatório) ou se o perfil já foi registrado por outra conta, e mantém a tela para tentar de novo. Nada fica registrado pela metade.
 
 ## Painel de métricas
 
