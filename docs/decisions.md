@@ -120,3 +120,13 @@
 - **Fontes:** issue #10 e `docs/specs/02-01-cliente-google-e-google-simulado.md`.
 - **Situação:** decided
 - **A testar:** O contrato contra o Google real, quando T-001 for aprovado.
+
+## D-013 · Conexão com o Google pendente numa tabela temporária
+
+- **Decisão:** O `state` do OAuth (só o hash SHA-256) e os tokens recebidos do Google (cifrados com `src/data/cifra.ts`, com `kid`, D-010) ficam na tabela `conexoes_google_pendentes` até o dono escolher o perfil. Cada linha é ligada ao usuário da sessão, vale 10 minutos, é usada uma única vez e perde os tokens ao ser usada; as vencidas são apagadas quando uma nova conexão começa. O cookie (httpOnly, secure, sameSite=lax, 10 minutos) guarda só o id opaco da linha. RLS ligado sem política, como nas outras tabelas.
+- **Motivo:** O registro tem dois passos (autorizar no Google e escolher o perfil) e os tokens não podem ir ao navegador. No banco, o uso único e a ligação ao usuário são garantidos por consulta, e os tokens ficam cifrados como a credencial.
+- **Alternativas:** Guardar `state` e tokens num cookie cifrado; guardar na memória do servidor (não serve na Vercel, que roda várias instâncias).
+- **Decidido por:** Ivin · **Data:** 2026-12-08
+- **Fontes:** issue #11 e `docs/specs/02-02-cadastro-do-estabelecimento-com-oauth.md`.
+- **Situação:** decided
+- **A testar:** O fluxo com o Google real, quando T-001 for aprovado, incluindo o endereço de retorno cadastrado no cliente OAuth.
