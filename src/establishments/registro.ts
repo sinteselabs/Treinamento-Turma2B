@@ -1,23 +1,32 @@
 // Registro do estabelecimento (02-02): estabelecimento, credencial cifrada e acesso root
 // numa única transação (D-008), a partir de uma conexão com o Google já autorizada.
+// O mesmo caminho reconecta um estabelecimento desconectado do dono (#12).
 import { guardarCredencial } from "../data/credenciais";
 import type { ClienteGoogle, Local, Tokens } from "../google/cliente";
 import { ErroGoogle } from "../google/erros";
 import { marcarUsada, tokensDaConexao, type Banco } from "./conexao";
 import { escolherAcao, type EstabelecimentoExistente } from "./escolha";
+import { alvoDaReconexao, reconectarNaTransacao } from "./reconexao";
 
 export type MotivoDoRegistro =
   | "expirada"
   | "acesso-falhou"
   | "perfil-desconhecido"
   | "perfil-de-outra-conta"
-  | "reconexao";
+  | "perfil-diferente"
+  | "reconexao-negada";
 
 export type ResultadoDoRegistro =
   | { ok: true; estabelecimentoId: string; novo: boolean }
   | { ok: false; motivo: MotivoDoRegistro };
 
-type Pedido = { usuarioId: string; pendenteId: string; perfil: string };
+type Pedido = {
+  usuarioId: string;
+  pendenteId: string;
+  perfil: string;
+  /** Id do estabelecimento a reconectar (#12), quando o dono pediu a reconexão. */
+  reconectar?: string | null;
+};
 
 const falha = (motivo: MotivoDoRegistro): ResultadoDoRegistro => ({
   ok: false,
@@ -46,7 +55,8 @@ async function buscarExistente(
 /** Sem conexão usável: só vale se o perfil já é do dono (o primeiro de um envio duplo). */
 async function semConexao(banco: Banco, p: Pedido) {
   const existente = await buscarExistente(banco, p.perfil);
-  return existente && escolherAcao(existente, p.usuarioId) === "ja-registrado"
+  return existente &&
+    escolherAcao(existente, p.usuarioId, p.reconectar) === "ja-registrado"
     ? sucesso(existente.id, false)
     : falha("expirada");
 }
@@ -60,8 +70,18 @@ export async function registrarEstabelecimento(
   google: ClienteGoogle,
   p: Pedido,
 ): Promise<ResultadoDoRegistro> {
+  // Só o root reconecta; o convidado é recusado antes de qualquer chamada ao Google.
+  if (p.reconectar) {
+    const alvo = await alvoDaReconexao(banco, p.usuarioId, p.reconectar);
+    if (alvo.situacao === "negado") return falha("reconexao-negada");
+  }
   const tokens = await tokensDaConexao(banco, p);
   if (!tokens) return semConexao(banco, p);
+  // Sem token de renovação não há credencial a guardar: o acesso ao Google falhou.
+  if (!tokens.renovacao?.trim()) {
+    await marcarUsada(banco, p.pendenteId);
+    return falha("acesso-falhou");
+  }
 
   // O perfil vem do formulário: só vale se estiver na conta do Google conectada.
   let local: Local | undefined;
@@ -87,7 +107,8 @@ export async function registrarEstabelecimento(
     if ((erro as { code?: string }).code === "23505") {
       const existente = await buscarExistente(banco, p.perfil);
       if (existente) {
-        return escolherAcao(existente, p.usuarioId) === "ja-registrado"
+        return escolherAcao(existente, p.usuarioId, p.reconectar) ===
+          "ja-registrado"
           ? sucesso(existente.id, false)
           : falha("perfil-de-outra-conta");
       }
@@ -107,10 +128,19 @@ async function naTransacao(
     return semConexao(banco, p);
 
   const existente = await buscarExistente(banco, local.id);
-  const acao = escolherAcao(existente, p.usuarioId);
+  const acao = escolherAcao(existente, p.usuarioId, p.reconectar);
+  if (acao === "outro-perfil") return falha("perfil-diferente");
   if (acao === "de-outra-conta") return falha("perfil-de-outra-conta");
-  // A reconexão de um estabelecimento desconectado é a #12.
-  if (acao === "reconectar") return falha("reconexao");
+  if (acao === "reconectar" && existente) {
+    // Troca a credencial antiga pela nova e volta a conectado (#12).
+    await reconectarNaTransacao(banco, {
+      usuarioId: p.usuarioId,
+      estabelecimentoId: existente.id,
+      renovacao: tokens.renovacao,
+    });
+    await marcarUsada(banco, p.pendenteId);
+    return sucesso(existente.id, false);
+  }
   if (acao === "ja-registrado" && existente) {
     await marcarUsada(banco, p.pendenteId);
     return sucesso(existente.id, false);

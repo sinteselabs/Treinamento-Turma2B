@@ -4,12 +4,16 @@ import { origemDaRequisicao, usuarioAtual } from "../../../src/auth/sessao";
 import { ROTA_ENTRAR } from "../../../src/auth/servico";
 import { banco } from "../../../src/data/banco";
 import {
+  apagarCookieDepoisDe,
   concluirConexao,
   COOKIE_DA_CONEXAO,
   ROTA_DE_RETORNO,
 } from "../../../src/establishments/conexao";
+import {
+  COOKIE_DA_RECONEXAO,
+  enderecoDaTela,
+} from "../../../src/establishments/reconexao";
 import { clienteGoogle } from "../../../src/google/escolher";
-import { ROTAS } from "../../../src/ui";
 
 /**
  * Retorno do consentimento do Google (02-02): confere o state, troca o código e volta a
@@ -31,7 +35,9 @@ export async function GET(requisicao: NextRequest) {
     erro: q.get("error"),
     redirectUri: `${await origemDaRequisicao()}${ROTA_DE_RETORNO}`,
   });
-  if (resultado.ok) return destino(ROTAS.registrarEstabelecimento);
-  loja.delete(COOKIE_DA_CONEXAO);
-  return destino(`${ROTAS.registrarEstabelecimento}?erro=${resultado.motivo}`);
+  // Numa reconexão, a tela volta ao estabelecimento que o dono pediu.
+  const reconectar = loja.get(COOKIE_DA_RECONEXAO)?.value;
+  if (resultado.ok) return destino(enderecoDaTela({ reconectar }));
+  if (apagarCookieDepoisDe(resultado.motivo)) loja.delete(COOKIE_DA_CONEXAO);
+  return destino(enderecoDaTela({ reconectar, erro: resultado.motivo }));
 }

@@ -16,8 +16,10 @@ export const MENSAGENS: Record<Motivo, string> = {
   "perfil-de-outra-conta":
     "Este perfil do Google já foi registrado por outra conta do Mesa10. Nada foi registrado. Peça um convite a quem registrou.",
   "perfil-desconhecido": "Escolha um dos perfis da lista.",
-  reconexao:
-    "Este estabelecimento está desconectado do Google. A reconexão ainda não está disponível.",
+  "perfil-diferente":
+    "Este não é o perfil do Google do estabelecimento a reconectar. Nada mudou. Escolha o perfil do estabelecimento ou conecte a conta do Google que o administra.",
+  "reconexao-negada":
+    "Só o root do estabelecimento pode reconectá-lo ao Google. Nada mudou.",
 };
 
 /** A mensagem do motivo vindo do endereço; desconhecido não mostra nada. */
