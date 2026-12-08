@@ -4,14 +4,19 @@ import { describe, expect, it } from "vitest";
 
 const TOKENS = "src/ui/tokens.css";
 
-function cores(): Record<string, string> {
+/** Todas as variáveis --cor-*, com o valor como está escrito (qualquer formato). */
+function declaracoesDeCor(): [string, string][] {
   const css = readFileSync(TOKENS, "utf8");
-  return Object.fromEntries(
-    [...css.matchAll(/--(cor-[\w-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((m) => [
-      m[1],
-      m[2],
-    ]),
-  );
+  return [...css.matchAll(/--(cor-[\w-]+)\s*:\s*([^;]+);/gi)].map((m) => [
+    m[1],
+    m[2].trim(),
+  ]);
+}
+
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+function cores(): Record<string, string> {
+  return Object.fromEntries(declaracoesDeCor());
 }
 
 function luminancia(hex: string): number {
@@ -54,23 +59,52 @@ describe("variáveis do design system", () => {
     ["cor-erro", "cor-erro-fundo"],
     ["cor-positivo", "cor-positivo-fundo"],
     ["cor-negativo", "cor-negativo-fundo"],
+    // Texto comum sobre os fundos de aviso (Entrar, mensagens).
+    ["cor-texto", "cor-positivo-fundo"],
+    ["cor-texto", "cor-erro-fundo"],
   ];
 
-  it.each(pares)("%s sobre %s tem contraste de pelo menos 4,5:1", (t, f) => {
-    const c = cores();
-    expect(c[t], t).toBeDefined();
-    expect(c[f], f).toBeDefined();
-    expect(contraste(c[t], c[f])).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each([
+  // Bordas, foco e marcas que não são texto: [cor, fundo].
+  const paresNaoTexto: [string, string][] = [
     ["cor-borda", "cor-fundo"],
     ["cor-borda", "cor-superficie"],
     ["cor-foco", "cor-fundo"],
-  ])("%s sobre %s tem contraste de pelo menos 3:1 (não texto)", (t, f) => {
-    const c = cores();
-    expect(contraste(c[t], c[f])).toBeGreaterThanOrEqual(3);
+    // Foco sobre o item de menu em destaque, que tem fundo de superfície.
+    ["cor-foco", "cor-superficie"],
+  ];
+
+  it("toda cor dos tokens está no formato #rrggbb", () => {
+    const fora = declaracoesDeCor().filter(([, valor]) => !HEX6.test(valor));
+    expect(fora.map(([nome, valor]) => `--${nome}: ${valor}`)).toEqual([]);
+    expect(declaracoesDeCor().length).toBeGreaterThan(0);
   });
+
+  it("toda cor dos tokens tem o contraste conferido em algum par", () => {
+    const usadas = new Set([...pares, ...paresNaoTexto].flat());
+    const semPar = declaracoesDeCor()
+      .map(([nome]) => nome)
+      .filter((nome) => !usadas.has(nome));
+    expect(semPar).toEqual([]);
+  });
+
+  // O item de menu (Estrutura.module.css) usa cor-texto sobre cor-superficie ao passar o
+  // mouse, e cor-primaria sobre cor-superficie quando é a tela atual: ambos estão acima.
+  it.each(pares)("%s sobre %s tem contraste de pelo menos 4,5:1", (t, f) => {
+    const c = cores();
+    expect(c[t], t).toMatch(HEX6);
+    expect(c[f], f).toMatch(HEX6);
+    expect(contraste(c[t], c[f])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(paresNaoTexto)(
+    "%s sobre %s tem contraste de pelo menos 3:1 (não texto)",
+    (t, f) => {
+      const c = cores();
+      expect(c[t], t).toMatch(HEX6);
+      expect(c[f], f).toMatch(HEX6);
+      expect(contraste(c[t], c[f])).toBeGreaterThanOrEqual(3);
+    },
+  );
 
   it("o alvo de toque é de pelo menos 44 px", () => {
     const css = readFileSync(TOKENS, "utf8");
