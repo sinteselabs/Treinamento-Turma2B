@@ -110,3 +110,13 @@
 - **Fontes:** revisão do PR #32 e issue #33.
 - **Situação:** decided
 - **A testar:** Na 05-01, tratar o reenvio de um convite pendente.
+
+## D-012 · HTTP do Google com `fetch` nativo
+
+- **Decisão:** O cliente do Google (02-01) faz os pedidos HTTP com o `fetch` nativo do Node, sem biblioteca nova.
+- **Motivo:** São poucas chamadas REST (OAuth, contas, locais, avaliações e resposta), o módulo fica pequeno e fácil de simular (o `fetch` é trocado nos testes), e não entra um `package-lock.json` grande.
+- **Alternativas:** `googleapis`; `google-auth-library` só para o OAuth.
+- **Decidido por:** Ivin · **Data:** 2026-12-08
+- **Fontes:** issue #10 e `docs/specs/02-01-cliente-google-e-google-simulado.md`.
+- **Situação:** decided
+- **A testar:** O contrato contra o Google real, quando T-001 for aprovado.

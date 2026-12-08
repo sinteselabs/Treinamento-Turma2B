@@ -16,6 +16,7 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
 | Dados | `db/`, `compose.yaml` | `db/migrate.mjs` (executor), `db/migrations/` (`0001` a `0003`), `db/seed.mjs` (dados de desenvolvimento) e `db/local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
 | Dados protegidos | `src/data/` | `src/data/cifra.ts` (com identificador de chave) e `src/data/credenciais.ts`: credencial do Google cifrada; `src/data/banco.ts`: conexão com o PostgreSQL |
+| Integração Google | `src/google/` | Da 02-01: `cliente.ts` (contrato `ClienteGoogle`, do qual os outros módulos dependem), `escolher.ts` (`clienteGoogle()`: real ou simulado, por `MESA10_GOOGLE`), `cliente-real.ts` e `http.ts` (`fetch` nativo, D-012), `endpoints.ts` (todos os endereços do Google), `conversao.ts` (avaliação sem e-mail), `erros.ts` (`ErroGoogle` por tipo), `redacao.ts` (única saída de log, tokens ocultados), `simulado.ts` e `simulado-dados.ts` (Google em memória, com cenários para os testes) |
 | Acesso | `src/access/` | `src/access/exigirAcesso.ts`: função única de autorização por papel |
 | Verificação automática | `.github/workflows/` | `.github/workflows/verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
@@ -28,7 +29,6 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Aplicação web | `app/` | O conteúdo das telas internas, dentro de `Estrutura`: `/painel`, `/tom-da-ia`, `/convites` e `/estabelecimentos/novo` (rotas em `src/ui/menu.ts`) | 02-02 em diante |
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
 | Autenticação | `src/auth/` | Exclusão de conta | 05-02 |
-| Integração Google | `src/google/` | OAuth, cliente da Business Profile API e versão simulada | 02-01 |
 | Estabelecimentos | `src/establishments/` | Registro, reconexão e tom | 02-02 |
 | Avaliações | `src/reviews/` | Importação, busca agendada e persistência | 02-03 |
 | IA | `src/ai/` | Geração, publicação e teto de custo | 03-02 |
