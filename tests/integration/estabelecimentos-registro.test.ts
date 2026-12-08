@@ -5,7 +5,8 @@ import {
   TITULO_SIMULADO,
   TOKEN_DE_RENOVACAO_SIMULADO,
 } from "../../src/google/simulado";
-import { prepararOAuth, SEGUNDO_LOCAL } from "./oauth-cenario";
+import { concluirConexao } from "../../src/establishments/conexao";
+import { prepararOAuth, RETORNO, SEGUNDO_LOCAL } from "./oauth-cenario";
 
 describe("registro do estabelecimento pelo OAuth (Google simulado)", () => {
   const t = prepararOAuth();
@@ -162,14 +163,30 @@ describe("registro do estabelecimento pelo OAuth (Google simulado)", () => {
     });
   });
 
-  it("estabelecimento desconectado do próprio dono fica para a reconexão (#12)", async () => {
-    expect(await t.registrar(await t.conectar())).toMatchObject({ ok: true });
-    await t.client.query(
-      "update estabelecimentos set situacao = 'desconectado'",
-    );
-    expect(await t.registrar(await t.conectar())).toEqual({
+  it("Google sem token de renovação: o acesso falhou e nada é registrado", async () => {
+    const { pendenteId, state } = await t.iniciar();
+    const semRenovacao = {
+      ...t.google,
+      trocarCodigo: async (p: { codigo: string; redirectUri: string }) => ({
+        ...(await t.google.trocarCodigo(p)),
+        renovacao: "",
+      }),
+    };
+    expect(
+      await concluirConexao(t.client, semRenovacao, {
+        usuarioId: t.dono,
+        pendenteId,
+        state,
+        codigo: "simulado-codigo",
+        erro: null,
+        redirectUri: RETORNO,
+      }),
+    ).toEqual({ ok: true });
+    expect(await t.registrar(pendenteId)).toEqual({
       ok: false,
-      motivo: "reconexao",
+      motivo: "acesso-falhou",
     });
+    expect(await t.contar("estabelecimentos")).toBe(0);
+    expect(await t.contar("credenciais_google")).toBe(0);
   });
 });
