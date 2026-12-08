@@ -69,6 +69,30 @@ describe("provedor simulado", () => {
     expect(await provedor.usuario(pote)).toBe(null);
   });
 
+  it("o cookie de sessão é httpOnly, secure e sameSite=lax, ao abrir e ao sair", async () => {
+    const provedor = criarProvedorSimulado();
+    const opcoes: (OpcoesDeCookie | undefined)[] = [];
+    const pote = {
+      getAll: (): Cookie[] => [],
+      set: (_n: string, _v: string, o?: OpcoesDeCookie) => {
+        opcoes.push(o);
+      },
+    };
+    await provedor.enviarLink(pote, pedido);
+    await provedor.confirmar(pote, token(provedor.caixaDeEntrada()[0].link));
+    await provedor.sair(pote);
+    expect(opcoes).toHaveLength(2);
+    for (const o of opcoes) {
+      expect(o).toMatchObject({
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+      });
+    }
+    expect(opcoes[1]?.maxAge).toBe(0);
+  });
+
   it("cookie adulterado não vale", async () => {
     const provedor = criarProvedorSimulado();
     const pote = poteEmMemoria();
