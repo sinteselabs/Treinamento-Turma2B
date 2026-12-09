@@ -15,9 +15,10 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Autenticação | `src/auth/`, `proxy.ts` | `src/auth/provedor.ts` (contrato), `src/auth/provedor-supabase.ts` e `src/auth/provedor-simulado.ts`, `src/auth/escolher.ts` (qual usar), `src/auth/servico.ts` (regras de entrar e criar conta), `src/auth/sessao.ts` (`usuarioAtual`, `exigirUsuario`), `src/auth/usuarios.ts` (consultas), `src/auth/validacao.ts` e `src/auth/registro.ts` (log com e-mail mascarado); `proxy.ts` leva rota interna sem sessão a Entrar |
 | Design system | `src/ui/` | `src/ui/tokens.css` (única fonte de cores, tipos, espaçamento e medidas, provisória), `src/ui/base.css` (estilos globais) e as peças, exportadas por `src/ui/index.ts`: `Botao`, `Campo`, `CartaoMetrica`, `BotoesDePeriodo`, `SeletorDeEstabelecimento`, `EscolhaUnica`, `MensagemDeErro`, `MensagemDeVazio`, `AcessoNegado`, `Grafico`, `Logo` (provisória) e a estrutura das telas internas: `src/ui/Estrutura.tsx` (topo, seletor e menu), `src/ui/MenuPrincipal.tsx` e `src/ui/menu.ts` (itens e rotas do menu, por papel) |
 | Testes | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Vitest em `unit` e `integration` (conecta no PostgreSQL local); Playwright em `e2e` |
-| Dados | `db/`, `compose.yaml` | `db/migrate.mjs` (executor), `db/migrations/` (`0001` a `0004`; a `0004` é a conexão com o Google pendente), `db/seed.mjs` (dados de desenvolvimento) e `db/local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
+| Dados | `db/`, `compose.yaml` | `db/migrate.mjs` (executor), `db/migrations/` (`0001` a `0005`; a `0004` é a conexão com o Google pendente e a `0005`, a importação de avaliações), `db/seed.mjs` (dados de desenvolvimento) e `db/local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
 | Dados protegidos | `src/data/` | `src/data/cifra.ts` (com identificador de chave) e `src/data/credenciais.ts`: credencial do Google cifrada; `src/data/banco.ts`: conexão com o PostgreSQL |
 | Integração Google | `src/google/` | Da 02-01: `cliente.ts` (contrato `ClienteGoogle`, do qual os outros módulos dependem), `escolher.ts` (`clienteGoogle()`: real ou simulado, por `MESA10_GOOGLE`), `cliente-real.ts` e `http.ts` (`fetch` nativo, D-012), `endpoints.ts` (todos os endereços do Google), `conversao.ts` (avaliação sem e-mail), `erros.ts` (`ErroGoogle` por tipo), `redacao.ts` (única saída de log, tokens ocultados), `simulado.ts` e `simulado-dados.ts` (Google em memória, com cenários para os testes) |
+| Avaliações | `src/reviews/` | Da 02-03: `gravacao.ts` (gravação em lote, sem duplicar, limite de 90 dias, situação de uma nova) e `importacao.ts` (importação inicial página por página, chamada com `after` em `app/estabelecimentos/novo/acoes.ts`; diferença e hora da última atualização) |
 | Acesso | `src/access/` | `src/access/exigirAcesso.ts`: função única de autorização por papel |
 | Verificação automática | `.github/workflows/` | `.github/workflows/verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
@@ -31,7 +32,7 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
 | Autenticação | `src/auth/` | Exclusão de conta | 05-02 |
 | Estabelecimentos | `src/establishments/` | Tom | 03-01 |
-| Avaliações | `src/reviews/` | Importação, busca agendada e persistência | 02-03 |
+| Avaliações | `src/reviews/` | Busca agendada | 02-04 |
 | IA | `src/ai/` | Geração, publicação e teto de custo | 03-02 |
 | Métricas | `src/metrics/` | Cálculo das métricas e aumentos drásticos | 04-01 |
 | Convites | `src/invites/` | Envio e aceite de convites | 05-01 |
