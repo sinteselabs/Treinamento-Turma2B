@@ -42,12 +42,7 @@ test.beforeEach(async () => {
   await consultar("delete from estabelecimentos where perfil_google like $1", [
     "accounts/simulada/%",
   ]);
-  // Tom padrão provisório, como na carga de desenvolvimento (só se não houver um).
-  await consultar(
-    `insert into tons_de_voz (nome, instrucao, padrao)
-     values ('Cordial (provisório)', 'Responda com cordialidade.', true)
-     on conflict do nothing`,
-  );
+  // O tom padrão vem da migração 0006 (03-01).
 });
 
 test("UC-01: conecta com o Google, escolhe o perfil e chega ao Painel", async ({

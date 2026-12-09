@@ -64,7 +64,7 @@ describe("textos obrigatórios, tom padrão e formato da credencial", () => {
         "insert into tons_de_voz (nome, instrucao, padrao) values ($1, 'i', true)",
         [`tom-${randomUUID()}`],
       );
-    await padrao();
+    // A migração 0006 já criou o padrão: um segundo é recusado.
     await expect(padrao()).rejects.toMatchObject({
       code: "23505",
       constraint: "tons_de_voz_um_padrao",

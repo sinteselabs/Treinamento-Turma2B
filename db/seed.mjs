@@ -41,12 +41,16 @@ export async function semear(client) {
     "Responda de forma breve.",
     false,
   ]);
+  // A migração 0006 já cria o padrão; num banco antigo ele pode ter outro id.
+  const { rows: padrao } = await client.query(
+    "select id from tons_de_voz where padrao",
+  );
   const loja = "id, perfil_google, nome, tom_de_voz_id";
   await inserir("estabelecimentos", loja, [
     LOJA_1,
     "perfil-exemplo-1",
     "Cantina Exemplo",
-    TOM_CORDIAL,
+    padrao[0]?.id ?? TOM_CORDIAL,
   ]);
   await inserir("estabelecimentos", loja, [
     LOJA_2,
