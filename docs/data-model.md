@@ -117,7 +117,7 @@ Tabela `conexoes_google_pendentes` (02-02, D-013). Guarda o fluxo OAuth entre o 
 | situação | Antiga (importada, não é respondida), pendente ou respondida | sim | - |
 | respondida pelo dono | Se já tinha resposta do dono no Google quando entrou | sim | Só passa de não a sim (02-03) |
 
-**Situações:** antiga, pendente, respondida. Avaliações importadas ao conectar o estabelecimento entram como antigas e nunca são respondidas. As que chegam depois entram como pendentes e viram respondidas quando a resposta é publicada. (deduzido do que o cliente disse: a IA responde só as novas)
+**Situações:** antiga, pendente, respondida. Avaliações importadas ao conectar o estabelecimento entram como antigas e nunca são respondidas. As que chegam depois entram como pendentes e viram respondidas quando a resposta é publicada, ou quando o dono responde direto no Google (02-04). (deduzido do que o cliente disse: a IA responde só as novas)
 **Quando um é apagado:** é removida 90 dias depois da data da avaliação, junto com a resposta. (a contagem a partir da data da avaliação é deduzida)
 **Dados pessoais:** nome do autor, e o texto pode conter dado pessoal escrito pelo autor.
 

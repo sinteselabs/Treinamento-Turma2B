@@ -18,7 +18,8 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Dados | `db/`, `compose.yaml` | `db/migrate.mjs` (executor), `db/migrations/` (`0001` a `0005`; a `0004` é a conexão com o Google pendente e a `0005`, a importação de avaliações), `db/seed.mjs` (dados de desenvolvimento) e `db/local.mjs` (exige banco local); o compose sobe o PostgreSQL 17 local |
 | Dados protegidos | `src/data/` | `src/data/cifra.ts` (com identificador de chave) e `src/data/credenciais.ts`: credencial do Google cifrada; `src/data/banco.ts`: conexão com o PostgreSQL |
 | Integração Google | `src/google/` | Da 02-01: `cliente.ts` (contrato `ClienteGoogle`, do qual os outros módulos dependem), `escolher.ts` (`clienteGoogle()`: real ou simulado, por `MESA10_GOOGLE`), `cliente-real.ts` e `http.ts` (`fetch` nativo, D-012), `endpoints.ts` (todos os endereços do Google), `conversao.ts` (avaliação sem e-mail), `erros.ts` (`ErroGoogle` por tipo), `redacao.ts` (única saída de log, tokens ocultados), `simulado.ts` e `simulado-dados.ts` (Google em memória, com cenários para os testes) |
-| Avaliações | `src/reviews/` | Da 02-03: `gravacao.ts` (gravação em lote, sem duplicar, limite de 90 dias, situação de uma nova) e `importacao.ts` (importação inicial página por página, chamada com `after` em `app/estabelecimentos/novo/acoes.ts`; diferença e hora da última atualização) |
+| Avaliações | `src/reviews/` | Da 02-03: `gravacao.ts` (gravação em lote, sem duplicar, limite de 90 dias, situação de uma nova) e `importacao.ts` (importação inicial página por página, chamada com `after` em `app/estabelecimentos/novo/acoes.ts`; diferença e hora da última atualização); da 02-04: `recepcao.ts` (rodada com trava por estabelecimento) e `agendador.ts` (segredo do agendador) |
+| Tarefas agendadas | `app/api/cron/` | Da 02-04: `app/api/cron/recepcao/route.ts` (recepção periódica, só com `Authorization: Bearer <CRON_SECRET>`) |
 | Acesso | `src/access/` | `src/access/exigirAcesso.ts`: função única de autorização por papel |
 | Verificação automática | `.github/workflows/` | `.github/workflows/verificacao.yml`: lint, formato, tipos e testes (com PostgreSQL de serviço) em todo push e PR |
 | Configuração | raiz | `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `playwright.config.ts`, `.gitattributes`, `.gitignore`, `.env.example` |
@@ -29,10 +30,9 @@ Leia apenas a área indicada pela especificação da tarefa e os arquivos relaci
 | Área | Caminho | O que existirá | Tarefa |
 |---|---|---|---|
 | Aplicação web | `app/` | O conteúdo das telas internas, dentro de `Estrutura`: `/painel`, `/tom-da-ia` e `/convites` (rotas em `src/ui/menu.ts`) | 03-01 em diante |
-| Tarefas agendadas | `app/api/cron/` | Rotas chamadas pelo agendador: recepção, IA, retenção | 02-04 |
+| Tarefas agendadas | `app/api/cron/` | Rotas da IA e da retenção; o agendamento depende do plano (#42) | 03-02, 05-02 |
 | Autenticação | `src/auth/` | Exclusão de conta | 05-02 |
 | Estabelecimentos | `src/establishments/` | Tom | 03-01 |
-| Avaliações | `src/reviews/` | Busca agendada | 02-04 |
 | IA | `src/ai/` | Geração, publicação e teto de custo | 03-02 |
 | Métricas | `src/metrics/` | Cálculo das métricas e aumentos drásticos | 04-01 |
 | Convites | `src/invites/` | Envio e aceite de convites | 05-01 |
