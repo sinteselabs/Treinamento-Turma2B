@@ -36,6 +36,11 @@ export type Avaliacao = {
 
 export type PaginaDeAvaliacoes = {
   avaliacoes: Avaliacao[];
+  /**
+   * Quantas o Google listou nesta página desde a data, antes da conversão. Pode ser maior
+   * que `avaliacoes.length`: a conversão descarta as que vêm sem nota (#44).
+   */
+  listadas: number;
   /** Passe em `pagina` para buscar a próxima; null quando não há mais nada desde a data. */
   proximaPagina: string | null;
 };

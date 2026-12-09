@@ -147,6 +147,7 @@ export function criarClienteReal(config: ConfiguracaoGoogle): ClienteGoogle {
       const acabou = novas.length < todas.length || !r.nextPageToken;
       return {
         avaliacoes: converterAvaliacoes(novas),
+        listadas: novas.length,
         proximaPagina: acabou ? null : r.nextPageToken!,
       };
     },
