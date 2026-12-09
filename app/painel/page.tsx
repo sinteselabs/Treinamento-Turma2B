@@ -3,7 +3,13 @@ import { redirect } from "next/navigation";
 import { exigirUsuario } from "../../src/auth/sessao";
 import { estabelecimentosDoUsuario } from "../../src/auth/usuarios";
 import { banco } from "../../src/data/banco";
-import { Estrutura, MensagemDeVazio, ROTAS } from "../../src/ui";
+import { enderecoDaTela } from "../../src/establishments/reconexao";
+import {
+  Estrutura,
+  MensagemDeErro,
+  MensagemDeVazio,
+  ROTAS,
+} from "../../src/ui";
 import { sair } from "../entrar/acoes";
 
 export const metadata: Metadata = { title: "Painel · Mesa10" };
@@ -32,6 +38,15 @@ export default async function Painel({
     >
       <h1>Painel</h1>
       <p>Olá, {usuario.nome}.</p>
+      {atual.situacao === "desconectado" && atual.papel === "root" && (
+        <MensagemDeErro>
+          O Google recusou o acesso a {atual.nome}: as avaliações novas não
+          chegam até você reconectar.{" "}
+          <a href={enderecoDaTela({ reconectar: atual.id })}>
+            Reconectar {atual.nome}
+          </a>
+        </MensagemDeErro>
+      )}
       <MensagemDeVazio titulo="As métricas chegam em breve">
         O painel de {atual.nome} é construído na tarefa 04-03.
       </MensagemDeVazio>

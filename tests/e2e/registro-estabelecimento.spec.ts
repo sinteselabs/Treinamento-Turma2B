@@ -163,7 +163,14 @@ test("#12: reconecta um estabelecimento desconectado pela mesma tela", async ({
   );
   const tela = `/estabelecimentos/novo?reconectar=${antes.id}`;
 
-  await page.goto("/estabelecimentos/novo");
+  // 02-04: o Painel avisa o root e leva à reconexão.
+  await page.goto(`/painel?estabelecimento=${antes.id}`);
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: `O Google recusou o acesso a ${TITULO_SIMULADO}` }),
+  ).toBeVisible();
+  await semViolacoes(page);
   await page
     .getByRole("link", { name: `Reconectar ${TITULO_SIMULADO}` })
     .click();
