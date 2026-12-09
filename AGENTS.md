@@ -31,7 +31,7 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 
 Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`. A migração e o teste de integração precisam do Docker rodando e de `npm run db:up`.
 
-Sem chaves do Supabase e do Google, o app usa provedores simulados (`MESA10_AUTH=simulado` e `MESA10_GOOGLE=simulado`, nunca em produção): o link de entrada aparece em `/dev/caixa-de-entrada` e a tela de consentimento do Google em `/dev/google/consentimento`. O registro de estabelecimento precisa de um tom padrão em `tons_de_voz`; em desenvolvimento, `npm run db:seed` cria.
+Sem chaves do Supabase e do Google, o app usa provedores simulados (`MESA10_AUTH=simulado` e `MESA10_GOOGLE=simulado`, nunca em produção): o link de entrada aparece em `/dev/caixa-de-entrada` e a tela de consentimento do Google em `/dev/google/consentimento`. O registro de estabelecimento precisa de um tom padrão em `tons_de_voz`; a migração `0006` cria os tons provisórios (03-01). A rota do agendador (`/api/cron/recepcao`) precisa de `CRON_SECRET`.
 
 A verificação automática (`.github/workflows/verificacao.yml`) roda em todo push e pull request: `npm ci`, lint, formato, tipos e `npm test`, com um PostgreSQL de serviço. O build é feito pelo `npm run test:e2e`. Um PR só deve ser integrado com ela verde.
 
