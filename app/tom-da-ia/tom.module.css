@@ -1,0 +1,23 @@
+.formulario {
+  max-width: var(--largura-conteudo);
+}
+
+/* Agrupa a lista e o botão para desativá-los juntos; sem moldura própria. */
+.envolve {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.salvo {
+  color: var(--cor-texto);
+}
+
+.dica {
+  color: var(--cor-texto-suave);
+}
