@@ -24,7 +24,7 @@ export function situacaoDaNova(a: Avaliacao): SituacaoDaAvaliacao {
 /**
  * Grava as avaliações de um estabelecimento num único comando (um lote por página).
  * As que já existem ficam como estão, exceto a marca de resposta do dono, que só passa
- * de falso a verdadeiro. Devolve quantas entraram agora.
+ * de falso a verdadeiro (e tira da fila uma pendente). Devolve quantas entraram agora.
  */
 export async function gravarAvaliacoes(
   banco: Banco,
@@ -39,7 +39,10 @@ export async function gravarAvaliacoes(
      select $1, * from unnest($2::text[], $3::smallint[], $4::text[], $5::text[],
                               $6::timestamptz[], $7::text[], $8::boolean[])
      on conflict (estabelecimento_id, id_google) do update
-       set respondida_pelo_dono = a.respondida_pelo_dono or excluded.respondida_pelo_dono
+       set respondida_pelo_dono = a.respondida_pelo_dono or excluded.respondida_pelo_dono,
+           -- O dono respondeu no Google antes da IA: sai da fila (02-04).
+           situacao = case when a.situacao = 'pendente' and excluded.respondida_pelo_dono
+                           then 'respondida' else a.situacao end
      returning (xmax = 0) as inserida`,
     [
       estabelecimentoId,
