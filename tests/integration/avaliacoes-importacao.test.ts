@@ -1,0 +1,184 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { guardarCredencial } from "../../src/data/credenciais";
+import type { ClienteGoogle } from "../../src/google/cliente";
+import { ErroGoogle } from "../../src/google/erros";
+import {
+  criarGoogleSimulado,
+  TOKEN_DE_RENOVACAO_SIMULADO,
+  type ClienteGoogleSimulado,
+} from "../../src/google/simulado";
+import { importarAvaliacoesIniciais } from "../../src/reviews/importacao";
+import { abrirBancoIsolado } from "./banco-isolado";
+import { criarCenario } from "./cenario";
+
+const AGORA = new Date("2026-12-08T12:00:00Z");
+const diasAtras = (d: number) =>
+  new Date(AGORA.getTime() - d * 86_400_000).toISOString();
+
+describe("importação inicial de avaliações (02-03)", () => {
+  let banco: Awaited<ReturnType<typeof abrirBancoIsolado>>;
+  let google: ClienteGoogleSimulado;
+  let loja: string;
+  let local: string;
+
+  const importar = (g: ClienteGoogle = google) =>
+    importarAvaliacoesIniciais(banco.client, g, loja, () => AGORA);
+  const linhas = async () =>
+    (
+      await banco.client.query(
+        `select id_google, situacao, respondida_pelo_dono from avaliacoes
+          where estabelecimento_id = $1 order by id_google`,
+        [loja],
+      )
+    ).rows;
+  const estabelecimento = async () =>
+    (
+      await banco.client.query(
+        `select situacao, ultima_atualizacao, importacao_concluida_em,
+                importacao_diferenca from estabelecimentos where id = $1`,
+        [loja],
+      )
+    ).rows[0];
+
+  beforeAll(async () => {
+    banco = await abrirBancoIsolado();
+    process.env.MESA10_CHAVE_CREDENCIAL = randomBytes(32).toString("base64");
+  });
+  afterAll(async () => {
+    await banco?.fechar();
+  });
+
+  beforeEach(async () => {
+    ({ loja } = await criarCenario(banco.client));
+    local = `accounts/teste/locations/${randomUUID()}`;
+    await banco.client.query(
+      "update estabelecimentos set perfil_google = $2 where id = $1",
+      [loja, local],
+    );
+    await guardarCredencial(banco.client, loja, TOKEN_DE_RENOVACAO_SIMULADO);
+    google = criarGoogleSimulado({ semDados: true, agora: () => AGORA });
+    google.cenario.definirTamanhoDaPagina(2);
+    for (let i = 1; i <= 5; i++)
+      google.cenario.adicionarAvaliacao(
+        { reviewId: `r${i}`, createTime: diasAtras(i * 10) },
+        local,
+      );
+    google.cenario.responderComoDono({ local, avaliacao: "r2" }, "Obrigado!");
+  });
+
+  it("traz várias páginas como antigas, com a resposta do dono e a hora", async () => {
+    // Fora do período: criada há 100 dias, mesmo editada ontem.
+    google.cenario.adicionarAvaliacao(
+      { reviewId: "velha", createTime: diasAtras(100) },
+      local,
+    );
+    google.cenario.adicionarAvaliacao(
+      {
+        reviewId: "velha-editada",
+        createTime: diasAtras(100),
+        updateTime: diasAtras(1),
+      },
+      local,
+    );
+    expect(await importar()).toEqual({
+      ok: true,
+      jaConcluida: false,
+      importadas: 5,
+      diferenca: 0,
+    });
+    const guardadas = await linhas();
+    expect(guardadas.map((l) => l.id_google)).toEqual([
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5",
+    ]);
+    expect(guardadas.every((l) => l.situacao === "antiga")).toBe(true);
+    expect(
+      guardadas.filter((l) => l.respondida_pelo_dono).map((l) => l.id_google),
+    ).toEqual(["r2"]);
+    expect(await estabelecimento()).toMatchObject({
+      ultima_atualizacao: AGORA,
+      importacao_concluida_em: AGORA,
+      importacao_diferenca: 0,
+    });
+  });
+
+  it("importar duas vezes não duplica", async () => {
+    await importar();
+    expect(await importar()).toMatchObject({ ok: true, jaConcluida: true });
+    await banco.client.query(
+      "update estabelecimentos set importacao_concluida_em = null where id = $1",
+      [loja],
+    );
+    expect(await importar()).toMatchObject({ ok: true, importadas: 0 });
+    expect(await linhas()).toHaveLength(5);
+  });
+
+  it("falha no meio deixa o que entrou e continua depois sem duplicar", async () => {
+    let chamadas = 0;
+    const instavel: ClienteGoogle = {
+      ...google,
+      async listarAvaliacoes(acesso, p) {
+        if (++chamadas === 2) throw new ErroGoogle("indisponivel", "teste");
+        return google.listarAvaliacoes(acesso, p);
+      },
+    };
+    expect(await importar(instavel)).toEqual({
+      ok: false,
+      motivo: "indisponivel",
+      importadas: 2,
+    });
+    expect(await linhas()).toHaveLength(2);
+    expect(await estabelecimento()).toMatchObject({
+      situacao: "conectado",
+      importacao_concluida_em: null,
+      ultima_atualizacao: null,
+    });
+
+    expect(await importar()).toMatchObject({ ok: true, importadas: 3 });
+    expect(await linhas()).toHaveLength(5);
+  });
+
+  it("registra a diferença quando o Google lista avaliação que não é guardada", async () => {
+    google.cenario.adicionarAvaliacao(
+      {
+        reviewId: "sem-nota",
+        starRating: "STAR_RATING_UNSPECIFIED",
+        createTime: diasAtras(3),
+      },
+      local,
+    );
+    expect(await importar()).toMatchObject({
+      ok: true,
+      importadas: 5,
+      diferenca: 1,
+    });
+    expect(await estabelecimento()).toMatchObject({ importacao_diferenca: 1 });
+  });
+
+  it("credencial revogada desconecta e não conclui", async () => {
+    google.cenario.revogar();
+    expect(await importar()).toMatchObject({
+      ok: false,
+      motivo: "credencial-revogada",
+    });
+    expect(await estabelecimento()).toMatchObject({
+      situacao: "desconectado",
+      importacao_concluida_em: null,
+    });
+  });
+
+  it("sem credencial guardada não chama o Google", async () => {
+    await banco.client.query(
+      "delete from credenciais_google where estabelecimento_id = $1",
+      [loja],
+    );
+    expect(await importar()).toMatchObject({
+      ok: false,
+      motivo: "sem-credencial",
+    });
+  });
+});

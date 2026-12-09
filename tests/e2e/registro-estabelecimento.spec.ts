@@ -77,6 +77,19 @@ test("UC-01: conecta com o Google, escolhe o perfil e chega ao Painel", async ({
   );
   expect(linhas).toEqual([{ usuario_id: dono, papel: "root" }]);
 
+  // 02-03: depois da resposta, as avaliações dos últimos 90 dias entram como antigas.
+  await expect
+    .poll(async () =>
+      consultar<{ situacao: string; n: number }>(
+        `select a.situacao, count(*)::int as n from avaliacoes a
+           join estabelecimentos e on e.id = a.estabelecimento_id
+          where e.perfil_google = $1 and e.importacao_concluida_em is not null
+          group by a.situacao`,
+        [LOCAL_SIMULADO],
+      ),
+    )
+    .toEqual([{ situacao: "antiga", n: 3 }]);
+
   // A conexão foi usada: a tela volta ao botão de conectar.
   await page.goto("/estabelecimentos/novo");
   await expect(
