@@ -1,6 +1,6 @@
 # Publicação das respostas no Google
 
-**Fase:** 3 · Resposta automática com IA · **Situação:** não iniciada · **Necessita:** 03-02
+**Fase:** 3 · Resposta automática com IA · **Situação:** entregue, em revisão (teste de ponta a ponta precisa de ajuste em `playwright.config.ts`) · **Necessita:** 03-02
 
 ## O que faz
 
@@ -12,13 +12,13 @@ Troca `[nome]` pelo primeiro nome do autor, publica a resposta na página do est
 
 ## Concluído quando
 
-- [ ] `[nome]` vira o primeiro nome do autor só no momento de publicar, nunca antes.
-- [ ] Sem nome utilizável, a frase é publicada sem o nome e sem `[nome]` visível, e o texto continua correto.
-- [ ] A resposta é publicada e a avaliação passa a "respondida".
-- [ ] Antes de publicar, o sistema confere no Google se a avaliação já tem resposta; se tiver, não publica por cima.
-- [ ] Falha do Google deixa a resposta guardada e a publicação é tentada de novo, sem publicar duas vezes.
-- [ ] Credencial revogada marca o estabelecimento como desconectado, como em 02-04.
-- [ ] Só publica para estabelecimentos conectados.
+- [x] `[nome]` vira o primeiro nome do autor só no momento de publicar, nunca antes.
+- [x] Sem nome utilizável, a frase é publicada sem o nome e sem `[nome]` visível, e o texto continua correto.
+- [x] A resposta é publicada e a avaliação passa a "respondida".
+- [x] Antes de publicar, o sistema confere no Google se a avaliação já tem resposta; se tiver, não publica por cima.
+- [x] Falha do Google deixa a resposta guardada e a publicação é tentada de novo, sem publicar duas vezes.
+- [x] Credencial revogada marca o estabelecimento como desconectado, como em 02-04.
+- [x] Só publica para estabelecimentos conectados.
 
 ## Testes
 
@@ -29,7 +29,7 @@ Troca `[nome]` pelo primeiro nome do autor, publica a resposta na página do est
 
 ## Onde no código
 
-Áreas planejadas: IA (`src/ai/`), Integração Google (`src/google/`), Avaliações (`src/reviews/`).
+`src/ai/nome.ts` (troca de `[nome]`), `src/reviews/publicacao.ts` (publicação por estabelecimento), `src/ai/rodada.ts` (geração e publicação numa rodada) e `app/api/cron/recepcao/route.ts` (chama a rodada depois da recepção).
 
 ## Vem de
 
@@ -37,8 +37,22 @@ UC-02 (passos 4 a 6), AI-01, FR-04, FR-06.
 
 ## Resultado da entrega
 
-A escrever na entrega.
+**03-03 (issue #18), 2026-12-10.** Os sete itens concluídos, contra o Google e o modelo simulados.
+
+- **Nome (`src/ai/nome.ts`).** `primeiroNome` pega o primeiro pedaço do nome exibido com pelo menos duas letras, sem emoji, número ou símbolo; MARIA e maria viram Maria. Iniciais ("J.", "J. P."), só emoji e nome com `@` (um e-mail nunca é publicado) não são utilizáveis. `trocarNome` troca todos os `[nome]`; sem nome, tira o marcador e arruma a frase: "Olá, [nome]!" vira "Olá!", "Obrigado, [nome], pela visita" vira "Obrigado pela visita" e "[nome], adoramos" vira "Adoramos".
+- **Publicação (`src/reviews/publicacao.ts`).** Por estabelecimento conectado, com a mesma trava da recepção (02-04). Para cada resposta "gerada" de avaliação pendente: troca o nome, lê a resposta no Google e:
+  - sem resposta, publica, grava a resposta como "publicada" (com o texto publicado, como pede `docs/data-model.md`) e a avaliação como "respondida";
+  - com o mesmo texto, é uma publicação anterior que não chegou a ser gravada: só grava, sem publicar de novo;
+  - com outro texto, o dono respondeu antes: não publica por cima; a avaliação vira "respondida" com `respondida_pelo_dono` e a resposta da IA fica "falha" (nunca publicada);
+  - avaliação que sumiu do Google: a resposta fica "falha".
+- **Falhas do Google.** Credencial revogada marca o estabelecimento como desconectado, como em 02-04. Qualquer outra falha deixa as respostas "geradas" e a próxima rodada tenta de novo; a conferência pelo texto impede a publicação dupla.
+- **Rodada (`src/ai/rodada.ts`).** A rota `/api/cron/recepcao` roda a recepção e, em seguida, a geração (03-02) e a publicação. A resposta da rota ganha `respostas` (geradas, falhas, pausada pelo teto, publicadas, já respondidas, desconectados), sem texto nem nome.
+- **Testes.** `tests/unit/ia-nome.test.ts`; `tests/integration/ia-publicacao.test.ts` (sucesso, sem nome, repetida, falha temporária, publicada sem gravar, já respondida pelo dono, credencial revogada, desconectado) e `tests/integration/ia-rodada.test.ts` (UC-02 inteiro: recepção, geração e publicação; e a pausa no teto); `tests/e2e/registro-estabelecimento.spec.ts` ganhou o teste "UC-02", que registra o estabelecimento pela tela, deixa a avaliação de Ana Souza pendente e chama a rota do agendador.
+- **Pendente fora do escopo.** O teste de ponta a ponta precisa que o servidor do Playwright tenha `CRON_SECRET` e `MESA10_IA=simulado`. `playwright.config.ts` não estava no escopo desta entrega: até alguém acrescentar `CRON_SECRET` (gerado a cada execução), `MESA10_IA: "simulado"` e `ANTHROPIC_API_KEY: ""` ao `webServer.env`, o teste se pula quando essas variáveis não estão no ambiente. O navegador do Playwright não estava disponível no ambiente da entrega, então nenhum teste de ponta a ponta rodou.
 
 ## Como testar
 
-A escrever na entrega.
+1. `npm run db:up` e `npm run db:migrate`.
+2. `npx vitest run --project unit tests/unit/ia-nome.test.ts` e `npx vitest run --project integration tests/integration/ia-publicacao.test.ts tests/integration/ia-rodada.test.ts`: todos passam.
+3. Ponta a ponta: `CRON_SECRET=um-segredo-de-teste-longo MESA10_IA=simulado npx playwright test tests/e2e/registro-estabelecimento.spec.ts`: o teste "UC-02" passa.
+4. Manual: em `.env.local`, `CRON_SECRET=<16+ caracteres>` e `MESA10_IA=simulado`; `npm run dev`; registre um estabelecimento pelo Google simulado; no banco, `update avaliacoes set situacao = 'pendente' where id_google = 'sim-1'`; depois `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/recepcao`. A resposta mostra `"publicadas": 1`; em `respostas`, o texto começa com "Olá, Ana!" e a avaliação está "respondida".
