@@ -183,7 +183,8 @@ export function criarGoogleSimulado(
       const avaliacoes: Avaliacao[] = converterAvaliacoes(daPagina);
       return {
         avaliacoes,
-        listadas: daPagina.length,
+        listadas: daPagina.filter((g) => new Date(g.createTime) >= desde)
+          .length,
         proximaPagina: fim < ordenadas.length ? String(fim) : null,
       };
     },

@@ -83,7 +83,8 @@ export async function importarAvaliacoesIniciais(
       diferenca: loja.diferenca ?? 0,
     };
 
-  // O período fica fixo desde o começo, mesmo que a importação leve várias rodadas (#47).
+  // O começo fica guardado entre rodadas (#47); o corte de 90 dias, não: é contado de
+  // agora, para uma importação retomada semanas depois não guardar o que já passou (D-005).
   const iniciada: Date = loja.iniciada ?? agora();
   // Sem página guardada, começa do início: a contagem da diferença também.
   if (!loja.pagina)
@@ -92,7 +93,7 @@ export async function importarAvaliacoesIniciais(
         where id = $1`,
       [estabelecimentoId, iniciada],
     );
-  const limite = limiteDeGuarda(iniciada);
+  const limite = limiteDeGuarda(agora());
   // Criada depois do começo da importação, já é nova: vai para a fila da IA.
   const situacao = (a: Avaliacao) =>
     a.data >= iniciada ? situacaoDaNova(a) : "antiga";
@@ -117,7 +118,8 @@ export async function importarAvaliacoesIniciais(
       // O Google filtra pela data de alteração: uma avaliação antiga editada há pouco
       // vem na lista, mas tem mais de 90 dias e não é guardada.
       const dentro = r.avaliacoes.filter((a) => a.data >= limite);
-      const listadas = r.listadas - (r.avaliacoes.length - dentro.length);
+      // `listadas` só conta as criadas desde o corte, convertidas ou não.
+      const listadas = r.listadas;
       importadas += await gravarAvaliacoes(
         banco,
         estabelecimentoId,

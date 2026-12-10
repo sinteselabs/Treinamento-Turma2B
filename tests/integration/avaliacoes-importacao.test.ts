@@ -85,6 +85,16 @@ describe("importação inicial de avaliações (02-03)", () => {
       },
       local,
     );
+    // Fora do período e sem nota: descartada, mas não conta como diferença.
+    google.cenario.adicionarAvaliacao(
+      {
+        reviewId: "velha-sem-nota",
+        starRating: "STAR_RATING_UNSPECIFIED",
+        createTime: diasAtras(100),
+        updateTime: diasAtras(1),
+      },
+      local,
+    );
     expect(await importar()).toEqual({
       ok: true,
       jaConcluida: false,
@@ -173,6 +183,14 @@ describe("importação inicial de avaliações (02-03)", () => {
       importacao_concluida_em: AGORA,
       importacao_pagina: null,
     });
+  });
+
+  it("retomada semanas depois não guarda o que passou de 90 dias", async () => {
+    await importar(google, 1);
+    const depois = new Date(AGORA.getTime() + 65 * 86_400_000);
+    await importarAvaliacoesIniciais(banco.client, google, loja, () => depois);
+    // r1 e r2 (10 e 20 dias) da primeira página; r3 a r5 já têm mais de 90 dias.
+    expect((await linhas()).map((l) => l.id_google)).toEqual(["r1", "r2"]);
   });
 
   it("#47: página recusada pelo Google faz a próxima recomeçar do início", async () => {
