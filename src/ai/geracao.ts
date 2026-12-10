@@ -2,15 +2,17 @@
 // estabelecimentos conectados, das mais antigas para as mais novas, pede a resposta ao
 // modelo e guarda a resposta "gerada" (com [nome]), pronta para a publicação (03-03).
 // Sem resposta, com demora ou com saída reprovada, a avaliação continua pendente e volta
-// depois de uma espera que cresce a cada tentativa, até MAX_TENTATIVAS.
+// depois de uma espera que cresce a cada tentativa, até MAX_TENTATIVAS. Cada chamada passa
+// pelo teto de custo do mês (03-04, `teto.ts`).
 import type { Banco } from "../reviews/gravacao";
 import type { ConfiguracaoDaIA } from "./configuracao";
 import { conferirSaida } from "./conferencia";
-import { custoDaChamada } from "./custo";
+import { custoDaChamada, estimarCusto } from "./custo";
 import { ErroDoModelo, type ModeloDeIA } from "./modelo";
 import { montarPedido } from "./pedido";
 import { registrarIA } from "./registro";
-import { mesDeSaoPaulo, somarUso } from "./uso";
+import { acertar, reservar } from "./teto";
+import { mesDeSaoPaulo } from "./uso";
 
 export const MAX_TENTATIVAS = 5;
 /** Espera depois da 1ª falha; dobra a cada falha (1, 2, 4, 8 minutos...). */
@@ -77,6 +79,8 @@ async function falhou(banco: Banco, id: string, agora: Date, motivo: string) {
 
 export type ResultadoDaGeracao =
   | { situacao: "vazia" }
+  /** O teto do mês foi atingido (03-04): a avaliação continua pendente, sem tentativa. */
+  | { situacao: "teto"; avaliacao: string }
   | { situacao: "gerada"; avaliacao: string }
   | { situacao: "duplicada"; avaliacao: string }
   | { situacao: "falhou"; avaliacao: string; motivo: string };
@@ -95,18 +99,30 @@ export async function gerarProxima(
     { texto: p.texto, estrelas: p.estrelas, instrucaoDoTom: p.instrucao },
     config,
   );
+  // 03-04: reserva o custo estimado antes de chamar; sem espaço no teto, não chama.
+  const mes = mesDeSaoPaulo(inicio);
+  const teto = config.tetoMensalUsd;
+  const reserva = estimarCusto(pedido, config);
+  if (!(await reservar(banco, mes, reserva, teto, inicio))) {
+    await banco.query(
+      "update avaliacoes set ia_gerando_ate = null where id = $1",
+      [p.id],
+    );
+    return { situacao: "teto", avaliacao: p.id };
+  }
   let saida: string;
   try {
     const r = await modelo.gerar(pedido, {
       tempoLimiteMs: config.tempoLimiteMs,
     });
-    await somarUso(banco, mesDeSaoPaulo(inicio), {
-      tokensEntrada: r.tokensEntrada,
-      tokensSaida: r.tokensSaida,
-      custo: custoDaChamada(r.tokensEntrada, r.tokensSaida, config),
-    });
+    const custo = custoDaChamada(r.tokensEntrada, r.tokensSaida, config);
+    await acertar(banco, mes, reserva, { ...r, custo }, teto, agora());
     saida = r.texto;
   } catch (erro) {
+    // Na demora, a chamada pode ter sido cobrada: a reserva fica como custo.
+    const demora = erro instanceof ErroDoModelo && erro.tipo === "demora";
+    const cobrado = { tokensEntrada: 0, tokensSaida: 0, custo: reserva };
+    await acertar(banco, mes, reserva, demora ? cobrado : null, teto, agora());
     if (!(erro instanceof ErroDoModelo)) throw erro;
     await falhou(banco, p.id, agora(), erro.tipo);
     return { situacao: "falhou", avaliacao: p.id, motivo: erro.tipo };
