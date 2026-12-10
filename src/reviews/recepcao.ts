@@ -2,7 +2,7 @@
 // conectados, as avaliações novas ou alteradas desde a última atualização e as grava como
 // "pendentes" (fila da IA, 03-02) ou "respondidas", se o dono já respondeu no Google.
 // Uma trava com vencimento, no banco, impede que duas rodadas leiam o mesmo ao mesmo tempo.
-import type { ClienteGoogle } from "../google/cliente";
+import type { Avaliacao, ClienteGoogle } from "../google/cliente";
 import { ErroGoogle } from "../google/erros";
 import { registrar } from "../google/redacao";
 import {
@@ -34,7 +34,7 @@ export function desdeDaLeitura(ultima: Date | null, agora: Date): Date {
 
 export type ResultadoDoEstabelecimento =
   | { situacao: "lido"; novas: number }
-  | { situacao: "importacao"; ok: boolean }
+  | { situacao: "importacao" }
   | { situacao: "ocupado" }
   | { situacao: "desconectado" }
   | { situacao: "falhou"; motivo: string };
@@ -63,7 +63,8 @@ async function ler(
 ): Promise<ResultadoDoEstabelecimento> {
   const { rows } = await banco.query(
     `select perfil_google as local, situacao, ultima_atualizacao as ultima,
-            importacao_concluida_em as importada
+            importacao_concluida_em as importada,
+            importacao_iniciada_em as iniciada
        from estabelecimentos where id = $1`,
     [id],
   );
@@ -80,12 +81,20 @@ async function ler(
       agora,
       PAGINAS_DE_IMPORTACAO_POR_RODADA,
     );
-    return { situacao: "importacao", ok: r.ok || r.motivo === "pausada" };
+    if (r.ok || r.motivo === "pausada") return { situacao: "importacao" };
+    // A importação já marcou desconectado e registrou o motivo no log.
+    if (r.motivo === "credencial-revogada") return { situacao: "desconectado" };
+    return { situacao: "falhou", motivo: r.motivo };
   }
 
   // A hora é a do começo da leitura: o que chegar durante ela entra na próxima.
   const inicio = agora();
   const limite = limiteDeGuarda(inicio);
+  // Criada antes do começo da importação e ainda não guardada (por exemplo, editada no
+  // meio de uma importação de várias rodadas e pulada por ela): é antiga, não vai à IA.
+  const iniciada: Date | null = loja.iniciada;
+  const situacao = (a: Avaliacao) =>
+    iniciada && a.data < iniciada ? "antiga" : situacaoDaNova(a);
   let novas = 0;
   try {
     const acesso = await acessoDoEstabelecimento(banco, google, id);
@@ -98,7 +107,7 @@ async function ler(
         pagina,
       });
       const dentro = r.avaliacoes.filter((a) => a.data >= limite);
-      novas += await gravarAvaliacoes(banco, id, dentro, situacaoDaNova);
+      novas += await gravarAvaliacoes(banco, id, dentro, situacao);
       pagina = r.proximaPagina ?? undefined;
     } while (pagina);
   } catch (erro) {
@@ -163,8 +172,7 @@ export async function rodadaDeRecepcao(
       resumo.ocupados++;
       registrar("estabelecimento ocupado", { estabelecimento: id });
     }
-    if (r.situacao === "falhou" || (r.situacao === "importacao" && !r.ok))
-      resumo.falhas++;
+    if (r.situacao === "falhou") resumo.falhas++;
     if (r.situacao === "falhou")
       registrar("recepção falhou", { estabelecimento: id, motivo: r.motivo });
   }

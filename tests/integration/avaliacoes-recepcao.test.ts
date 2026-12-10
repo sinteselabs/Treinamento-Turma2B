@@ -215,6 +215,33 @@ describe("recepção periódica de avaliações (02-04)", () => {
     expect(rows.map((r) => r.livre)).toEqual([true, true]);
   });
 
+  it("criada antes do começo da importação e pulada por ela entra como antiga", async () => {
+    await banco.client.query(
+      "update estabelecimentos set importacao_iniciada_em = $2 where id = $1",
+      [lojas[0].id, minutosAtras(30)],
+    );
+    // Editada há pouco: a importação, que seguia por páginas, não a viu.
+    nova("pulada", 0, {
+      createTime: minutosAtras(60 * 24 * 40),
+      updateTime: minutosAtras(1),
+    });
+    nova("n1");
+    expect(await rodada()).toMatchObject({ novas: 2 });
+    expect(await situacoes(lojas[0].id)).toEqual({
+      pulada: "antiga",
+      n1: "pendente",
+    });
+  });
+
+  it("importação revogada na rodada conta como desconectado, não como falha", async () => {
+    await banco.client.query(
+      "update estabelecimentos set importacao_concluida_em = null where id = $1",
+      [lojas[0].id],
+    );
+    google.cenario.revogar();
+    expect(await rodada()).toMatchObject({ desconectados: 2, falhas: 0 });
+  });
+
   it("começa por quem foi tentado há mais tempo, mesmo com importação parada", async () => {
     await banco.client.query(
       `update estabelecimentos set importacao_concluida_em = null,
