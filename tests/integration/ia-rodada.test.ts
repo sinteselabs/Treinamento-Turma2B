@@ -87,6 +87,52 @@ describe("UC-02 com Google e modelo simulados (03-02, 03-03, T-006)", () => {
     expect(modelo.cenario.pedidos).toHaveLength(1);
   });
 
+  const marcas = async (id: string) =>
+    (
+      await banco.client.query(
+        `select a.situacao, a.respondida_pelo_dono as dono, r.situacao as resposta
+           from avaliacoes a join respostas r on r.avaliacao_id = a.id
+          where a.id_google = $1`,
+        [id],
+      )
+    ).rows[0];
+
+  it("a recepção relê a avaliação publicada pela IA e não a marca como do dono", async () => {
+    nova("n3", "Davi Lima");
+    await rodada();
+    // A recepção seguinte, dentro da margem, vê no Google a resposta que a IA publicou.
+    await rodadaDeRecepcao(banco.client, google, () => agora);
+    expect(await marcas("n3")).toEqual({
+      situacao: "respondida",
+      dono: false,
+      resposta: "publicada",
+    });
+  });
+
+  it("publicada no Google mas não gravada: a recepção não toma pelo dono e a publicação grava", async () => {
+    nova("n4", "Eva Ramos");
+    await rodadaDeRecepcao(banco.client, google, () => agora);
+    const publicar = google.publicarResposta.bind(google);
+    google.publicarResposta = async (a, p) => {
+      await publicar(a, p);
+      throw new Error("caiu antes de gravar");
+    };
+    await rodadaDeRespostas(banco.client, modelo, google, configuracaoDaIA({}));
+    google.publicarResposta = publicar;
+    await rodadaDeRecepcao(banco.client, google, () => agora);
+    expect(await marcas("n4")).toEqual({
+      situacao: "pendente",
+      dono: false,
+      resposta: "gerada",
+    });
+    expect(await rodada()).toMatchObject({ publicadas: 1 });
+    expect(await marcas("n4")).toEqual({
+      situacao: "respondida",
+      dono: false,
+      resposta: "publicada",
+    });
+  });
+
   it("no teto, a rodada pausa e nada é publicado", async () => {
     nova("n2", "Caio");
     const r = await rodada(
