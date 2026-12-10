@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-10T00:58:54Z
+updated: 2026-12-10T02:20:27Z
 updated_by: Claude Code (a pedido de Eduardo)
 ---
 
@@ -161,7 +161,7 @@ Eduardo pediu a #13 (02-03, importação inicial), a #14 (02-04, recepção peri
 
 ### plan · Correções da revisão do PR #46: #47 e #48 (2026-12-10)
 
-Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importação que recomeçava da página 1) e a #48 (teste que gravava `CRON_SECRET="undefined"`). Eduardo pediu as duas na mesma branch e no mesmo PR. A trava passou a ser gravada no banco com vencimento (`lendo_ate`, migração 0007), e a rota funciona com qualquer conexão, inclusive o pooler do Supabase. A importação retoma da página guardada, até 10 páginas por rodada da recepção. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-10-0050-claude-code.md`.
+Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importação que recomeçava da página 1) e a #48 (teste que gravava `CRON_SECRET="undefined"`). Eduardo pediu as duas na mesma branch e no mesmo PR. A trava passou a ser gravada no banco com vencimento (`lendo_ate`, migração 0007), e a rota funciona com qualquer conexão, inclusive o pooler do Supabase. A importação retoma da página guardada, até 10 páginas por rodada da recepção. Depois, a pedido de Eduardo, o agente revisou o PR inteiro e corrigiu 8 achados na mesma branch: a importação do registro passou a respeitar a trava, a rodada alterna a fila pela última tentativa, o corte de 90 dias é contado de agora, a avaliação pulada pela importação entra como antiga, e quatro ajustes menores. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-10-0050-claude-code.md`.
 
 ## Decisions
 
