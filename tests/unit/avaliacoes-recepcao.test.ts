@@ -55,6 +55,17 @@ describe("segredo do agendador", () => {
     expect(chamadaDoAgendador("Bearer curto", "curto")).toBe(false);
   });
 
+  it("aceita o segredo colado com espaço ou quebra de linha no fim", () => {
+    expect(
+      chamadaDoAgendador(
+        `Bearer ${SEGREDO}`,
+        ` ${SEGREDO}
+`,
+      ),
+    ).toBe(true);
+    expect(chamadaDoAgendador("Bearer ", " ".repeat(20))).toBe(false);
+  });
+
   describe("rota /api/cron/recepcao", () => {
     const anterior = process.env.CRON_SECRET;
     afterEach(() => {

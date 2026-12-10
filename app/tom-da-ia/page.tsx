@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { exigirAcesso } from "../../src/access/exigirAcesso";
+import {
+  AcessoNegado as PapelRecusado,
+  exigirAcesso,
+} from "../../src/access/exigirAcesso";
 import { exigirUsuario } from "../../src/auth/sessao";
 import { estabelecimentosDoUsuario } from "../../src/auth/usuarios";
 import { banco } from "../../src/data/banco";
@@ -25,9 +28,13 @@ export default async function TomDaIa({
   const atual = lojas.find((l) => l.id === pedido) ?? lojas[0];
 
   // A tela confere o papel no banco, além de o menu esconder o item (FR-12).
+  // Só a recusa de papel vira "Acesso negado"; outro erro (banco fora) vai à tela de erro.
   const root = await exigirAcesso(banco(), usuario.id, atual.id, "root").then(
     () => true,
-    () => false,
+    (erro) => {
+      if (erro instanceof PapelRecusado) return false;
+      throw erro;
+    },
   );
   const [tons, tomAtual] = root
     ? await Promise.all([

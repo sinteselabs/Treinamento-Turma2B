@@ -10,7 +10,9 @@ export function chamadaDoAgendador(
   autorizacao: string | null,
   segredo: string | undefined = process.env.CRON_SECRET,
 ): boolean {
-  if (!segredo || segredo.trim().length < 16 || !autorizacao) return false;
+  // Sem os espaços e a quebra de linha que vêm de colar o segredo no painel.
+  const limpo = segredo?.trim();
+  if (!limpo || limpo.length < 16 || !autorizacao) return false;
   // Compara resumos de mesmo tamanho, em tempo constante.
-  return timingSafeEqual(resumo(autorizacao), resumo(`Bearer ${segredo}`));
+  return timingSafeEqual(resumo(autorizacao), resumo(`Bearer ${limpo}`));
 }
