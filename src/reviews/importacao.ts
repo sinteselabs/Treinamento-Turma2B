@@ -1,15 +1,17 @@
 // Importação inicial de avaliações (02-03). Ao registrar um estabelecimento, traz do
 // Google as avaliações dos últimos 90 dias como "antigas": entram nas métricas e nunca na
-// fila da IA. Grava página por página; se falhar no meio, o que entrou fica, e importar de
-// novo continua sem duplicar. Só termina (e grava a hora) quando todas as páginas entraram.
+// fila da IA. Grava página por página e guarda a próxima: se falhar ou parar no meio, o que
+// entrou fica, e importar de novo continua dali sem duplicar (#47). Só termina (e grava a
+// hora) quando todas as páginas entraram.
 import { lerCredencial } from "../data/credenciais";
-import type { ClienteGoogle } from "../google/cliente";
+import type { Avaliacao, ClienteGoogle } from "../google/cliente";
 import { ErroGoogle, type TipoDeErroGoogle } from "../google/erros";
 import { registrar } from "../google/redacao";
 import {
   contarGuardadas,
   gravarAvaliacoes,
   limiteDeGuarda,
+  situacaoDaNova,
   type Banco,
 } from "./gravacao";
 
@@ -23,7 +25,8 @@ export type ResultadoDaImportacao =
     }
   | {
       ok: false;
-      motivo: "sem-credencial" | TipoDeErroGoogle;
+      /** `pausada`: chegou ao limite de páginas da rodada e continua na próxima. */
+      motivo: "sem-credencial" | "pausada" | TipoDeErroGoogle;
       importadas: number;
     };
 
@@ -53,10 +56,13 @@ export async function importarAvaliacoesIniciais(
   google: ClienteGoogle,
   estabelecimentoId: string,
   agora: () => Date = () => new Date(),
+  /** Quantas páginas ler nesta chamada; sem limite quando ausente. */
+  maxPaginas = Infinity,
 ): Promise<ResultadoDaImportacao> {
   const { rows } = await banco.query(
     `select perfil_google as local, importacao_concluida_em as concluida,
-            importacao_diferenca as diferenca
+            importacao_diferenca as diferenca, importacao_iniciada_em as iniciada,
+            importacao_pagina as pagina
        from estabelecimentos where id = $1`,
     [estabelecimentoId],
   );
@@ -70,10 +76,22 @@ export async function importarAvaliacoesIniciais(
       diferenca: loja.diferenca ?? 0,
     };
 
-  const limite = limiteDeGuarda(agora());
+  // O período fica fixo desde o começo, mesmo que a importação leve várias rodadas (#47).
+  const iniciada: Date = loja.iniciada ?? agora();
+  // Sem página guardada, começa do início: a contagem da diferença também.
+  if (!loja.pagina)
+    await banco.query(
+      `update estabelecimentos set importacao_iniciada_em = $2, importacao_diferenca = 0
+        where id = $1`,
+      [estabelecimentoId, iniciada],
+    );
+  const limite = limiteDeGuarda(iniciada);
+  // Criada depois do começo da importação, já é nova: vai para a fila da IA.
+  const situacao = (a: Avaliacao) =>
+    a.data >= iniciada ? situacaoDaNova(a) : "antiga";
+  let pagina: string | undefined = loja.pagina ?? undefined;
   let importadas = 0;
-  let listadas = 0;
-  const noPeriodo: string[] = [];
+  let lidas = 0;
   try {
     const acesso = await acessoDoEstabelecimento(
       banco,
@@ -81,8 +99,9 @@ export async function importarAvaliacoesIniciais(
       estabelecimentoId,
     );
     if (!acesso) return { ok: false, motivo: "sem-credencial", importadas };
-    let pagina: string | undefined;
     do {
+      if (lidas++ === maxPaginas)
+        return { ok: false, motivo: "pausada", importadas };
       const r = await google.listarAvaliacoes(acesso, {
         local: loja.local,
         desde: limite,
@@ -91,20 +110,38 @@ export async function importarAvaliacoesIniciais(
       // O Google filtra pela data de alteração: uma avaliação antiga editada há pouco
       // vem na lista, mas tem mais de 90 dias e não é guardada.
       const dentro = r.avaliacoes.filter((a) => a.data >= limite);
-      listadas += r.listadas - (r.avaliacoes.length - dentro.length);
-      noPeriodo.push(...dentro.map((a) => a.id));
+      const listadas = r.listadas - (r.avaliacoes.length - dentro.length);
       importadas += await gravarAvaliacoes(
         banco,
         estabelecimentoId,
         dentro,
-        () => "antiga",
+        situacao,
+      );
+      const guardadas = await contarGuardadas(
+        banco,
+        estabelecimentoId,
+        dentro.map((a) => a.id),
       );
       pagina = r.proximaPagina ?? undefined;
+      // Guarda o avanço a cada página: a próxima chamada continua daqui.
+      await banco.query(
+        `update estabelecimentos
+            set importacao_pagina = $2,
+                importacao_diferenca = importacao_diferenca + $3
+          where id = $1`,
+        [estabelecimentoId, pagina ?? null, Math.max(0, listadas - guardadas)],
+      );
     } while (pagina);
   } catch (erro) {
     if (!(erro instanceof ErroGoogle)) throw erro;
     if (erro.tipo === "credencial-revogada")
       await marcarDesconectado(banco, estabelecimentoId);
+    // Página recusada (por exemplo, vencida): a próxima chamada recomeça do início.
+    if (erro.tipo === "inesperado")
+      await banco.query(
+        `update estabelecimentos set importacao_pagina = null where id = $1`,
+        [estabelecimentoId],
+      );
     registrar("importação inicial interrompida", {
       estabelecimento: estabelecimentoId,
       motivo: erro.tipo,
@@ -113,20 +150,18 @@ export async function importarAvaliacoesIniciais(
     return { ok: false, motivo: erro.tipo, importadas };
   }
 
-  const guardadas = await contarGuardadas(banco, estabelecimentoId, noPeriodo);
-  const diferenca = Math.max(0, listadas - guardadas);
-  await banco.query(
+  // A recepção lê a partir do começo da importação: o que chegou durante ela não se perde.
+  const { rows: fim } = await banco.query(
     `update estabelecimentos
-        set importacao_concluida_em = $2, ultima_atualizacao = $2,
-            importacao_diferenca = $3
-      where id = $1`,
-    [estabelecimentoId, agora(), diferenca],
+        set importacao_concluida_em = $2, ultima_atualizacao = $3
+      where id = $1
+     returning importacao_diferenca as diferenca`,
+    [estabelecimentoId, agora(), iniciada],
   );
+  const diferenca: number = fim[0].diferenca;
   if (diferenca > 0)
     registrar("importação inicial com diferença", {
       estabelecimento: estabelecimentoId,
-      listadasPeloGoogle: listadas,
-      guardadas,
       diferenca,
     });
   return { ok: true, jaConcluida: false, importadas, diferenca };

@@ -22,8 +22,8 @@ describe("importação inicial de avaliações (02-03)", () => {
   let loja: string;
   let local: string;
 
-  const importar = (g: ClienteGoogle = google) =>
-    importarAvaliacoesIniciais(banco.client, g, loja, () => AGORA);
+  const importar = (g: ClienteGoogle = google, paginas?: number) =>
+    importarAvaliacoesIniciais(banco.client, g, loja, () => AGORA, paginas);
   const linhas = async () =>
     (
       await banco.client.query(
@@ -36,7 +36,8 @@ describe("importação inicial de avaliações (02-03)", () => {
     (
       await banco.client.query(
         `select situacao, ultima_atualizacao, importacao_concluida_em,
-                importacao_diferenca from estabelecimentos where id = $1`,
+                importacao_diferenca, importacao_pagina from estabelecimentos
+          where id = $1`,
         [loja],
       )
     ).rows[0];
@@ -140,6 +141,67 @@ describe("importação inicial de avaliações (02-03)", () => {
 
     expect(await importar()).toMatchObject({ ok: true, importadas: 3 });
     expect(await linhas()).toHaveLength(5);
+  });
+
+  it("#47: para no limite de páginas e retoma de onde parou, sem pedir de novo", async () => {
+    const pedidas: (string | undefined)[] = [];
+    const contando: ClienteGoogle = {
+      ...google,
+      async listarAvaliacoes(acesso, p) {
+        pedidas.push(p.pagina);
+        return google.listarAvaliacoes(acesso, p);
+      },
+    };
+    const pausada = { ok: false, motivo: "pausada", importadas: 2 };
+    expect(await importar(contando, 1)).toEqual(pausada);
+    expect(await estabelecimento()).toMatchObject({
+      importacao_concluida_em: null,
+      importacao_pagina: "2",
+    });
+    expect(await importar(contando, 1)).toEqual(pausada);
+    expect(await importar(contando, 1)).toMatchObject({
+      ok: true,
+      importadas: 1,
+      diferenca: 0,
+    });
+    expect(pedidas).toEqual([undefined, "2", "4"]);
+    expect(await linhas()).toHaveLength(5);
+    expect(await estabelecimento()).toMatchObject({
+      importacao_concluida_em: AGORA,
+      importacao_pagina: null,
+    });
+  });
+
+  it("#47: página recusada pelo Google faz a próxima recomeçar do início", async () => {
+    await importar(google, 1);
+    const recusa: ClienteGoogle = {
+      ...google,
+      async listarAvaliacoes(acesso, p) {
+        if (p.pagina)
+          throw new ErroGoogle("inesperado", "400 INVALID_ARGUMENT");
+        return google.listarAvaliacoes(acesso, p);
+      },
+    };
+    expect(await importar(recusa)).toMatchObject({ motivo: "inesperado" });
+    expect(await estabelecimento()).toMatchObject({ importacao_pagina: null });
+    expect(await importar()).toMatchObject({ ok: true, diferenca: 0 });
+    expect(await linhas()).toHaveLength(5);
+  });
+
+  it("#47: criada depois do começo da importação entra como nova", async () => {
+    google.cenario.adicionarAvaliacao(
+      {
+        reviewId: "depois",
+        createTime: new Date(AGORA.getTime() + 60_000).toISOString(),
+      },
+      local,
+    );
+    await importar();
+    expect((await linhas()).find((l) => l.id_google === "depois")).toEqual({
+      id_google: "depois",
+      situacao: "pendente",
+      respondida_pelo_dono: false,
+    });
   });
 
   it("registra a diferença quando o Google lista avaliação que não é guardada", async () => {
