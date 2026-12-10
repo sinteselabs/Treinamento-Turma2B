@@ -1,7 +1,7 @@
 // Recepção periódica de avaliações (02-04). Cada rodada lê, em todos os estabelecimentos
 // conectados, as avaliações novas ou alteradas desde a última atualização e as grava como
 // "pendentes" (fila da IA, 03-02) ou "respondidas", se o dono já respondeu no Google.
-// Uma trava por estabelecimento impede que duas rodadas leiam o mesmo ao mesmo tempo.
+// Uma trava com vencimento, no banco, impede que duas rodadas leiam o mesmo ao mesmo tempo.
 import type { ClienteGoogle } from "../google/cliente";
 import { ErroGoogle } from "../google/erros";
 import { registrar } from "../google/redacao";
@@ -35,8 +35,36 @@ export type ResultadoDoEstabelecimento =
   | { situacao: "desconectado" }
   | { situacao: "falhou"; motivo: string };
 
-/** Trava de aconselhamento da sessão, uma por estabelecimento. */
-const CHAVE = "hashtextextended('mesa10:recepcao:' || $1, 0)";
+/**
+ * Por quanto tempo uma rodada segura o estabelecimento. Passa com folga do limite da rota
+ * (60 s) e vence antes da próxima rodada (15 min): uma rodada interrompida não o prende.
+ */
+export const TRAVA_MS = 5 * 60 * 1000;
+
+/**
+ * Trava com vencimento gravada no banco (#47). Um único comando, que vale em qualquer
+ * conexão, inclusive no pooler do Supabase em modo transação. Devolve o vencimento como
+ * texto (o `Date` perderia os microssegundos), ou null se outra rodada está lendo.
+ */
+async function travar(banco: Banco, id: string): Promise<string | null> {
+  const { rows } = await banco.query(
+    `update estabelecimentos
+        set lendo_ate = clock_timestamp() + $2 * interval '1 millisecond'
+      where id = $1 and (lendo_ate is null or lendo_ate < clock_timestamp())
+     returning lendo_ate::text as vence`,
+    [id, TRAVA_MS],
+  );
+  return rows[0]?.vence ?? null;
+}
+
+/** Solta só a própria trava: se ela venceu e outra rodada pegou, não mexe. */
+async function destravar(banco: Banco, id: string, vence: string) {
+  await banco.query(
+    `update estabelecimentos set lendo_ate = null
+      where id = $1 and lendo_ate = $2::timestamptz`,
+    [id, vence],
+  );
+}
 
 /** Lê e grava as avaliações novas de um estabelecimento, se ninguém já estiver lendo. */
 export async function receberDoEstabelecimento(
@@ -45,17 +73,12 @@ export async function receberDoEstabelecimento(
   estabelecimentoId: string,
   agora: () => Date = () => new Date(),
 ): Promise<ResultadoDoEstabelecimento> {
-  const { rows } = await banco.query(
-    `select pg_try_advisory_lock(${CHAVE}) as travou`,
-    [estabelecimentoId],
-  );
-  if (!rows[0].travou) return { situacao: "ocupado" };
+  const vence = await travar(banco, estabelecimentoId);
+  if (!vence) return { situacao: "ocupado" };
   try {
     return await ler(banco, google, estabelecimentoId, agora);
   } finally {
-    await banco.query(`select pg_advisory_unlock(${CHAVE})`, [
-      estabelecimentoId,
-    ]);
+    await destravar(banco, estabelecimentoId, vence);
   }
 }
 
@@ -152,7 +175,10 @@ export async function rodadaDeRecepcao(
     }
     if (r.situacao === "lido") resumo.novas += r.novas;
     if (r.situacao === "desconectado") resumo.desconectados++;
-    if (r.situacao === "ocupado") resumo.ocupados++;
+    if (r.situacao === "ocupado") {
+      resumo.ocupados++;
+      registrar("estabelecimento ocupado", { estabelecimento: id });
+    }
     if (r.situacao === "falhou" || (r.situacao === "importacao" && !r.ok))
       resumo.falhas++;
     if (r.situacao === "falhou")

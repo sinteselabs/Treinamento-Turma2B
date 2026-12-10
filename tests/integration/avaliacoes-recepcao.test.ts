@@ -166,6 +166,24 @@ describe("recepção periódica de avaliações (02-04)", () => {
     });
   });
 
+  it("trava em vigor deixa para a próxima; vencida não prende; ao fim, é solta", async () => {
+    nova("t1");
+    const travar = (intervalo: string) =>
+      banco.client.query(
+        `update estabelecimentos set lendo_ate = now() + $2::interval where id = $1`,
+        [lojas[0].id, intervalo],
+      );
+    await travar("1 minute");
+    expect(await rodada()).toMatchObject({ ocupados: 1, novas: 0 });
+    await travar("-1 second");
+    expect(await rodada()).toMatchObject({ ocupados: 0, novas: 1 });
+    const { rows } = await banco.client.query(
+      "select lendo_ate from estabelecimentos where id = any($1)",
+      [lojas.map((l) => l.id)],
+    );
+    expect(rows.map((r) => r.lendo_ate)).toEqual([null, null]);
+  });
+
   it("duas rodadas ao mesmo tempo não gravam em dobro", async () => {
     for (let i = 1; i <= 4; i++) nova(`c${i}`, i % 2);
     google.cenario.atrasar(100);

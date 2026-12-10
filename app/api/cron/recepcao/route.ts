@@ -11,15 +11,6 @@ export const maxDuration = 60;
 export async function GET(requisicao: Request): Promise<Response> {
   if (!chamadaDoAgendador(requisicao.headers.get("authorization")))
     return Response.json({ erro: "não autorizado" }, { status: 401 });
-  // Uma conexão só: a trava de cada estabelecimento vale para a sessão dela.
-  const conexao = await banco().connect();
-  let quebrou = false;
-  try {
-    return Response.json(await rodadaDeRecepcao(conexao, clienteGoogle()));
-  } catch (erro) {
-    quebrou = true;
-    throw erro;
-  } finally {
-    conexao.release(quebrou);
-  }
+  // A trava de cada estabelecimento fica no banco: qualquer conexão do pool serve.
+  return Response.json(await rodadaDeRecepcao(banco(), clienteGoogle()));
 }
