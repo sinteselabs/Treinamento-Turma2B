@@ -42,12 +42,7 @@ test.beforeEach(async () => {
   await consultar("delete from estabelecimentos where perfil_google like $1", [
     "accounts/simulada/%",
   ]);
-  // Tom padrão provisório, como na carga de desenvolvimento (só se não houver um).
-  await consultar(
-    `insert into tons_de_voz (nome, instrucao, padrao)
-     values ('Cordial (provisório)', 'Responda com cordialidade.', true)
-     on conflict do nothing`,
-  );
+  // O tom padrão vem da migração 0006 (03-01).
 });
 
 test("UC-01: conecta com o Google, escolhe o perfil e chega ao Painel", async ({
@@ -76,6 +71,19 @@ test("UC-01: conecta com o Google, escolhe o perfil e chega ao Painel", async ({
     [LOCAL_SIMULADO],
   );
   expect(linhas).toEqual([{ usuario_id: dono, papel: "root" }]);
+
+  // 02-03: depois da resposta, as avaliações dos últimos 90 dias entram como antigas.
+  await expect
+    .poll(async () =>
+      consultar<{ situacao: string; n: number }>(
+        `select a.situacao, count(*)::int as n from avaliacoes a
+           join estabelecimentos e on e.id = a.estabelecimento_id
+          where e.perfil_google = $1 and e.importacao_concluida_em is not null
+          group by a.situacao`,
+        [LOCAL_SIMULADO],
+      ),
+    )
+    .toEqual([{ situacao: "antiga", n: 3 }]);
 
   // A conexão foi usada: a tela volta ao botão de conectar.
   await page.goto("/estabelecimentos/novo");
@@ -150,7 +158,14 @@ test("#12: reconecta um estabelecimento desconectado pela mesma tela", async ({
   );
   const tela = `/estabelecimentos/novo?reconectar=${antes.id}`;
 
-  await page.goto("/estabelecimentos/novo");
+  // 02-04: o Painel avisa o root e leva à reconexão.
+  await page.goto(`/painel?estabelecimento=${antes.id}`);
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: `O Google recusou o acesso a ${TITULO_SIMULADO}` }),
+  ).toBeVisible();
+  await semViolacoes(page);
   await page
     .getByRole("link", { name: `Reconectar ${TITULO_SIMULADO}` })
     .click();

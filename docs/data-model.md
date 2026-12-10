@@ -53,6 +53,12 @@ Uso de IA: um registro por mês, para a aplicação toda
 | nome | Nome do estabelecimento | sim | - |
 | tom de voz | O tom escolhido para a IA | sim | Um tom da lista pré-definida. Há um padrão até o *root* escolher (ponto 10). |
 | situação | Conectado ou desconectado | sim | - |
+| última atualização | Hora da última leitura bem-sucedida das avaliações no Google | não | Mostrada pelo Painel (02-03, 02-04) |
+| importação concluída | Quando terminou a importação dos últimos 90 dias | não | Vazia enquanto não terminou; a recepção continua a importação de onde parou (02-03) |
+| diferença na importação | Avaliações que o Google listou no período e não ficaram guardadas | não | Registrada também no log (02-03) |
+| importação iniciada | Quando a importação dos últimos 90 dias começou | não | Fixa o período entre rodadas; ao terminar, a recepção lê a partir dela (02-03, #47) |
+| próxima página da importação | Página do Google onde a importação continua | não | Vazia ao começar e ao terminar; a importação retoma dela (02-03, #47) |
+| lendo até | Enquanto uma leitura do Google (rodada da recepção ou importação depois do registro) está em curso, até quando ela segura o estabelecimento; depois, a hora da última tentativa | não | Trava com vencimento: vencida ou vazia, está livre. A rodada começa por quem foi tentado há mais tempo (02-04, #47) |
 
 **Situações:** conectado, desconectado. Vai a desconectado quando o Google recusa a credencial (UC-02) e volta a conectado quando o *root* informa uma credencial válida. (deduzido)
 **Quando um é apagado:** some com suas avaliações, respostas, credencial, acessos e convites. (deduzido)
@@ -112,8 +118,9 @@ Tabela `conexoes_google_pendentes` (02-02, D-013). Guarda o fluxo OAuth entre o 
 | nome do autor | Nome mostrado no Google | não | Usado só para trocar "[nome]" ao publicar. Nunca vai à IA. |
 | data | Quando o autor avaliou | sim | - |
 | situação | Antiga (importada, não é respondida), pendente ou respondida | sim | - |
+| respondida pelo dono | Se já tinha resposta do dono no Google quando entrou | sim | Só passa de não a sim (02-03) |
 
-**Situações:** antiga, pendente, respondida. Avaliações importadas ao conectar o estabelecimento entram como antigas e nunca são respondidas. As que chegam depois entram como pendentes e viram respondidas quando a resposta é publicada. (deduzido do que o cliente disse: a IA responde só as novas)
+**Situações:** antiga, pendente, respondida. Avaliações importadas ao conectar o estabelecimento entram como antigas e nunca são respondidas. As que chegam depois entram como pendentes e viram respondidas quando a resposta é publicada, ou quando o dono responde direto no Google (02-04). (deduzido do que o cliente disse: a IA responde só as novas)
 **Quando um é apagado:** é removida 90 dias depois da data da avaliação, junto com a resposta. (a contagem a partir da data da avaliação é deduzida)
 **Dados pessoais:** nome do autor, e o texto pode conter dado pessoal escrito pelo autor.
 

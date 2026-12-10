@@ -73,6 +73,7 @@ describe("cliente real: Business Profile API", () => {
       desde,
     });
     expect(p1.proximaPagina).toBe("p2");
+    expect(p1.listadas).toBe(2);
     expect(p1.avaliacoes[0]).toMatchObject({
       id: "a",
       respondidaPeloDono: true,
@@ -85,6 +86,7 @@ describe("cliente real: Business Profile API", () => {
     });
     expect(p2).toMatchObject({
       proximaPagina: null,
+      listadas: 1,
       avaliacoes: [{ id: "c" }],
     });
     expect(JSON.stringify([p1, p2])).not.toContain("@");

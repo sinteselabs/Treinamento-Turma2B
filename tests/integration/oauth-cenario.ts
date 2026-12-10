@@ -110,9 +110,9 @@ export function prepararOAuth() {
     t.client = banco.client;
     // Chave gerada para o teste: nunca é gravada.
     process.env.MESA10_CHAVE_CREDENCIAL = randomBytes(32).toString("base64");
+    // O tom padrão vem da migração 0006 (03-01).
     await t.client.query(
-      `insert into tons_de_voz (nome, instrucao, padrao)
-       values ('Padrão', 'i', true), ('Outro', 'i', false)`,
+      "insert into tons_de_voz (nome, instrucao) values ('Outro', 'i')",
     );
   });
 

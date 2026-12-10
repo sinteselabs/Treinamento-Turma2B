@@ -8,8 +8,8 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-08T03:45:00Z
-updated_by: Claude (Playmaker, a pedido do Ivin)
+updated: 2026-12-10T02:20:27Z
+updated_by: Claude Code (a pedido de Eduardo)
 ---
 
 # Project state
@@ -155,6 +155,14 @@ Eduardo definiu: no máximo 200 linhas por commit e no mínimo 3 issues por PR (
 
 Ivin pediu a execução da #41 (ajustes de baixa gravidade da revisão do PR #39, sobre #34, #7, #8 e #9), da #10 (02-01, cliente Google e Google simulado), da #11 (02-02a, fluxo OAuth e registro do estabelecimento) e da #12 (02-02b, reconexão de estabelecimento desconectado). Com isso, as specs 02-01 e 02-02 estão concluídas: o dono registra e reconecta estabelecimentos pelo OAuth contra o Google simulado (`MESA10_GOOGLE=simulado`, consentimento em `/dev/google/consentimento`). Ivin decidiu D-012 (HTTP do Google com `fetch` nativo, sem dependência nova) e D-013 (o `state` do OAuth e os tokens recebidos do Google ficam numa tabela temporária, `conexoes_google_pendentes`, até a escolha do perfil). O trabalho foi feito por uma execução paralela do Playmaker (run `b20261208-025949`), um worker por issue, com commits de até 200 linhas, e tudo vai num PR único da branch `feat/41-10-11-12-google-oauth` para a `main`. Ivin decidiu também que o tom padrão em produção fica para a 03-01, por migração, antes do deploy. As escolhas que os agentes fizeram e que pedem confirmação estão nos diários `.blueprint/journal/sessions/2026-12-08-*`.
 
+### plan · Execução das issues #13, #14 e #15 (2026-12-09)
+
+Eduardo pediu a #13 (02-03, importação inicial), a #14 (02-04, recepção periódica) e a #15 (03-01, Tom da IA) num PR único. Entregues na branch `feat/13-14-15-avaliacoes-e-tom`: a importação dos últimos 90 dias depois do registro, a rodada de recepção com a rota `/api/cron/recepcao` protegida por `CRON_SECRET` e o aviso de desconectado no Painel, e a tela Tom da IA com os tons provisórios criados pela migração `0006`. Falta o agendamento a cada 15 minutos, que depende do plano contratado. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-09-0120-claude-code.md`.
+
+### plan · Correções da revisão do PR #46: #47 e #48 (2026-12-10)
+
+Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importação que recomeçava da página 1) e a #48 (teste que gravava `CRON_SECRET="undefined"`). Eduardo pediu as duas na mesma branch e no mesmo PR. A trava passou a ser gravada no banco com vencimento (`lendo_ate`, migração 0007), e a rota funciona com qualquer conexão, inclusive o pooler do Supabase. A importação retoma da página guardada, até 10 páginas por rodada da recepção. Depois, a pedido de Eduardo, o agente revisou o PR inteiro e corrigiu 8 achados na mesma branch: a importação do registro passou a respeitar a trava, a rodada alterna a fila pela última tentativa, o corte de 90 dias é contado de agora, a avaliação pulada pela importação entra como antiga, e quatro ajustes menores. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-10-0050-claude-code.md`.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -178,10 +186,10 @@ Ivin pediu a execução da #41 (ajustes de baixa gravidade da revisão do PR #39
 - Perfil no Google Business Profile em cada estabelecimento: não confirmado. Depende do cliente.
 - Aprovação da Google Business Profile API e requisitos da tela OAuth; pode afetar o prazo. Depende de teste e do Google.
 - Pontos 10, 11, 17, 18 e 19 (tons, avaliações só com estrelas, aumento drástico, "respondidos", convites). Dependem do cliente; ver `docs/plan.md`.
-- Tom padrão em produção: hoje só `db/seed.mjs` cria o tom padrão, e o registro de estabelecimento falha sem ele. Decidido por Ivin (2026-12-08): a 03-01 cria o tom padrão por migração, antes do deploy (registrado em `docs/specs/03-01-tons-de-voz-e-tela-tom-da-ia.md`).
+- Tom padrão em produção: resolvido pela migração `0006` (03-01, #15), com os tons provisórios; os definitivos dependem do ponto 10.
 - 403 do Google (#45, D-014): só vira `credencial-revogada` com motivo de autorização no corpo; os outros 403 viram `sem-permissao` e não desconectam. Decidido por Ivin e implementado na branch do PR #43.
-- Painel e aviso ao *root* (02-04) devem levar o desconectado a `/estabelecimentos/novo?reconectar=<id>`.
+- Agendamento da recepção a cada 15 minutos (02-04, T-002): a rota existe; agendar depende do plano da Vercel (Hobby só roda cron diário) ou do `pg_cron` do Supabase (#5, #42).
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A #41, a 02-01 (#10) e a 02-02 (#11, #12) estão na branch `feat/41-10-11-12-google-oauth`, que vai num PR único para a `main`. Próximo passo: o PR ser revisado por alguém que não seja o Ivin e integrado com a verificação automática verde; depois, a 02-03 (#13, importação inicial de avaliações). Seguem abertos: a #5 e a #42 (Vercel e Supabase ainda não existem; o app usa os provedores simulados), T-001 (aprovação da Google Business Profile API e da tela OAuth, que libera o teste contra o Google real) e, se continuarem sem linha no plano de testes, Q-02 e Q-04 apontados pelo `blueprint check`.
+Nenhuma pergunta de planejamento pendente. A 02-03 (#13), a 02-04 (#14, sem o agendamento) e a 03-01 (#15) estão no PR #46 (branch `feat/13-14-15-avaliacoes-e-tom`), com as correções da revisão de Ivin (#47 e #48), aguardando nova revisão de alguém que não seja o autor. Seguem abertos: a #5 e a #42 (Vercel e Supabase; o agendamento da 02-04 depende do plano), T-001 (Google real), o ponto 10 (tons definitivos) e Q-02 e Q-04 no plano de testes.

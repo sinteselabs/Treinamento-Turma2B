@@ -8,6 +8,8 @@ export type EstabelecimentoDoUsuario = {
   id: string;
   nome: string;
   papel: Papel;
+  /** Desconectado quando o Google recusou a credencial (02-04). */
+  situacao: "conectado" | "desconectado";
 };
 
 export async function buscarUsuarioPorEmail(
@@ -53,7 +55,7 @@ export async function estabelecimentosDoUsuario(
   usuarioId: string,
 ): Promise<EstabelecimentoDoUsuario[]> {
   const { rows } = await banco.query(
-    `select e.id, e.nome, a.papel
+    `select e.id, e.nome, a.papel, e.situacao
        from acessos a join estabelecimentos e on e.id = a.estabelecimento_id
       where a.usuario_id = $1
       order by e.nome, e.id`,

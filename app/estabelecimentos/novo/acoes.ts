@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { exigirUsuario, origemDaRequisicao } from "../../../src/auth/sessao";
 import { banco } from "../../../src/data/banco";
 import {
@@ -18,6 +19,7 @@ import {
 } from "../../../src/establishments/reconexao";
 import { registrarEstabelecimento } from "../../../src/establishments/registro";
 import { clienteGoogle } from "../../../src/google/escolher";
+import { importarSemFalhar } from "../../../src/reviews/importacao";
 import { ROTAS } from "../../../src/ui";
 
 /**
@@ -70,6 +72,10 @@ export async function registrarPerfil(dados: FormData): Promise<void> {
     conexao.release(quebrou);
   }
   if (resultado.ok) {
+    // Importação dos últimos 90 dias (02-03) depois da resposta: o dono vai ao Painel
+    // sem esperar. Se já terminou antes, não faz nada.
+    const id = resultado.estabelecimentoId;
+    after(() => importarSemFalhar(banco, clienteGoogle, id));
     loja.delete(COOKIE_DA_CONEXAO);
     loja.delete(COOKIE_DA_RECONEXAO);
     redirect(`${ROTAS.painel}?estabelecimento=${resultado.estabelecimentoId}`);

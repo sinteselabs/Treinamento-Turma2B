@@ -88,7 +88,7 @@ function contrato(
         local,
         desde: new Date(Date.now() + 86_400_000),
       });
-      expect(r).toEqual({ avaliacoes: [], proximaPagina: null });
+      expect(r).toEqual({ avaliacoes: [], listadas: 0, proximaPagina: null });
     });
 
     it("avaliação inexistente é não encontrado", async () => {

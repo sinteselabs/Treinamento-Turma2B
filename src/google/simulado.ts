@@ -179,11 +179,12 @@ export function criarGoogleSimulado(
         );
       const inicio = pagina ? Number(pagina) : 0;
       const fim = inicio + tamanhoDaPagina;
-      const avaliacoes: Avaliacao[] = converterAvaliacoes(
-        ordenadas.slice(inicio, fim),
-      );
+      const daPagina = ordenadas.slice(inicio, fim);
+      const avaliacoes: Avaliacao[] = converterAvaliacoes(daPagina);
       return {
         avaliacoes,
+        listadas: daPagina.filter((g) => new Date(g.createTime) >= desde)
+          .length,
         proximaPagina: fim < ordenadas.length ? String(fim) : null,
       };
     },
