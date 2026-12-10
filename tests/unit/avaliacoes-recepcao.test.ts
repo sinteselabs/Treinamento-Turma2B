@@ -58,7 +58,9 @@ describe("segredo do agendador", () => {
   describe("rota /api/cron/recepcao", () => {
     const anterior = process.env.CRON_SECRET;
     afterEach(() => {
-      process.env.CRON_SECRET = anterior;
+      // Atribuir undefined gravaria a string "undefined" (#48).
+      if (anterior === undefined) delete process.env.CRON_SECRET;
+      else process.env.CRON_SECRET = anterior;
     });
 
     it("recusa quem não traz o segredo, sem tocar no banco", async () => {
