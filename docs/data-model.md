@@ -54,8 +54,11 @@ Uso de IA: um registro por mês, para a aplicação toda
 | tom de voz | O tom escolhido para a IA | sim | Um tom da lista pré-definida. Há um padrão até o *root* escolher (ponto 10). |
 | situação | Conectado ou desconectado | sim | - |
 | última atualização | Hora da última leitura bem-sucedida das avaliações no Google | não | Mostrada pelo Painel (02-03, 02-04) |
-| importação concluída | Quando terminou a importação dos últimos 90 dias | não | Vazia enquanto não terminou; a recepção continua a importação (02-03) |
+| importação concluída | Quando terminou a importação dos últimos 90 dias | não | Vazia enquanto não terminou; a recepção continua a importação de onde parou (02-03) |
 | diferença na importação | Avaliações que o Google listou no período e não ficaram guardadas | não | Registrada também no log (02-03) |
+| importação iniciada | Quando a importação dos últimos 90 dias começou | não | Fixa o período entre rodadas; ao terminar, a recepção lê a partir dela (02-03, #47) |
+| próxima página da importação | Página do Google onde a importação continua | não | Vazia ao começar e ao terminar; a importação retoma dela (02-03, #47) |
+| lendo até | Até quando uma rodada da recepção está lendo o estabelecimento | não | Trava com vencimento: vencida ou vazia, está livre (02-04, #47) |
 
 **Situações:** conectado, desconectado. Vai a desconectado quando o Google recusa a credencial (UC-02) e volta a conectado quando o *root* informa uma credencial válida. (deduzido)
 **Quando um é apagado:** some com suas avaliações, respostas, credencial, acessos e convites. (deduzido)
