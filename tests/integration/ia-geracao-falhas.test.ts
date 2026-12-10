@@ -2,8 +2,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { configuracaoDaIA } from "../../src/ai/configuracao";
 import {
   ESPERA_BASE_MS,
+  FOLGA_DA_TRAVA_MS,
+  GERANDO_MS,
   gerarProxima,
   MAX_TENTATIVAS,
+  travaDaGeracaoMs,
 } from "../../src/ai/geracao";
 import {
   criarModeloSimulado,
@@ -41,6 +44,22 @@ describe("geração com IA: falhas, instruções na avaliação e duplicidade (0
     await banco.client.query("delete from avaliacoes");
     modelo = criarModeloSimulado();
     ({ loja, tom } = await lojaComTom(banco.client));
+  });
+
+  it("a trava da avaliação dura mais que o tempo limite do modelo", async () => {
+    const id = await avaliacao();
+    const longo = configuracaoDaIA({ MESA10_IA_TEMPO_LIMITE_MS: "300000" });
+    let travadaAte: Date | null = null;
+    const original = modelo.gerar.bind(modelo);
+    modelo.gerar = async (p, o) => {
+      travadaAte = (await filaDa(banco.client, id)).ia_gerando_ate;
+      return original(p, o);
+    };
+    await gerarProxima(banco.client, modelo, longo, () => agora);
+    expect(travadaAte).toEqual(
+      new Date(agora.getTime() + 300_000 + FOLGA_DA_TRAVA_MS),
+    );
+    expect(travaDaGeracaoMs(config)).toBe(GERANDO_MS);
   });
 
   it.each([

@@ -17,8 +17,18 @@ import { mesDeSaoPaulo } from "./uso";
 export const MAX_TENTATIVAS = 5;
 /** Espera depois da 1ª falha; dobra a cada falha (1, 2, 4, 8 minutos...). */
 export const ESPERA_BASE_MS = 60_000;
-/** Quanto uma geração segura a avaliação: passa com folga do tempo limite do modelo. */
+/** O menor tempo que uma geração segura a avaliação. */
 export const GERANDO_MS = 2 * 60_000;
+/** Folga depois do tempo limite do modelo, para acertar o teto e guardar a resposta. */
+export const FOLGA_DA_TRAVA_MS = 60_000;
+
+/**
+ * Quanto uma geração segura a avaliação: nunca menos que o tempo limite do modelo mais a
+ * folga, senão outra rodada pegaria a mesma avaliação com a chamada ainda no ar.
+ */
+export function travaDaGeracaoMs(config: ConfiguracaoDaIA): number {
+  return Math.max(GERANDO_MS, config.tempoLimiteMs + FOLGA_DA_TRAVA_MS);
+}
 
 export function esperaAposFalhas(falhas: number): number {
   return ESPERA_BASE_MS * 2 ** Math.max(0, falhas - 1);
@@ -56,7 +66,12 @@ async function pegarProxima(
            limit 1
            for update of p skip locked)
      returning a.id, a.texto, a.estrelas, t.id as tom, t.instrucao`,
-    [agora, GERANDO_MS, MAX_TENTATIVAS, config.soEstrelas === "responder"],
+    [
+      agora,
+      travaDaGeracaoMs(config),
+      MAX_TENTATIVAS,
+      config.soEstrelas === "responder",
+    ],
   );
   return rows[0] ?? null;
 }
@@ -110,14 +125,9 @@ export async function gerarProxima(
     );
     return { situacao: "teto", avaliacao: p.id };
   }
-  let saida: string;
+  let r: Awaited<ReturnType<ModeloDeIA["gerar"]>>;
   try {
-    const r = await modelo.gerar(pedido, {
-      tempoLimiteMs: config.tempoLimiteMs,
-    });
-    const custo = custoDaChamada(r.tokensEntrada, r.tokensSaida, config);
-    await acertar(banco, mes, reserva, { ...r, custo }, teto, agora());
-    saida = r.texto;
+    r = await modelo.gerar(pedido, { tempoLimiteMs: config.tempoLimiteMs });
   } catch (erro) {
     // Na demora, a chamada pode ter sido cobrada: a reserva fica como custo.
     const demora = erro instanceof ErroDoModelo && erro.tipo === "demora";
@@ -127,7 +137,11 @@ export async function gerarProxima(
     await falhou(banco, p.id, agora(), erro.tipo);
     return { situacao: "falhou", avaliacao: p.id, motivo: erro.tipo };
   }
-  const c = conferirSaida(saida);
+  // Fora do try: o acerto acontece uma vez só. Se ele mesmo falhar, o erro sobe e a
+  // reserva fica como custo (nunca é devolvida duas vezes).
+  const custo = custoDaChamada(r.tokensEntrada, r.tokensSaida, config);
+  await acertar(banco, mes, reserva, { ...r, custo }, teto, agora());
+  const c = conferirSaida(r.texto);
   if (!c.ok) {
     const motivo = `saida-${c.motivo}`;
     await falhou(banco, p.id, agora(), motivo);

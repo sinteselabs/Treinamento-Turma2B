@@ -131,6 +131,28 @@ describe("teto de custo de IA (03-04, T-015)", () => {
     expect(uso.custo).toBeCloseTo(estimativa, 6);
   });
 
+  it("o acerto falha depois de a chamada dar certo: a reserva não é devolvida", async () => {
+    const config = comTeto(10);
+    await avaliacoes(1);
+    let acertos = 0;
+    // O aviso de 80% (2º comando do acerto) falha; o 1º já trocou a reserva pelo custo.
+    const comFalha = {
+      query: (sql: string, valores?: unknown[]) => {
+        if (/^\s*update uso_ia\s+set custo/.test(sql)) acertos++;
+        if (sql.includes("set aviso_80_em"))
+          return Promise.reject(new Error("banco caiu"));
+        return banco.client.query(sql, valores);
+      },
+    } as unknown as typeof banco.client;
+    await expect(
+      gerarProxima(comFalha, modelo, config, () => agora),
+    ).rejects.toThrow("banco caiu");
+    expect(acertos).toBe(1);
+    const uso = await usoDoMes(banco.client, "2026-12-01");
+    expect(uso.chamadas).toBe(1);
+    expect(uso.custo).toBeCloseTo(estimativa, 6);
+  });
+
   it("duas gerações ao mesmo tempo não passam do teto", async () => {
     const config = comTeto(1.5);
     await avaliacoes(2);
