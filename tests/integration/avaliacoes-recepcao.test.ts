@@ -9,7 +9,10 @@ import {
   TOKEN_DE_RENOVACAO_SIMULADO,
   type ClienteGoogleSimulado,
 } from "../../src/google/simulado";
-import { rodadaDeRecepcao } from "../../src/reviews/recepcao";
+import {
+  PAGINAS_DE_IMPORTACAO_POR_RODADA,
+  rodadaDeRecepcao,
+} from "../../src/reviews/recepcao";
 import { abrirBancoIsolado } from "./banco-isolado";
 import { criarCenario } from "./cenario";
 
@@ -164,6 +167,33 @@ describe("recepção periódica de avaliações (02-04)", () => {
       "velha-0": "antiga",
       n1: "antiga",
     });
+  });
+
+  it("#47: importação longa avança por rodadas sem tomar a vez dos outros", async () => {
+    await banco.client.query(
+      `update estabelecimentos set importacao_concluida_em = null,
+              ultima_atualizacao = null where id = $1`,
+      [lojas[0].id],
+    );
+    google.cenario.definirTamanhoDaPagina(1);
+    const total = PAGINAS_DE_IMPORTACAO_POR_RODADA + 2;
+    for (let i = 1; i <= total; i++)
+      google.cenario.adicionarAvaliacao(
+        { reviewId: `h${i}`, createTime: minutosAtras(60 * i) },
+        lojas[0].local,
+      );
+    nova("b1", 1);
+    expect(await rodada()).toMatchObject({ novas: 1, falhas: 0 });
+    expect(Object.keys(await situacoes(lojas[0].id))).toHaveLength(
+      PAGINAS_DE_IMPORTACAO_POR_RODADA,
+    );
+
+    agora = new Date(agora.getTime() + 15 * 60_000);
+    expect(await rodada()).toMatchObject({ falhas: 0 });
+    // As 12 e a velha-0, todas antigas: criadas antes do começo da importação.
+    const todas = Object.values(await situacoes(lojas[0].id));
+    expect(todas).toHaveLength(total + 1);
+    expect(new Set(todas)).toEqual(new Set(["antiga"]));
   });
 
   it("trava em vigor deixa para a próxima; vencida não prende; ao fim, é solta", async () => {

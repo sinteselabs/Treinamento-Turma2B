@@ -17,6 +17,9 @@ import {
   marcarDesconectado,
 } from "./importacao";
 
+/** Páginas da importação inicial lidas por rodada: 10 de 50 avaliações. */
+export const PAGINAS_DE_IMPORTACAO_POR_RODADA = 10;
+
 /** Volta um pouco antes da última leitura: o que chegou no meio dela não se perde. */
 export const MARGEM_MS = 15 * 60 * 1000;
 
@@ -97,10 +100,17 @@ async function ler(
   const loja = rows[0];
   if (!loja || loja.situacao !== "conectado")
     return { situacao: "desconectado" };
-  // A importação inicial não terminou: continua por ela (02-03).
+  // A importação inicial não terminou: continua de onde parou (02-03), com um limite de
+  // páginas por rodada para não tomar o tempo dos outros estabelecimentos (#47).
   if (!loja.importada) {
-    const r = await importarAvaliacoesIniciais(banco, google, id, agora);
-    return { situacao: "importacao", ok: r.ok };
+    const r = await importarAvaliacoesIniciais(
+      banco,
+      google,
+      id,
+      agora,
+      PAGINAS_DE_IMPORTACAO_POR_RODADA,
+    );
+    return { situacao: "importacao", ok: r.ok || r.motivo === "pausada" };
   }
 
   // A hora é a do começo da leitura: o que chegar durante ela entra na próxima.
