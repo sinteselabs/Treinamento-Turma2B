@@ -196,3 +196,51 @@ test("#12: reconecta um estabelecimento desconectado pela mesma tela", async ({
   // Cifrada de novo: o texto guardado mudou.
   expect(depois[0].segredo).not.toBe(antes.segredo);
 });
+
+// UC-02 (03-02, 03-03): precisa do agendador e do modelo simulado no servidor. O servidor
+// herda o ambiente de quem roda o Playwright: rode com CRON_SECRET (16+ caracteres) e
+// MESA10_IA=simulado, para nenhuma chamada ir à API da Anthropic.
+const SEGREDO_DO_AGENDADOR = process.env.CRON_SECRET?.trim();
+const IA_SIMULADA = process.env.MESA10_IA === "simulado";
+
+test("UC-02: avaliação nova vira resposta publicada no Google e conta como respondida", async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    !SEGREDO_DO_AGENDADOR || !IA_SIMULADA,
+    "Rode com CRON_SECRET e MESA10_IA=simulado no ambiente.",
+  );
+  await criarConta(page);
+  await conectar(page);
+  await page.getByRole("button", { name: "Permitir" }).click();
+  await page.getByRole("button", { name: "Registrar estabelecimento" }).click();
+  await expect(page).toHaveURL(/\/painel\?estabelecimento=/);
+  const daLoja = `select a.id from avaliacoes a
+                    join estabelecimentos e on e.id = a.estabelecimento_id
+                   where e.perfil_google = $1 and a.id_google = 'sim-1'`;
+  await expect
+    .poll(async () => (await consultar(daLoja, [LOCAL_SIMULADO])).length)
+    .toBe(1);
+  // A recepção (02-04) grava como pendente a avaliação nova; aqui, a de Ana Souza.
+  await consultar(
+    `update avaliacoes set situacao = 'pendente' where id in (${daLoja})`,
+    [LOCAL_SIMULADO],
+  );
+
+  const rodada = await request.get("/api/cron/recepcao", {
+    headers: { authorization: `Bearer ${SEGREDO_DO_AGENDADOR}` },
+  });
+  expect(rodada.status()).toBe(200);
+  expect(JSON.stringify(await rodada.json())).not.toMatch(/Ana|Souza/);
+
+  const [publicada] = await consultar<{ situacao: string; texto: string }>(
+    `select a.situacao, r.texto from avaliacoes a
+       join respostas r on r.avaliacao_id = a.id and r.situacao = 'publicada'
+      where a.id in (${daLoja})`,
+    [LOCAL_SIMULADO],
+  );
+  expect(publicada.situacao).toBe("respondida");
+  expect(publicada.texto).toMatch(/^Olá, Ana! /);
+  expect(publicada.texto).not.toContain("[nome]");
+});
