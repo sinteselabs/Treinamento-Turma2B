@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-09T01:52:47Z
+updated: 2026-12-10T00:58:54Z
 updated_by: Claude Code (a pedido de Eduardo)
 ---
 
@@ -159,6 +159,10 @@ Ivin pediu a execução da #41 (ajustes de baixa gravidade da revisão do PR #39
 
 Eduardo pediu a #13 (02-03, importação inicial), a #14 (02-04, recepção periódica) e a #15 (03-01, Tom da IA) num PR único. Entregues na branch `feat/13-14-15-avaliacoes-e-tom`: a importação dos últimos 90 dias depois do registro, a rodada de recepção com a rota `/api/cron/recepcao` protegida por `CRON_SECRET` e o aviso de desconectado no Painel, e a tela Tom da IA com os tons provisórios criados pela migração `0006`. Falta o agendamento a cada 15 minutos, que depende do plano contratado. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-09-0120-claude-code.md`.
 
+### plan · Correções da revisão do PR #46: #47 e #48 (2026-12-10)
+
+Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importação que recomeçava da página 1) e a #48 (teste que gravava `CRON_SECRET="undefined"`). Eduardo pediu as duas na mesma branch e no mesmo PR. A trava passou a ser gravada no banco com vencimento (`lendo_ate`, migração 0007), e a rota funciona com qualquer conexão, inclusive o pooler do Supabase. A importação retoma da página guardada, até 10 páginas por rodada da recepção. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-10-0050-claude-code.md`.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -188,4 +192,4 @@ Eduardo pediu a #13 (02-03, importação inicial), a #14 (02-04, recepção peri
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 02-03 (#13), a 02-04 (#14, sem o agendamento) e a 03-01 (#15) estão na branch `feat/13-14-15-avaliacoes-e-tom`, para um PR único à `main` depois da aprovação de Eduardo e com revisão de outra pessoa. Seguem abertos: a #5 e a #42 (Vercel e Supabase; o agendamento da 02-04 depende do plano), T-001 (Google real), o ponto 10 (tons definitivos) e Q-02 e Q-04 no plano de testes.
+Nenhuma pergunta de planejamento pendente. A 02-03 (#13), a 02-04 (#14, sem o agendamento) e a 03-01 (#15) estão no PR #46 (branch `feat/13-14-15-avaliacoes-e-tom`), com as correções da revisão de Ivin (#47 e #48), aguardando nova revisão de alguém que não seja o autor. Seguem abertos: a #5 e a #42 (Vercel e Supabase; o agendamento da 02-04 depende do plano), T-001 (Google real), o ponto 10 (tons definitivos) e Q-02 e Q-04 no plano de testes.
