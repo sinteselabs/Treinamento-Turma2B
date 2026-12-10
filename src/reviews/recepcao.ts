@@ -16,6 +16,7 @@ import {
   importarAvaliacoesIniciais,
   marcarDesconectado,
 } from "./importacao";
+import { destravar, travar } from "./trava";
 
 /** Páginas da importação inicial lidas por rodada: 10 de 50 avaliações. */
 export const PAGINAS_DE_IMPORTACAO_POR_RODADA = 10;
@@ -37,37 +38,6 @@ export type ResultadoDoEstabelecimento =
   | { situacao: "ocupado" }
   | { situacao: "desconectado" }
   | { situacao: "falhou"; motivo: string };
-
-/**
- * Por quanto tempo uma rodada segura o estabelecimento. Passa com folga do limite da rota
- * (60 s) e vence antes da próxima rodada (15 min): uma rodada interrompida não o prende.
- */
-export const TRAVA_MS = 5 * 60 * 1000;
-
-/**
- * Trava com vencimento gravada no banco (#47). Um único comando, que vale em qualquer
- * conexão, inclusive no pooler do Supabase em modo transação. Devolve o vencimento como
- * texto (o `Date` perderia os microssegundos), ou null se outra rodada está lendo.
- */
-async function travar(banco: Banco, id: string): Promise<string | null> {
-  const { rows } = await banco.query(
-    `update estabelecimentos
-        set lendo_ate = clock_timestamp() + $2 * interval '1 millisecond'
-      where id = $1 and (lendo_ate is null or lendo_ate < clock_timestamp())
-     returning lendo_ate::text as vence`,
-    [id, TRAVA_MS],
-  );
-  return rows[0]?.vence ?? null;
-}
-
-/** Solta só a própria trava: se ela venceu e outra rodada pegou, não mexe. */
-async function destravar(banco: Banco, id: string, vence: string) {
-  await banco.query(
-    `update estabelecimentos set lendo_ate = null
-      where id = $1 and lendo_ate = $2::timestamptz`,
-    [id, vence],
-  );
-}
 
 /** Lê e grava as avaliações novas de um estabelecimento, se ninguém já estiver lendo. */
 export async function receberDoEstabelecimento(
@@ -156,7 +126,11 @@ export type ResumoDaRodada = {
   ocupados: number;
 };
 
-/** Uma rodada: todos os conectados, um por vez. Falha em um não impede os outros. */
+/**
+ * Uma rodada: todos os conectados, um por vez, a começar por quem foi tentado há mais
+ * tempo; uma rodada cortada pelo limite da rota não deixa sempre os mesmos para trás.
+ * Falha em um não impede os outros.
+ */
 export async function rodadaDeRecepcao(
   banco: Banco,
   google: ClienteGoogle,
@@ -164,7 +138,7 @@ export async function rodadaDeRecepcao(
 ): Promise<ResumoDaRodada> {
   const { rows } = await banco.query(
     `select id from estabelecimentos where situacao = 'conectado'
-      order by ultima_atualizacao nulls first, id`,
+      order by lendo_ate nulls first, id`,
   );
   const resumo: ResumoDaRodada = {
     estabelecimentos: rows.length,

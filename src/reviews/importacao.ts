@@ -14,6 +14,13 @@ import {
   situacaoDaNova,
   type Banco,
 } from "./gravacao";
+import { destravar, travar } from "./trava";
+
+/**
+ * Páginas lidas logo depois do registro (1.000 avaliações): bem dentro do vencimento da
+ * trava. O resto, se houver, a recepção continua.
+ */
+export const PAGINAS_APOS_O_REGISTRO = 20;
 
 export type ResultadoDaImportacao =
   | {
@@ -168,8 +175,9 @@ export async function importarAvaliacoesIniciais(
 }
 
 /**
- * Para rodar depois da resposta (`after` do Next): nunca lança. Uma falha fica no log e
- * a importação continua na próxima rodada da recepção (02-04).
+ * Para rodar depois da resposta (`after` do Next): nunca lança. Pega a mesma trava da
+ * recepção; se uma rodada já está lendo o estabelecimento, deixa com ela. Uma falha fica
+ * no log e a importação continua na próxima rodada da recepção (02-04).
  */
 export async function importarSemFalhar(
   abrirBanco: () => Banco,
@@ -177,7 +185,20 @@ export async function importarSemFalhar(
   estabelecimentoId: string,
 ): Promise<void> {
   try {
-    await importarAvaliacoesIniciais(abrirBanco(), google(), estabelecimentoId);
+    const b = abrirBanco();
+    const vence = await travar(b, estabelecimentoId);
+    if (!vence) return;
+    try {
+      await importarAvaliacoesIniciais(
+        b,
+        google(),
+        estabelecimentoId,
+        undefined,
+        PAGINAS_APOS_O_REGISTRO,
+      );
+    } finally {
+      await destravar(b, estabelecimentoId, vence);
+    }
   } catch (erro) {
     registrar("importação inicial falhou", {
       estabelecimento: estabelecimentoId,

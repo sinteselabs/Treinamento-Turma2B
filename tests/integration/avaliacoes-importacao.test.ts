@@ -8,7 +8,10 @@ import {
   TOKEN_DE_RENOVACAO_SIMULADO,
   type ClienteGoogleSimulado,
 } from "../../src/google/simulado";
-import { importarAvaliacoesIniciais } from "../../src/reviews/importacao";
+import {
+  importarAvaliacoesIniciais,
+  importarSemFalhar,
+} from "../../src/reviews/importacao";
 import { abrirBancoIsolado } from "./banco-isolado";
 import { criarCenario } from "./cenario";
 
@@ -202,6 +205,33 @@ describe("importação inicial de avaliações (02-03)", () => {
       situacao: "pendente",
       respondida_pelo_dono: false,
     });
+  });
+
+  it("depois do registro, respeita a trava da recepção e a solta ao terminar", async () => {
+    const depoisDoRegistro = () =>
+      importarSemFalhar(
+        () => banco.client,
+        () => google,
+        loja,
+      );
+    await banco.client.query(
+      "update estabelecimentos set lendo_ate = now() + interval '1 minute' where id = $1",
+      [loja],
+    );
+    await depoisDoRegistro();
+    expect(await linhas()).toHaveLength(0);
+
+    await banco.client.query(
+      "update estabelecimentos set lendo_ate = null where id = $1",
+      [loja],
+    );
+    await depoisDoRegistro();
+    expect(await linhas()).toHaveLength(5);
+    const { rows } = await banco.client.query(
+      "select lendo_ate <= now() as livre from estabelecimentos where id = $1",
+      [loja],
+    );
+    expect(rows[0].livre).toBe(true);
   });
 
   it("registra a diferença quando o Google lista avaliação que não é guardada", async () => {

@@ -207,11 +207,35 @@ describe("recepção periódica de avaliações (02-04)", () => {
     expect(await rodada()).toMatchObject({ ocupados: 1, novas: 0 });
     await travar("-1 second");
     expect(await rodada()).toMatchObject({ ocupados: 0, novas: 1 });
+    // Solta: guarda a hora da tentativa, já vencida.
     const { rows } = await banco.client.query(
-      "select lendo_ate from estabelecimentos where id = any($1)",
+      "select lendo_ate <= now() as livre from estabelecimentos where id = any($1)",
       [lojas.map((l) => l.id)],
     );
-    expect(rows.map((r) => r.lendo_ate)).toEqual([null, null]);
+    expect(rows.map((r) => r.livre)).toEqual([true, true]);
+  });
+
+  it("começa por quem foi tentado há mais tempo, mesmo com importação parada", async () => {
+    await banco.client.query(
+      `update estabelecimentos set importacao_concluida_em = null,
+              ultima_atualizacao = null, lendo_ate = now() - interval '1 second'
+        where id = $1`,
+      [lojas[0].id],
+    );
+    await banco.client.query(
+      "update estabelecimentos set lendo_ate = now() - interval '1 hour' where id = $1",
+      [lojas[1].id],
+    );
+    const ordem: string[] = [];
+    const anotando: ClienteGoogle = {
+      ...google,
+      async listarAvaliacoes(acesso, p) {
+        ordem.push(p.local);
+        return google.listarAvaliacoes(acesso, p);
+      },
+    };
+    await rodada(anotando);
+    expect(ordem).toEqual([lojas[1].local, lojas[0].local]);
   });
 
   it("duas rodadas ao mesmo tempo não gravam em dobro", async () => {
