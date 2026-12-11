@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AcessoNegado } from "../../src/access/exigirAcesso";
+import { excluirConta } from "../../src/auth/exclusao";
 import { guardarCredencial } from "../../src/data/credenciais";
 import { excluirEstabelecimento } from "../../src/establishments/exclusao";
 import type { ClienteGoogle } from "../../src/google/cliente";
@@ -53,7 +54,34 @@ describe("exclusão de conta e de estabelecimento (05-02, #25)", () => {
     );
   }
 
-  it("o root exclui o estabelecimento: tudo vai junto, e o Google é revogado", async () => {
+  it("o convidado exclui a conta: nome, e-mail, acessos, convites e conexões somem", async () => {
+    await cenarioCompleto();
+    expect(await excluirConta(banco.client, c.convidado)).toEqual({ ok: true });
+    expect(await contar("usuarios", "id", c.convidado)).toBe(0);
+    expect(await contar("acessos", "usuario_id", c.convidado)).toBe(0);
+    expect(
+      await contar("convites", "lower(email)", `${c.convidado}@example.com`),
+    ).toBe(0);
+    expect(
+      await contar("conexoes_google_pendentes", "usuario_id", c.convidado),
+    ).toBe(0);
+    // O resto fica: o convite a outra pessoa, o root e o estabelecimento.
+    expect(await contar("convites", "estabelecimento_id", c.loja)).toBe(1);
+    expect(await contar("acessos", "usuario_id", c.dono)).toBe(1);
+  });
+
+  it("recusa a exclusão da conta enquanto a pessoa é root, sem apagar nada", async () => {
+    await cenarioCompleto();
+    expect(await excluirConta(banco.client, c.dono)).toEqual({
+      ok: false,
+      motivo: "root",
+      estabelecimentos: ["Loja"],
+    });
+    expect(await contar("usuarios", "id", c.dono)).toBe(1);
+    expect(await contar("acessos", "estabelecimento_id", c.loja)).toBe(2);
+  });
+
+  it("o root exclui o estabelecimento: tudo vai junto, o Google é revogado, e a conta pode sair", async () => {
     await cenarioCompleto();
     const google = criarGoogleSimulado();
     await excluirEstabelecimento(banco.client, google, c.dono, c.loja);
@@ -71,6 +99,7 @@ describe("exclusão de conta e de estabelecimento (05-02, #25)", () => {
     );
     expect(rows[0].n).toBe(0);
     expect(google.cenario.revogacoes()).toEqual([TOKEN_DE_RENOVACAO_SIMULADO]);
+    expect(await excluirConta(banco.client, c.dono)).toEqual({ ok: true });
   });
 
   it("convidado e quem não tem acesso não excluem o estabelecimento", async () => {
