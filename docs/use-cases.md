@@ -135,11 +135,30 @@
 
 ## UC-06 · Convidar um usuário para ver as métricas
 
-Jornada de FR-11 e FR-12, prioridade Deveria. O cliente não a marcou como crítica, então os casos de falha ficam para a tarefa que a construir.
+**Começa quando:** o *root* quer que outra pessoa veja as métricas de um estabelecimento (FR-11, FR-12, prioridade Deveria).
+**Precisa de:** estabelecimento registrado.
+
+1. O *root* informa o e-mail em "Convites" e envia o convite.
+2. A pessoa recebe um link e entra, ou cria a conta, com aquele e-mail.
+3. O sistema a torna convidada do estabelecimento e marca o convite como aceito.
+
+**Termina com:** a pessoa convidada vê o Painel do estabelecimento, e nada mais.
+
+**Quando não dá certo**
+
+| O que acontece | O que o sistema faz |
+|---|---|
+| O *root* convida o próprio e-mail ou um e-mail que já tem acesso | Recusa e diz o motivo. |
+| O *root* convida de novo um e-mail com convite pendente | Reenvia o mesmo convite e renova o prazo; não cria outro. |
+| O e-mail não sai | O convite fica pendente e o *root* é avisado para enviar de novo. (deduzido) |
+| Quem abre o link entrou com outro e-mail | Não aceita, explica e oferece sair. |
+| O convite passou de 7 dias (provisório, ponto 19) | Marca como expirado e explica; é preciso um convite novo. |
+| O link já foi usado | Não aceita de novo e avisa. |
+| O link está incompleto ou não existe | Diz que o link não vale. (deduzido) |
+| Quem não é *root* tenta abrir "Convites" ou enviar um convite | Nega o acesso. |
 
 ## O que fica de fora
 
-- Detalhe dos casos de falha de UC-06: espera a tarefa do convite.
 - UC-04 e todo o fluxo de assinatura e pagamento: próximos versão.
 
 ## Pontos em aberto
