@@ -1,0 +1,42 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  max-width: var(--largura-conteudo);
+}
+
+.lista {
+  max-width: var(--largura-conteudo);
+  padding: 0;
+  list-style: none;
+}
+
+.convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) 0;
+  border-bottom: 1px solid currentColor;
+}
+
+/* Um e-mail comprido não pode alargar a tela de 360 px. */
+.email {
+  overflow-wrap: anywhere;
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-4);
+}
+
+.dica {
+  color: var(--cor-texto-suave);
+}
