@@ -5,6 +5,29 @@ import { MARCADOR_DE_NOME } from "./pedido";
 /** Mínimo de letras para um pedaço do nome ser usável: uma inicial ("J.") não serve. */
 const MINIMO_DE_LETRAS = 2;
 
+/** Tratamentos que vêm antes do nome ("Dr. João"): não são o nome e são pulados (#50). */
+const TRATAMENTOS = new Set([
+  "dr",
+  "dra",
+  "doutor",
+  "doutora",
+  "sr",
+  "sra",
+  "srta",
+  "senhor",
+  "senhora",
+  "dona",
+  "prof",
+  "profa",
+  "professor",
+  "professora",
+]);
+
+function ehTratamento(pedaco: string): boolean {
+  const semAcento = pedaco.normalize("NFD").replace(/\p{M}/gu, "");
+  return TRATAMENTOS.has(semAcento.toLowerCase());
+}
+
 function arrumar(nome: string): string {
   // MARIA ou maria viram Maria; um nome já com maiúsculas e minúsculas fica como está.
   if (nome !== nome.toUpperCase() && nome !== nome.toLowerCase()) return nome;
@@ -13,7 +36,8 @@ function arrumar(nome: string): string {
 
 /**
  * O primeiro nome utilizável do nome exibido no Google, ou null. Sem emoji, símbolos ou
- * números; um e-mail nunca vira nome (seria publicar um dado pessoal).
+ * números; um e-mail nunca vira nome (seria publicar um dado pessoal). Um tratamento
+ * antes do nome ("Dr.", "Sra.") é pulado; se só houver o tratamento, não há nome.
  */
 export function primeiroNome(nomeExibido: string | null): string | null {
   if (!nomeExibido || nomeExibido.includes("@")) return null;
@@ -22,7 +46,8 @@ export function primeiroNome(nomeExibido: string | null): string | null {
       .replace(/[^\p{L}\p{M}'’-]/gu, "")
       .replace(/^['’-]+|['’-]+$/g, "");
     const letras = limpo.match(/\p{L}/gu)?.length ?? 0;
-    if (letras >= MINIMO_DE_LETRAS) return arrumar(limpo);
+    if (letras >= MINIMO_DE_LETRAS && !ehTratamento(limpo))
+      return arrumar(limpo);
   }
   return null;
 }

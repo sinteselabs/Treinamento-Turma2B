@@ -15,6 +15,12 @@ describe("primeiro nome do autor (03-03)", () => {
     ["🍕 Pedro", "Pedro"],
     ["😀Bia😀", "Bia"],
     ["J. Pedro", "Pedro"],
+    ["Dr. João", "João"],
+    ["Dra. Ana Souza", "Ana"],
+    ["SR. PEDRO", "Pedro"],
+    ["Professora Maria", "Maria"],
+    ["Doutór Carlos", "Carlos"],
+    ["Dona Neide", "Neide"],
   ])("%j vira %j", (nome, esperado) => {
     expect(primeiroNome(nome)).toBe(esperado);
   });
@@ -28,6 +34,9 @@ describe("primeiro nome do autor (03-03)", () => {
     ["🍕🍕"],
     ["123"],
     ["carla@exemplo.com"],
+    ["Dr."],
+    ["Dra. J."],
+    ["Doutor"],
   ])("%j não tem nome utilizável", (nome) => {
     expect(primeiroNome(nome)).toBeNull();
   });

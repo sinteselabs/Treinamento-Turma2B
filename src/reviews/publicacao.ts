@@ -39,6 +39,16 @@ async function marcarDoDono(banco: Banco, resposta: string) {
   );
 }
 
+/** A avaliação não existe mais no Google: sai de "pendente" para não ficar presa na fila. */
+async function marcarSumida(banco: Banco, resposta: string) {
+  await banco.query(
+    `with r as (update respostas set situacao = 'falha' where id = $1 returning avaliacao_id)
+     update avaliacoes set situacao = 'antiga', ia_gerando_ate = null
+      where id in (select avaliacao_id from r)`,
+    [resposta],
+  );
+}
+
 export async function publicarDoEstabelecimento(
   banco: Banco,
   google: ClienteGoogle,
@@ -85,11 +95,9 @@ export async function publicarDoEstabelecimento(
       } catch (erro) {
         if (!(erro instanceof ErroGoogle) || erro.tipo !== "nao-encontrado")
           throw erro;
-        // A avaliação sumiu do Google: não há onde publicar.
-        await banco.query(
-          "update respostas set situacao = 'falha' where id = $1",
-          [r.id],
-        );
+        // A avaliação sumiu do Google: não há onde publicar. A resposta fecha como "falha" e
+        // a avaliação sai da fila e da contagem de pendentes, sem nova tentativa (#51).
+        await marcarSumida(banco, r.id);
         registrar("avaliação sumiu do Google", { estabelecimento: id });
       }
     }

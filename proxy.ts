@@ -18,6 +18,12 @@ export const ROTAS_INTERNAS = [
 ];
 
 export function ehRotaInterna(caminho: string): boolean {
+  // O link do convite abre sem sessão (UC-06): a própria rota confere o código e o e-mail.
+  if (
+    caminho === "/convites/aceitar" ||
+    caminho.startsWith("/convites/aceitar/")
+  )
+    return false;
   return ROTAS_INTERNAS.some(
     (r) => caminho === r || caminho.startsWith(`${r}/`),
   );

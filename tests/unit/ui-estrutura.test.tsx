@@ -40,17 +40,17 @@ describe("menu por papel", () => {
     ]);
   });
 
-  it("o convidado não vê Tom da IA nem Convites", () => {
+  it("o convidado vê só o Painel", () => {
     const rotulos = itensDoMenu("convidado").map((i) => i.rotulo);
-    expect(rotulos).toEqual(["Painel", "Registrar estabelecimento"]);
+    expect(rotulos).toEqual(["Painel"]);
     expect(rotulos).not.toContain("Tom da IA");
     expect(rotulos).not.toContain("Convites");
   });
 
-  it("só Tom da IA e Convites são exclusivos do root", () => {
+  it("só o Painel é de todos; o resto é do root", () => {
     expect(
       ITENS_DO_MENU.filter((i) => i.somenteRoot).map((i) => i.href),
-    ).toEqual([ROTAS.tomDaIa, ROTAS.convites]);
+    ).toEqual([ROTAS.tomDaIa, ROTAS.convites, ROTAS.registrarEstabelecimento]);
   });
 });
 
@@ -89,7 +89,7 @@ describe("estrutura das telas", () => {
     ]);
   });
 
-  it("o menu do convidado na estrutura esconde Tom da IA e Convites", () => {
+  it("o menu do convidado na estrutura mostra só o Painel", () => {
     render(
       <Estrutura
         estabelecimentos={lojas}
@@ -99,7 +99,7 @@ describe("estrutura das telas", () => {
         <p>x</p>
       </Estrutura>,
     );
-    expect(nomesDoMenu()).toEqual(["Painel", "Registrar estabelecimento"]);
+    expect(nomesDoMenu()).toEqual(["Painel"]);
   });
 
   it("marca a tela atual com aria-current", () => {
