@@ -30,7 +30,7 @@ export async function buscarConvite(
   agora: Date = new Date(),
 ): Promise<ConviteAberto | null> {
   if (!codigoValido(codigo)) return null;
-  await expirarVencidos(banco, agora);
+  await expirarVencidos(banco, agora, codigo);
   const { rows } = await banco.query(
     `select c.id, c.email, c.situacao, e.nome as estabelecimento
        from convites c join estabelecimentos e on e.id = c.estabelecimento_id

@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AcessoNegado } from "../../src/access/exigirAcesso";
 import { criarProvedorSimulado } from "../../src/auth/provedor-simulado";
-import { aceitarConvite, situacaoDoConvite } from "../../src/invites/aceite";
+import {
+  aceitarConvite,
+  situacaoDoConvite,
+  buscarConvite,
+} from "../../src/invites/aceite";
 import { enviarConvite, listarConvites } from "../../src/invites/convites";
 import { abrirBancoIsolado } from "./banco-isolado";
 import { criarCenario, type Cenario } from "./cenario";
@@ -111,6 +115,16 @@ describe("convites (05-01)", () => {
       "pendente",
       "expirado",
     ]);
+  });
+
+  it("abrir o link não expira os outros convites vencidos", async () => {
+    await enviar(c.dono, email, new Date(Date.now() - 7 * DIA));
+    expect(await buscarConvite(banco.client, randomUUID())).toBeNull();
+    const { rows } = await banco.client.query(
+      "select situacao from convites where lower(email) = lower($1)",
+      [email],
+    );
+    expect(rows).toEqual([{ situacao: "pendente" }]);
   });
 
   it("reenviar um pendente renova o prazo sem criar outro convite", async () => {

@@ -29,11 +29,19 @@ export function enderecoDoConvite(codigo: string, origem: string): string {
   return url.toString();
 }
 
-/** Marca como "expirado" o que passou da validade. */
-export async function expirarVencidos(banco: Banco, agora: Date) {
+/**
+ * Marca como "expirado" o que passou da validade. Com `convite`, mexe só nele: é o caso
+ * da tela do link, aberta sem sessão.
+ */
+export async function expirarVencidos(
+  banco: Banco,
+  agora: Date,
+  convite: string | null = null,
+) {
   await banco.query(
-    "update convites set situacao = 'expirado' where situacao = 'pendente' and criado_em <= $1",
-    [limiteDeValidade(agora)],
+    `update convites set situacao = 'expirado'
+      where situacao = 'pendente' and criado_em <= $1 and ($2::uuid is null or id = $2)`,
+    [limiteDeValidade(agora), convite],
   );
 }
 
