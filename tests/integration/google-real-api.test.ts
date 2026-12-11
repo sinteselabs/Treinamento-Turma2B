@@ -31,6 +31,34 @@ const review = (id: string, dia: number, extra = {}) => ({
   ...extra,
 });
 
+describe("cliente real: revogação (05-02)", () => {
+  it("manda o token ao endpoint de revogação; já inválido não é erro", async () => {
+    const pedidos: Pedido[] = [];
+    let status = 200;
+    const cliente = criarClienteReal({
+      clientId: "id-do-cliente",
+      clientSecret: "GOCSPX-segredo",
+      fetch: (async (url: string, init: RequestInit = {}) => {
+        pedidos.push({ url, init });
+        return new Response(
+          status === 200 ? "{}" : JSON.stringify({ error: "invalid_token" }),
+          { status },
+        );
+      }) as typeof fetch,
+    });
+    await cliente.revogar("1//renovacao");
+    expect(pedidos[0].url).toBe(api.OAUTH_REVOGAR);
+    expect(pedidos[0].init.method).toBe("POST");
+    expect(String(pedidos[0].init.body)).toBe("token=1%2F%2Frenovacao");
+    status = 400;
+    await expect(cliente.revogar("1//renovacao")).resolves.toBeUndefined();
+    status = 503;
+    await expect(cliente.revogar("1//renovacao")).rejects.toMatchObject({
+      tipo: "indisponivel",
+    });
+  });
+});
+
 describe("cliente real: Business Profile API", () => {
   it("lista locais de todas as contas, com paginação", async () => {
     const { cliente, pedidos } = googleFalso((u) => {

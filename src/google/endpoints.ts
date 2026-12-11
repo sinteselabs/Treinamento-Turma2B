@@ -5,6 +5,7 @@
 export const OAUTH_CONSENTIMENTO =
   "https://accounts.google.com/o/oauth2/v2/auth";
 export const OAUTH_TOKEN = "https://oauth2.googleapis.com/token";
+export const OAUTH_REVOGAR = "https://oauth2.googleapis.com/revoke";
 export const ESCOPO = "https://www.googleapis.com/auth/business.manage";
 
 export const CONTAS =
