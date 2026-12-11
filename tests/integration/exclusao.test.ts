@@ -1,0 +1,98 @@
+import { randomBytes } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AcessoNegado } from "../../src/access/exigirAcesso";
+import { guardarCredencial } from "../../src/data/credenciais";
+import { excluirEstabelecimento } from "../../src/establishments/exclusao";
+import type { ClienteGoogle } from "../../src/google/cliente";
+import { ErroGoogle } from "../../src/google/erros";
+import {
+  criarGoogleSimulado,
+  TOKEN_DE_RENOVACAO_SIMULADO,
+} from "../../src/google/simulado";
+import { abrirBancoIsolado } from "./banco-isolado";
+import { criarCenario, type Cenario } from "./cenario";
+
+describe("exclusão de conta e de estabelecimento (05-02, #25)", () => {
+  let banco: Awaited<ReturnType<typeof abrirBancoIsolado>>;
+  let c: Cenario;
+  const contar = async (tabela: string, onde: string, valor: string) =>
+    (
+      await banco.client.query(
+        `select count(*)::int as n from ${tabela} where ${onde} = $1`,
+        [valor],
+      )
+    ).rows[0].n;
+
+  beforeAll(async () => {
+    banco = await abrirBancoIsolado();
+    process.env.MESA10_CHAVE_CREDENCIAL = randomBytes(32).toString("base64");
+  });
+  afterAll(async () => {
+    await banco?.fechar();
+  });
+
+  async function cenarioCompleto() {
+    c = await criarCenario(banco.client);
+    await guardarCredencial(banco.client, c.loja, TOKEN_DE_RENOVACAO_SIMULADO);
+    await banco.client.query(
+      `with a as (insert into avaliacoes (estabelecimento_id, id_google, estrelas, data)
+                  values ($1, 'g1', 4, now()) returning id)
+       insert into respostas (avaliacao_id, texto, tom_de_voz_id) select id, 'Valeu', $2 from a`,
+      [c.loja, c.tom],
+    );
+    // Convites ao convidado (aceito e pendente, com outra caixa) e a outra pessoa.
+    await banco.client.query(
+      `insert into convites (estabelecimento_id, email, situacao)
+       values ($1, $2, 'aceito'), ($1, upper($2), 'pendente'), ($1, 'outra@example.com', 'pendente')`,
+      [c.loja, `${c.convidado}@example.com`],
+    );
+    await banco.client.query(
+      `insert into conexoes_google_pendentes (usuario_id, state_hash)
+       values ($1, $2)`,
+      [c.convidado, randomBytes(32).toString("hex")],
+    );
+  }
+
+  it("o root exclui o estabelecimento: tudo vai junto, e o Google é revogado", async () => {
+    await cenarioCompleto();
+    const google = criarGoogleSimulado();
+    await excluirEstabelecimento(banco.client, google, c.dono, c.loja);
+    for (const tabela of [
+      "avaliacoes",
+      "credenciais_google",
+      "acessos",
+      "convites",
+    ])
+      expect(await contar(tabela, "estabelecimento_id", c.loja)).toBe(0);
+    expect(await contar("estabelecimentos", "id", c.loja)).toBe(0);
+    const { rows } = await banco.client.query(
+      "select count(*)::int as n from respostas where tom_de_voz_id = $1",
+      [c.tom],
+    );
+    expect(rows[0].n).toBe(0);
+    expect(google.cenario.revogacoes()).toEqual([TOKEN_DE_RENOVACAO_SIMULADO]);
+  });
+
+  it("convidado e quem não tem acesso não excluem o estabelecimento", async () => {
+    await cenarioCompleto();
+    const google = criarGoogleSimulado();
+    for (const usuario of [c.convidado, c.estranho])
+      await expect(
+        excluirEstabelecimento(banco.client, google, usuario, c.loja),
+      ).rejects.toBeInstanceOf(AcessoNegado);
+    expect(await contar("estabelecimentos", "id", c.loja)).toBe(1);
+    expect(google.cenario.revogacoes()).toEqual([]);
+  });
+
+  it("falha do Google ao revogar não impede a exclusão", async () => {
+    await cenarioCompleto();
+    const fora: ClienteGoogle = {
+      ...criarGoogleSimulado(),
+      revogar: async () => {
+        throw new ErroGoogle("indisponivel", "teste");
+      },
+    };
+    await excluirEstabelecimento(banco.client, fora, c.dono, c.loja);
+    expect(await contar("estabelecimentos", "id", c.loja)).toBe(0);
+  });
+});
