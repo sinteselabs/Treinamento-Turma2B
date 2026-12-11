@@ -54,7 +54,8 @@ const escrever = (utc: number) => new Date(utc).toISOString().slice(0, 10);
 
 /** O número do dia desde 1970, ou NaN se o texto não é um dia que existe. */
 function numeroDoDia(dia: string): number {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return NaN;
+  // Só 1900 a 2099: o PostgreSQL não tem o ano 0000, e a média recua dias do começo.
+  if (!/^(19|20)\d{2}-\d{2}-\d{2}$/.test(dia)) return NaN;
   const utc = Date.parse(`${dia}T00:00:00Z`);
   // "2026-02-30" é lido como março: só vale o que volta igual.
   return !Number.isNaN(utc) && escrever(utc) === dia ? utc / UM_DIA : NaN;

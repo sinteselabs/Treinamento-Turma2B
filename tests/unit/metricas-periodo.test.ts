@@ -114,3 +114,12 @@ describe("recorte personalizado", () => {
     },
   );
 });
+
+describe("anos fora do que o banco calcula", () => {
+  it.each(["0000-01-01", "0001-01-01", "9999-12-31"])("recusa %s", (dia) => {
+    expect(periodoPersonalizado(dia, dia)).toMatchObject({
+      ok: false,
+      motivo: "data-invalida",
+    });
+  });
+});
