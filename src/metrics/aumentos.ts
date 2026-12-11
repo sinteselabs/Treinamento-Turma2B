@@ -111,6 +111,12 @@ export function encontrarAumentos(
     .sort((a, b) => a.de.localeCompare(b.de));
 }
 
+/** O primeiro dia que a regra consegue avaliar: antes dele falta a média anterior. */
+export function primeiroDiaAvaliado(agora: Date = new Date()): string {
+  const inicio = periodoFixo("total", agora).de;
+  return somarDias(inicio, REGRA_DE_AUMENTO.diasDaMedia);
+}
+
 /**
  * Os aumentos do estabelecimento no período, para o root ou o convidado. Lança
  * AcessoNegado para os demais. Os dados começam no primeiro dia do recorte "total": as

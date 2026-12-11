@@ -15,11 +15,23 @@ const TIPOS = {
 export function VisaoDasMetricas({
   metricas,
   aumentos,
+  avaliadoDesde,
 }: {
   metricas: Metricas;
   aumentos: Aumento[];
+  /** Primeiro dia que a regra de aumento consegue avaliar (AAAA-MM-DD). */
+  avaliadoDesde: string;
 }) {
   const { periodo, total, porEstrela } = metricas;
+  const semAvaliar = periodo.de < avaliadoDesde;
+  const semAumentos =
+    total === 0
+      ? "Não houve avaliações ou aumentos no período."
+      : periodo.ate < avaliadoDesde
+        ? "Os aumentos não foram avaliados neste período."
+        : semAvaliar
+          ? "Não houve aumentos nos dias avaliados."
+          : "Não houve aumentos no período.";
   return (
     <div className={estilos.resultado}>
       <h2 className="so-leitor">Métricas do período</h2>
@@ -52,14 +64,14 @@ export function VisaoDasMetricas({
       />
       <section aria-labelledby="aumentos-titulo">
         <h2 id="aumentos-titulo">Períodos com aumento drástico</h2>
+        {semAvaliar && total > 0 && (
+          <p className={estilos.suave}>
+            Os dias antes de {diaCompleto(avaliadoDesde)} não são avaliados:
+            falta histórico para comparar.
+          </p>
+        )}
         {aumentos.length === 0 ? (
-          <MensagemDeVazio
-            titulo={
-              total === 0
-                ? "Não houve avaliações ou aumentos no período."
-                : "Não houve aumentos no período."
-            }
-          />
+          <MensagemDeVazio titulo={semAumentos} />
         ) : (
           <ul className={estilos.aumentos}>
             {aumentos.map(({ tipo, de, ate, aMais }) => (

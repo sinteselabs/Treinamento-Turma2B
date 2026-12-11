@@ -1,5 +1,8 @@
 import { banco } from "../../src/data/banco";
-import { calcularAumentos } from "../../src/metrics/aumentos";
+import {
+  calcularAumentos,
+  primeiroDiaAvaliado,
+} from "../../src/metrics/aumentos";
 import { calcularMetricas } from "../../src/metrics/metricas";
 import type { Periodo } from "../../src/metrics/periodo";
 import { VisaoDasMetricas } from "./VisaoDasMetricas";
@@ -20,5 +23,11 @@ export async function Metricas({
     calcularMetricas(banco(), usuarioId, estabelecimentoId, periodo),
     calcularAumentos(banco(), usuarioId, estabelecimentoId, periodo, agora),
   ]);
-  return <VisaoDasMetricas metricas={metricas} aumentos={aumentos} />;
+  return (
+    <VisaoDasMetricas
+      metricas={metricas}
+      aumentos={aumentos}
+      avaliadoDesde={primeiroDiaAvaliado(agora)}
+    />
+  );
 }

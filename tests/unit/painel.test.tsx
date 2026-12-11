@@ -54,8 +54,29 @@ describe("escrita de números e horas", () => {
 });
 
 describe("visão das métricas", () => {
+  it.each([
+    ["2026-12-20", "Os aumentos não foram avaliados neste período."],
+    ["2026-12-05", "Não houve aumentos nos dias avaliados."],
+    ["2026-09-20", "Não houve aumentos no período."],
+  ])("avaliado desde %s, diz o que foi calculado", (desde, mensagem) => {
+    render(
+      <VisaoDasMetricas
+        metricas={resumir(PERIODO, [{ estrelas: 5, total: 2, respondidas: 0 }])}
+        aumentos={[]}
+        avaliadoDesde={desde}
+      />,
+    );
+    expect(screen.getByText(mensagem)).toBeTruthy();
+  });
+
   it("sem avaliações: cartões em zero, tabela e aviso", () => {
-    render(<VisaoDasMetricas metricas={resumir(PERIODO, [])} aumentos={[]} />);
+    render(
+      <VisaoDasMetricas
+        metricas={resumir(PERIODO, [])}
+        aumentos={[]}
+        avaliadoDesde="2026-09-20"
+      />,
+    );
     const total = screen.getByRole("region", { name: "Total de comentários" });
     expect(within(total).getByText("0")).toBeTruthy();
     expect(
@@ -67,6 +88,7 @@ describe("visão das métricas", () => {
   it("aumentos trazem o tipo escrito, as datas e a quantidade", () => {
     render(
       <VisaoDasMetricas
+        avaliadoDesde="2026-09-20"
         metricas={resumir(PERIODO, [{ estrelas: 5, total: 9, respondidas: 3 }])}
         aumentos={[
           { tipo: "positivas", de: "2026-12-03", ate: "2026-12-04", aMais: 6 },
