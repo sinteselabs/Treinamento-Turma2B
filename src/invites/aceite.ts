@@ -95,7 +95,7 @@ export async function aceitarConvite(
        returning estabelecimento_id
      ), acesso as (
        insert into acessos (usuario_id, estabelecimento_id, papel)
-       select $3, estabelecimento_id, 'convidado' from aceito
+       select $3::uuid, estabelecimento_id, 'convidado' from aceito
        on conflict do nothing
      )
      select estabelecimento_id from aceito`,
