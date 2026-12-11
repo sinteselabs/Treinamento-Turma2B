@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-10T02:20:27Z
+updated: 2026-12-11T23:25:54Z
 updated_by: Claude Code (a pedido de Eduardo)
 ---
 
@@ -163,6 +163,10 @@ Eduardo pediu a #13 (02-03, importação inicial), a #14 (02-04, recepção peri
 
 Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importação que recomeçava da página 1) e a #48 (teste que gravava `CRON_SECRET="undefined"`). Eduardo pediu as duas na mesma branch e no mesmo PR. A trava passou a ser gravada no banco com vencimento (`lendo_ate`, migração 0007), e a rota funciona com qualquer conexão, inclusive o pooler do Supabase. A importação retoma da página guardada, até 10 páginas por rodada da recepção. Depois, a pedido de Eduardo, o agente revisou o PR inteiro e corrigiu 8 achados na mesma branch: a importação do registro passou a respeitar a trava, a rodada alterna a fila pela última tentativa, o corte de 90 dias é contado de agora, a avaliação pulada pela importação entra como antiga, e quatro ajustes menores. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-10-0050-claude-code.md`.
 
+### plan · Execução das issues #24, #25 e #26 (2026-12-11)
+
+Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de conta e de estabelecimento) e #26 (revisão de logs), num PR só, na branch `feat/24-25-26-retencao-e-exclusao`. Ele decidiu D-015 (a exclusão de conta apaga só o banco do Mesa10, sem a chave secreta do Supabase), a tela Minha conta (`/conta`) com as duas exclusões, e revogar no Google o acesso de um estabelecimento excluído. Até o ponto 13, um *root* exclui os estabelecimentos antes de excluir a conta. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-11-2320-claude-code.md`.
+
 ## Decisions
 
 - D-001 · Acesso à Google Business Profile API por OAuth no projeto do Mesa10 · decided
@@ -178,6 +182,8 @@ Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importaç�
 - D-011 · Convites sem repetição · decided
 - D-012 · HTTP do Google com `fetch` nativo · decided
 - D-013 · Conexão com o Google pendente numa tabela temporária · decided
+- D-014 · 403 do Google só vale revogação com motivo de autorização · decided
+- D-015 · Exclusão de conta apaga só o banco do Mesa10 · decided
 
 ## Open points
 
@@ -189,7 +195,8 @@ Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importaç�
 - Tom padrão em produção: resolvido pela migração `0006` (03-01, #15), com os tons provisórios; os definitivos dependem do ponto 10.
 - 403 do Google (#45, D-014): só vira `credencial-revogada` com motivo de autorização no corpo; os outros 403 viram `sem-permissao` e não desconectam. Decidido por Ivin e implementado na branch do PR #43.
 - Agendamento da recepção a cada 15 minutos (02-04, T-002): a rota existe; agendar depende do plano da Vercel (Hobby só roda cron diário) ou do `pg_cron` do Supabase (#5, #42).
+- Retenção (05-02): agendada uma vez por dia em `vercel.json`; só vale depois do deploy (#5, #42). O e-mail de uma conta excluída fica no Supabase Auth (D-015).
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 02-03 (#13), a 02-04 (#14, sem o agendamento) e a 03-01 (#15) estão no PR #46 (branch `feat/13-14-15-avaliacoes-e-tom`), com as correções da revisão de Ivin (#47 e #48), aguardando nova revisão de alguém que não seja o autor. Seguem abertos: a #5 e a #42 (Vercel e Supabase; o agendamento da 02-04 depende do plano), T-001 (Google real), o ponto 10 (tons definitivos) e Q-02 e Q-04 no plano de testes.
+Nenhuma pergunta de planejamento pendente. A 05-02 (#24, #25, #26) está na branch `feat/24-25-26-retencao-e-exclusao`, para um PR à `main` depois da aprovação de Eduardo e com revisão de alguém que não seja o autor. Seguem abertos: a #5 e a #42 (Vercel e Supabase; os agendamentos dependem do deploy), T-001 (Google real), os pontos 10, 13 e 15 do cliente e Q-02 e Q-04 no plano de testes.
