@@ -1,7 +1,9 @@
 // Períodos de aumento drástico (04-02, FR-08). São calculados na hora sobre a contagem de
 // avaliações por dia do calendário de São Paulo; nada é guardado.
+import type { ClientBase } from "pg";
+import { exigirAcesso } from "../access/exigirAcesso";
 import type { Estrelas } from "./metricas";
-import type { Periodo } from "./periodo";
+import { FUSO, periodoFixo, type Periodo } from "./periodo";
 
 /**
  * A regra de "aumento drástico" (ponto 17, ainda sem resposta do cliente: é a proposta da
@@ -107,4 +109,36 @@ export function encontrarAumentos(
   return (["positivas", "negativas"] as const)
     .flatMap((tipo) => aumentosDoTipo(tipo, periodo, contagens, inicioDosDados))
     .sort((a, b) => a.de.localeCompare(b.de));
+}
+
+/**
+ * Os aumentos do estabelecimento no período, para o root ou o convidado. Lança
+ * AcessoNegado para os demais. Os dados começam no primeiro dia do recorte "total": as
+ * avaliações com mais de 90 dias não são importadas nem guardadas (D-005).
+ */
+export async function calcularAumentos(
+  banco: Pick<ClientBase, "query">,
+  usuarioId: string,
+  estabelecimentoId: string,
+  periodo: Periodo,
+  agora: Date = new Date(),
+): Promise<Aumento[]> {
+  await exigirAcesso(banco, usuarioId, estabelecimentoId, "convidado");
+  // Traz também os dias anteriores ao período que entram na média dos primeiros dias.
+  const { rows } = await banco.query(
+    `select to_char(data at time zone $4, 'YYYY-MM-DD') as dia, estrelas,
+            count(*)::int as total
+       from avaliacoes
+      where estabelecimento_id = $1
+        and data >= ($2::date)::timestamp at time zone $4
+        and data < ($3::date + 1)::timestamp at time zone $4
+      group by 1, 2`,
+    [
+      estabelecimentoId,
+      somarDias(periodo.de, -REGRA_DE_AUMENTO.diasDaMedia),
+      periodo.ate,
+      FUSO,
+    ],
+  );
+  return encontrarAumentos(periodo, rows, periodoFixo("total", agora).de);
 }
