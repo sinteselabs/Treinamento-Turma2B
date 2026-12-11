@@ -140,3 +140,13 @@
 - **Fontes:** issue #45, revisão do PR #43.
 - **Situação:** decided
 - **A testar:** O corpo real dos 403 da Google Business Profile API, quando T-001 for aprovado.
+
+## D-015 · Exclusão de conta apaga só o banco do Mesa10
+
+- **Decisão:** Ao excluir a conta (05-02, #25), o Mesa10 apaga do próprio banco o nome, o e-mail, os acessos, as conexões pendentes com o Google e os convites endereçados à pessoa. O registro dela no Supabase Auth, que também guarda o e-mail, não é apagado. Quem cria a conta de novo com o mesmo e-mail volta a usar o mesmo registro do Supabase.
+- **Motivo:** Apagar no Supabase Auth exige uma chave secreta nova no servidor (`SUPABASE_SECRET_KEY`, a da API de administração). Eduardo preferiu não acrescentar essa chave agora.
+- **Alternativas:** Usar a API de administração do Supabase com a chave secreta, guardada só na Vercel, para apagar também o registro de autenticação. É o que completa a exclusão perante a D-005; pede só a chave e uma chamada a mais em `excluirConta`.
+- **Decidido por:** Eduardo · **Data:** 2026-12-11
+- **Fontes:** issues #25 e #26, spec 05-02.
+- **Situação:** decided
+- **A testar:** Com o Supabase real (#42): o e-mail de uma conta excluída fica só no Supabase Auth, e criar a conta de novo funciona.

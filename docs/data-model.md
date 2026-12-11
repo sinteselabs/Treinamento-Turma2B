@@ -42,7 +42,7 @@ Uso de IA: um registro por mês, para a aplicação toda
 | nome | Nome de quem tem conta | sim | - |
 | e-mail | E-mail de quem tem conta | sim | Único no sistema |
 
-**Quando um é apagado:** a conta é removida junto com o nome e o e-mail. Enquanto for *root* de algum estabelecimento, o banco recusa a exclusão (D-008); o destino desses estabelecimentos segue em aberto (ponto 13).
+**Quando um é apagado:** a pessoa exclui a própria conta na tela Minha conta (05-02): saem o nome, o e-mail, os acessos, as conexões pendentes com o Google e os convites endereçados ao e-mail dela. Enquanto for *root* de algum estabelecimento, a exclusão é recusada, e o banco também a recusa (D-008); antes ela exclui esses estabelecimentos, e o destino deles fora disso segue em aberto (ponto 13). O registro no Supabase Auth fica (D-015).
 **Dados pessoais:** nome e e-mail. Detalhe em `data-classification.md`.
 
 ## Estabelecimento

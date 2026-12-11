@@ -15,6 +15,7 @@
 | Convites | Dono (*root*) | Convida usuários para ver as métricas | UC-06 |
 | Assinatura | Dono (*root*) | Assina e paga | UC-04 |
 | Interface administrativa | Dono do sistema e equipe | Gerencia assinaturas, pagamentos e acessos | FR-13 |
+| Minha conta | Dono e convidado | Vê o nome e o e-mail, exclui os estabelecimentos em que é *root* e exclui a conta | 05-02 (D-005) |
 
 **Abertas em:** celular e computador. A largura mínima que precisa funcionar é 360 px (deduzido). Em telas mais largas, os cartões do painel ficam lado a lado e o menu deixa de ficar escondido. Quem tem mais de um estabelecimento troca entre eles por um seletor no topo de todas as telas, menos entrar e criar conta.
 **Acessibilidade:** WCAG 2.2 nível AA (NFR-02). Toda ação funciona pelo teclado, todo botão e imagem tem nome que o leitor de tela lê, e nenhuma informação depende só de cor.
@@ -170,13 +171,36 @@ Clientes: nome | assinatura | último pagamento | acessos
 **Quando não pode ver:** só o dono do sistema e a equipe autorizada entram. Os demais veem acesso negado.
 **Nota:** o que a equipe pode ver das avaliações dos clientes está em aberto (ponto 8). O detalhe desta tela sai da tarefa que a construir.
 
+## Minha conta
+
+Acrescentada na 05-02 (#25), por escolha de Eduardo; não estava no desenho original.
+
+```
+[logo]  [seletor de estabelecimento]  [menu]
+Minha conta
+  Nome / E-mail
+Estabelecimentos em que você é responsável     (só para o root)
+  <nome>  [ ] Entendo que ... não pode ser desfeito  [Excluir <nome>]
+Excluir conta
+  [ ] Entendo que ... não pode ser desfeito  [Excluir minha conta]
+```
+
+| O que há nela | O que faz |
+|---|---|
+| Nome e e-mail | Mostra os dados da conta |
+| "Excluir <nome>" | Exclui o estabelecimento, com avaliações, respostas, convites e acessos, e revoga o acesso no Google |
+| "Excluir minha conta" | Exclui a conta e leva a Entrar, que avisa "Sua conta foi excluída." |
+
+**Confirmação:** cada exclusão pede a caixa "Entendo que ... não pode ser desfeito" marcada; o servidor também confere.
+**Quando não pode:** quem é *root* de algum estabelecimento não exclui a conta; a tela diz quais estabelecimentos excluir antes (ponto 13).
+
 ## Como as pessoas se movem entre as telas
 
 ```
 Entrar e criar conta -> cria a conta -> Registrar estabelecimento -> conecta o Google -> Painel
 Entrar e criar conta -> entra -> Painel
 Painel -> seletor de estabelecimento -> Painel de outro estabelecimento
-Painel -> menu -> Tom da IA | Convites | Assinatura
+Painel -> menu -> Tom da IA | Convites | Assinatura | Minha conta
 Painel -> "Registrar outro" -> Registrar estabelecimento
 ```
 
