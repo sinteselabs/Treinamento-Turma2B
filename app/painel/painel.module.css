@@ -1,0 +1,80 @@
+.suave {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: var(--espaco-4) 0;
+}
+
+.datas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+}
+
+.resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  margin-top: var(--espaco-4);
+}
+
+/* No celular, um cartão por linha. */
+.cartoes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+}
+
+.reservado {
+  min-height: calc(var(--alvo-toque) * 2.5);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+.aumentos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aumento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-3);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.tipo {
+  padding: var(--espaco-1) var(--espaco-2);
+  border-radius: var(--raio);
+  font-weight: var(--peso-forte);
+}
+
+.positivo {
+  color: var(--cor-positivo);
+  background: var(--cor-positivo-fundo);
+}
+
+.negativo {
+  color: var(--cor-negativo);
+  background: var(--cor-negativo-fundo);
+}
+
+/* Telas largas: o valor é o de --ponto-de-quebra-largo (tokens.css). */
+@media (min-width: 48rem) {
+  .cartoes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
