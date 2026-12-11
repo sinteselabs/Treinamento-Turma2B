@@ -91,6 +91,30 @@ describe("publicação das respostas no Google (03-03, T-014)", () => {
     });
   });
 
+  it("avaliação que sumiu do Google sai da fila e não fica pendente (#51)", async () => {
+    // Existe no banco, mas não no Google: o Google responde "não encontrada".
+    const id = await novaAvaliacao(banco.client, loja, agora, {
+      idGoogle: "g1",
+    });
+    await banco.client.query(
+      `insert into respostas (avaliacao_id, texto, tom_de_voz_id)
+       select $1, 'Olá! Obrigado.', tom_de_voz_id from estabelecimentos where id = $2`,
+      [id, loja],
+    );
+    expect(await publicar()).toMatchObject({ situacao: "publicado" });
+    expect(await estado()).toMatchObject({
+      avaliacao: "antiga",
+      resposta: "falha",
+    });
+    expect(publicacoes).toEqual([]);
+    // Nenhuma nova tentativa na rodada seguinte.
+    expect(await publicar()).toMatchObject({ publicadas: 0, jaRespondidas: 0 });
+    const { rows } = await banco.client.query(
+      "select count(*)::int as n from avaliacoes where situacao = 'pendente'",
+    );
+    expect(rows[0].n).toBe(0);
+  });
+
   it("sem nome utilizável, publica sem o nome e sem [nome]", async () => {
     await gerada("J.");
     await publicar();
