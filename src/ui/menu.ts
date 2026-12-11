@@ -19,11 +19,11 @@ export const ITENS_DO_MENU: ItemDoMenu[] = [
   {
     rotulo: "Registrar estabelecimento",
     href: ROTAS.registrarEstabelecimento,
-    somenteRoot: false,
+    somenteRoot: true,
   },
 ];
 
-/** O convidado não vê "Tom da IA" nem "Convites". */
+/** O convidado vê só o Painel (05-01). */
 export function itensDoMenu(papel: Papel): ItemDoMenu[] {
   return ITENS_DO_MENU.filter((item) => papel === "root" || !item.somenteRoot);
 }
