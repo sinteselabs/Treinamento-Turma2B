@@ -111,7 +111,7 @@ test.describe("estrutura das telas em tela larga (1280 px)", () => {
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
     const menu = page.getByRole("navigation", { name: "Menu principal" });
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole("link")).toHaveCount(4);
+    await expect(menu.getByRole("link")).toHaveCount(5);
     await expect(menu.getByRole("link", { name: "Painel" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -122,7 +122,7 @@ test.describe("estrutura das telas em tela larga (1280 px)", () => {
   test("o convidado não vê Tom da IA nem Convites", async ({ page }) => {
     await page.goto(`${CAMINHO}?papel=convidado`);
     const menu = page.getByRole("navigation", { name: "Menu principal" });
-    await expect(menu.getByRole("link")).toHaveText(["Painel"]);
+    await expect(menu.getByRole("link")).toHaveText(["Painel", "Minha conta"]);
     await expect(menu.getByRole("link", { name: "Tom da IA" })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Convites" })).toHaveCount(0);
   });

@@ -37,17 +37,18 @@ describe("menu por papel", () => {
       "Tom da IA",
       "Convites",
       "Registrar estabelecimento",
+      "Minha conta",
     ]);
   });
 
-  it("o convidado vê só o Painel", () => {
+  it("o convidado vê só o Painel e Minha conta", () => {
     const rotulos = itensDoMenu("convidado").map((i) => i.rotulo);
-    expect(rotulos).toEqual(["Painel"]);
+    expect(rotulos).toEqual(["Painel", "Minha conta"]);
     expect(rotulos).not.toContain("Tom da IA");
     expect(rotulos).not.toContain("Convites");
   });
 
-  it("só o Painel é de todos; o resto é do root", () => {
+  it("só o Painel e Minha conta são de todos; o resto é do root", () => {
     expect(
       ITENS_DO_MENU.filter((i) => i.somenteRoot).map((i) => i.href),
     ).toEqual([ROTAS.tomDaIa, ROTAS.convites, ROTAS.registrarEstabelecimento]);
@@ -75,7 +76,7 @@ describe("estrutura das telas", () => {
     ).toBe("#conteudo");
   });
 
-  it("o menu do root na estrutura mostra os 4 itens", () => {
+  it("o menu do root na estrutura mostra os 5 itens", () => {
     render(
       <Estrutura estabelecimentos={lojas} estabelecimentoAtual="a" papel="root">
         <p>x</p>
@@ -86,10 +87,11 @@ describe("estrutura das telas", () => {
       "Tom da IA",
       "Convites",
       "Registrar estabelecimento",
+      "Minha conta",
     ]);
   });
 
-  it("o menu do convidado na estrutura mostra só o Painel", () => {
+  it("o menu do convidado na estrutura mostra o Painel e Minha conta", () => {
     render(
       <Estrutura
         estabelecimentos={lojas}
@@ -99,7 +101,7 @@ describe("estrutura das telas", () => {
         <p>x</p>
       </Estrutura>,
     );
-    expect(nomesDoMenu()).toEqual(["Painel"]);
+    expect(nomesDoMenu()).toEqual(["Painel", "Minha conta"]);
   });
 
   it("marca a tela atual com aria-current", () => {
