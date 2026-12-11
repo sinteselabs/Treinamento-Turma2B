@@ -1,5 +1,7 @@
 // Redação centralizada (02-01): tokens e segredos do Google nunca saem em log nem em
-// mensagem de erro. Todo texto que sai do módulo passa por `redigir`.
+// mensagem de erro. Todo texto que sai do módulo passa por `redigir`, e o log também pela
+// limpeza de dados pessoais (05-02, #26).
+import { limparDadosPessoais, mascararEmail } from "../logs/limpeza";
 
 const OCULTO = "[oculto]";
 
@@ -66,6 +68,8 @@ export function registrar(
   dados?: Record<string, unknown>,
   saida: Saida = (linha) => console.info(linha),
 ): void {
-  const corpo = dados ? ` ${JSON.stringify(redigirValor(dados))}` : "";
-  saida(`[mesa10:google] ${redigir(evento)}${corpo}`);
+  const corpo = dados
+    ? ` ${JSON.stringify(limparDadosPessoais(redigirValor(dados)))}`
+    : "";
+  saida(`[mesa10:google] ${mascararEmail(redigir(evento))}${corpo}`);
 }
