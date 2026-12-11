@@ -6,8 +6,18 @@ import {
   VALIDADE_DO_CONVITE_DIAS,
   venceu,
 } from "../../src/invites/regras";
+import { ehRotaInterna } from "../../proxy";
 
 const DIA = 24 * 60 * 60 * 1000;
+
+describe("proxy e o link do convite", () => {
+  it("só o aceite abre sem sessão", () => {
+    expect(ehRotaInterna("/convites/aceitar")).toBe(false);
+    expect(ehRotaInterna("/convites/aceitar/situacao")).toBe(false);
+    expect(ehRotaInterna("/convites")).toBe(true);
+    expect(ehRotaInterna("/convites/aceitarx")).toBe(true);
+  });
+});
 
 describe("código do convite", () => {
   it("aceita um UUID v4 aleatório", () => {

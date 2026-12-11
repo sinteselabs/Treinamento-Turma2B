@@ -105,9 +105,7 @@ test("o próprio e-mail é recusado com o motivo", async ({ page }) => {
   await expect(page.getByText("Ainda não há convidados")).toBeVisible();
 });
 
-// FALHA ENQUANTO proxy.ts redirecionar /convites/aceitar sem sessão para /entrar. Trocar
-// test.fixme por test quando a rota for liberada no proxy.
-test.fixme("quem ainda não tem conta aceita direto pelo link do convite", async ({
+test("quem ainda não tem conta aceita direto pelo link do convite", async ({
   page,
   browser,
 }) => {
