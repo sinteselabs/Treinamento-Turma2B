@@ -32,8 +32,15 @@ describe("exclusão de conta e de estabelecimento (05-02, #25)", () => {
     await banco?.fechar();
   });
 
+  let conta: string;
+
   async function cenarioCompleto() {
     c = await criarCenario(banco.client);
+    conta = `accounts/${randomBytes(6).toString("hex")}`;
+    await banco.client.query(
+      "update estabelecimentos set perfil_google = $2 where id = $1",
+      [c.loja, `${conta}/locations/1`],
+    );
     await guardarCredencial(banco.client, c.loja, TOKEN_DE_RENOVACAO_SIMULADO);
     await banco.client.query(
       `with a as (insert into avaliacoes (estabelecimento_id, id_google, estrelas, data)
@@ -100,6 +107,45 @@ describe("exclusão de conta e de estabelecimento (05-02, #25)", () => {
     expect(rows[0].n).toBe(0);
     expect(google.cenario.revogacoes()).toEqual([TOKEN_DE_RENOVACAO_SIMULADO]);
     expect(await excluirConta(banco.client, c.dono)).toEqual({ ok: true });
+  });
+
+  it("#56: outro estabelecimento na mesma conta Google: não revoga até o último sair", async () => {
+    await cenarioCompleto();
+    const { rows } = await banco.client.query(
+      `with loja as (insert into estabelecimentos (perfil_google, nome, tom_de_voz_id)
+                     values ($1, 'Filial', $2) returning id)
+       insert into acessos (usuario_id, estabelecimento_id, papel)
+       select $3, id, 'root' from loja returning estabelecimento_id as id`,
+      [`${conta}/locations/2`, c.tom, c.dono],
+    );
+    const filial: string = rows[0].id;
+    await guardarCredencial(banco.client, filial, TOKEN_DE_RENOVACAO_SIMULADO);
+    const google = criarGoogleSimulado();
+
+    await excluirEstabelecimento(banco.client, google, c.dono, c.loja);
+    expect(google.cenario.revogacoes()).toEqual([]);
+    // A filial continua conectada ao Google.
+    await expect(
+      google.renovarAcesso(TOKEN_DE_RENOVACAO_SIMULADO),
+    ).resolves.toBeTruthy();
+
+    await excluirEstabelecimento(banco.client, google, c.dono, filial);
+    expect(google.cenario.revogacoes()).toEqual([TOKEN_DE_RENOVACAO_SIMULADO]);
+    await expect(
+      google.renovarAcesso(TOKEN_DE_RENOVACAO_SIMULADO),
+    ).rejects.toMatchObject({ tipo: "credencial-revogada" });
+  });
+
+  it("#56: perfil em formato desconhecido não revoga", async () => {
+    await cenarioCompleto();
+    await banco.client.query(
+      "update estabelecimentos set perfil_google = 'perfil-estranho' where id = $1",
+      [c.loja],
+    );
+    const google = criarGoogleSimulado();
+    await excluirEstabelecimento(banco.client, google, c.dono, c.loja);
+    expect(await contar("estabelecimentos", "id", c.loja)).toBe(0);
+    expect(google.cenario.revogacoes()).toEqual([]);
   });
 
   it("convidado e quem não tem acesso não excluem o estabelecimento", async () => {
