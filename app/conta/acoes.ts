@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AcessoNegado } from "../../src/access/exigirAcesso";
 import { provedorDeAutenticacao } from "../../src/auth/escolher";
 import { excluirConta } from "../../src/auth/exclusao";
+import { registrar } from "../../src/auth/registro";
 import { ROTA_ENTRAR } from "../../src/auth/servico";
 import { exigirUsuario, poteDaRequisicao } from "../../src/auth/sessao";
 import { banco } from "../../src/data/banco";
@@ -16,6 +17,10 @@ export type EstadoDaExclusao = { versao: number; erro?: string };
 const texto = (v: FormDataEntryValue | null) =>
   typeof v === "string" ? v : "";
 const SEM_CONFIRMACAO = "Marque a confirmação para excluir.";
+const FALHA =
+  "Não foi possível excluir agora. Tente de novo em alguns minutos.";
+const nomeDoErro = (erro: unknown) =>
+  erro instanceof Error ? erro.name : "desconhecido";
 
 /** "Excluir <estabelecimento>" da tela Minha conta (05-02). Só o root, no servidor. */
 export async function excluirMeuEstabelecimento(
@@ -33,13 +38,14 @@ export async function excluirMeuEstabelecimento(
       texto(dados.get("estabelecimento")),
     );
   } catch (erro) {
-    return {
-      versao,
-      erro:
-        erro instanceof AcessoNegado
-          ? "Só o responsável pelo estabelecimento o exclui."
-          : "Não foi possível excluir agora. Tente de novo em alguns minutos.",
-    };
+    if (erro instanceof AcessoNegado)
+      return {
+        versao,
+        erro: "Só o responsável pelo estabelecimento o exclui.",
+      };
+    // Só o tipo do erro (#57): a mensagem pode trazer detalhe do banco.
+    registrar("exclusão de estabelecimento falhou", { erro: nomeDoErro(erro) });
+    return { versao, erro: FALHA };
   }
   redirect(`${ROTAS.conta}?excluido=1`);
 }
@@ -55,11 +61,9 @@ export async function excluirMinhaConta(
   let r;
   try {
     r = await excluirConta(banco(), usuario.id);
-  } catch {
-    return {
-      versao,
-      erro: "Não foi possível excluir agora. Tente de novo em alguns minutos.",
-    };
+  } catch (erro) {
+    registrar("exclusão de conta falhou", { erro: nomeDoErro(erro) });
+    return { versao, erro: FALHA };
   }
   if (!r.ok)
     return {

@@ -15,23 +15,24 @@ export async function aplicarRetencao(
   agora: Date = new Date(),
 ): Promise<ResumoDaRetencao> {
   const limite = limiteDeGuarda(agora);
-  // As respostas iriam junto pela cascata; apagadas antes, para serem contadas.
-  const respostas = await banco.query(
-    `delete from respostas r using avaliacoes a
-      where a.id = r.avaliacao_id and a.data < $1`,
-    [limite],
-  );
-  const avaliacoes = await banco.query(
-    "delete from avaliacoes where data < $1",
-    [limite],
-  );
-  const conexoes = await banco.query(
-    "delete from conexoes_google_pendentes where expira_em < $1",
-    [agora],
+  // Um só comando (#57): ou sai tudo, ou nada. As respostas iriam junto pela cascata;
+  // apagadas no mesmo comando, para serem contadas.
+  const { rows } = await banco.query(
+    `with velhas as (select id from avaliacoes where data < $1),
+          r as (delete from respostas
+                 where avaliacao_id in (select id from velhas) returning 1),
+          a as (delete from avaliacoes
+                 where id in (select id from velhas) returning 1),
+          c as (delete from conexoes_google_pendentes
+                 where expira_em < $2 returning 1)
+     select (select count(*) from a)::int as avaliacoes,
+            (select count(*) from r)::int as respostas,
+            (select count(*) from c)::int as conexoes`,
+    [limite, agora],
   );
   return {
-    avaliacoes: avaliacoes.rowCount ?? 0,
-    respostas: respostas.rowCount ?? 0,
-    conexoesVencidas: conexoes.rowCount ?? 0,
+    avaliacoes: rows[0].avaliacoes,
+    respostas: rows[0].respostas,
+    conexoesVencidas: rows[0].conexoes,
   };
 }
