@@ -5,6 +5,8 @@ const CAMINHO = "/design-system/estrutura";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function semViolacoes(page: Page) {
+  // O Next manda o <title> das páginas dinâmicas por streaming: espera ele chegar.
+  await expect(page).toHaveTitle(/\S/);
   const resultado = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(resultado.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
