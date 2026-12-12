@@ -55,7 +55,7 @@ UC-01 (passo 1), FR-01, D-005, D-007.
 - `src/auth/sessao.ts`: `usuarioAtual()` e `exigirUsuario()`, o "usuário atual" das rotas internas e da 05-01.
 - `proxy.ts` (o antigo middleware): rota interna sem cookie de sessão vai a `/entrar`; com o Supabase, renova a sessão. A checagem que vale é `exigirUsuario()` em cada tela.
 - "Sair" no menu das telas internas encerra a sessão e volta a `/entrar?saiu=1`.
-- `src/auth/registro.ts`: única saída de log da autenticação; todo e-mail sai mascarado (`p***@exemplo.com`). Um teste recusa `console.` em `src/auth`, `app` e `proxy.ts` fora dele.
+- `src/auth/registro.ts`: única saída de log da autenticação; todo e-mail sai mascarado (`p***@exemplo.com`); desde a 05-02 (D-017, #57), os logs não levam e-mail nenhum. Um teste recusa `console.` em `src/auth`, `app` e `proxy.ts` fora dele.
 - Telas provisórias: `/painel` (dentro da estrutura, com o seletor; as métricas vêm na 04-03) e `/estabelecimentos/novo` (o registro vem na 02-02).
 - `src/data/banco.ts`: conexão única com o PostgreSQL pela `DATABASE_URL`.
 - Testes: `tests/unit/auth-regras.test.ts` (validação, máscara, varredura de logs, escolha do provedor, proxy, texto do botão) e `tests/unit/auth-provedor-simulado.test.ts` (link de uso único, sessão e link vencidos, cookie adulterado), `tests/integration/autenticacao.test.ts` (criar conta, e-mail existente, entrar sem conta, Painel com estabelecimento, link reutilizado e vencido, sessão expirada, falha do provedor) e `tests/e2e/autenticacao.spec.ts` (os dois caminhos de ponta a ponta, e-mail duplicado, validação, botão enviando, rotas sem sessão, sair, link usado, axe). O Playwright migra o banco local antes e usa o provedor simulado.

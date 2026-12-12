@@ -188,7 +188,7 @@ Excluir conta
 | O que há nela | O que faz |
 |---|---|
 | Nome e e-mail | Mostra os dados da conta |
-| "Excluir <nome>" | Exclui o estabelecimento, com avaliações, respostas, convites e acessos, e revoga o acesso no Google |
+| "Excluir <nome>" | Exclui o estabelecimento, com avaliações, respostas, convites e acessos, e revoga o acesso no Google, se nenhum outro estabelecimento usar a mesma conta Google |
 | "Excluir minha conta" | Exclui a conta e leva a Entrar, que avisa "Sua conta foi excluída." |
 
 **Confirmação:** cada exclusão pede a caixa "Entendo que ... não pode ser desfeito" marcada; o servidor também confere.

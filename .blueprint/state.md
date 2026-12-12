@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-11T23:25:54Z
+updated: 2026-12-12T02:14:18Z
 updated_by: Claude Code (a pedido de Eduardo)
 ---
 
@@ -165,7 +165,7 @@ Ivin revisou o PR #46 e abriu a #47 (trava de sessão da recepção e importaç�
 
 ### plan · Execução das issues #24, #25 e #26 (2026-12-11)
 
-Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de conta e de estabelecimento) e #26 (revisão de logs), num PR só, na branch `feat/24-25-26-retencao-e-exclusao`. Ele decidiu D-015 (a exclusão de conta apaga só o banco do Mesa10, sem a chave secreta do Supabase), a tela Minha conta (`/conta`) com as duas exclusões, e revogar no Google o acesso de um estabelecimento excluído. Até o ponto 13, um *root* exclui os estabelecimentos antes de excluir a conta. As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-11-2320-claude-code.md`.
+Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de conta e de estabelecimento) e #26 (revisão de logs), num PR só, na branch `feat/24-25-26-retencao-e-exclusao`. Ele decidiu D-015 (a exclusão de conta apaga só o banco do Mesa10, sem a chave secreta do Supabase), a tela Minha conta (`/conta`) com as duas exclusões, e revogar no Google o acesso de um estabelecimento excluído. Até o ponto 13, um *root* exclui os estabelecimentos antes de excluir a conta. Na revisão, Ivin abriu a #56 e a #57, feitas no mesmo PR: a revogação no Google só acontece quando nenhum outro estabelecimento usa a mesma conta (D-016), e os logs não levam mais e-mail, nem mascarado (D-017, decidido por Eduardo). As escolhas do agente que pedem confirmação estão em `.blueprint/journal/sessions/2026-12-11-2320-claude-code.md`.
 
 ## Decisions
 
@@ -184,6 +184,8 @@ Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de co
 - D-013 · Conexão com o Google pendente numa tabela temporária · decided
 - D-014 · 403 do Google só vale revogação com motivo de autorização · decided
 - D-015 · Exclusão de conta apaga só o banco do Mesa10 · decided
+- D-016 · Revogar no Google só quando a conta não tem outro estabelecimento · decided
+- D-017 · Logs sem e-mail, nem mascarado · decided
 
 ## Open points
 
@@ -199,4 +201,4 @@ Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de co
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 05-02 (#24, #25, #26) está na branch `feat/24-25-26-retencao-e-exclusao`, para um PR à `main` depois da aprovação de Eduardo e com revisão de alguém que não seja o autor. Seguem abertos: a #5 e a #42 (Vercel e Supabase; os agendamentos dependem do deploy), T-001 (Google real), os pontos 10, 13 e 15 do cliente e Q-02 e Q-04 no plano de testes.
+Nenhuma pergunta de planejamento pendente. A 05-02 (#24, #25, #26) está no PR #55 (branch `feat/24-25-26-retencao-e-exclusao`), com as correções da revisão de Ivin (#56, #57), aguardando nova revisão dele. Seguem abertos: a #5 e a #42 (Vercel e Supabase; os agendamentos dependem do deploy), T-001 (Google real), os pontos 10, 13 e 15 do cliente e Q-02 e Q-04 no plano de testes.
