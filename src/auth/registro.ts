@@ -1,9 +1,10 @@
-// Única saída de log da autenticação. Nenhum log leva o e-mail completo (01-04, D-005):
+// Única saída de log da autenticação. Nenhum log leva e-mail, nem mascarado (#57, D-005):
 // todo texto passa pela limpeza de dados pessoais e pela redação de tokens antes de sair.
 import { redigir, redigirValor } from "../google/redacao";
-import { limparDadosPessoais, mascararEmail } from "../logs/limpeza";
+import { limparDadosPessoais, ocultarEmails } from "../logs/limpeza";
 
-// Os e-mails saem mascarados (01-04); tokens e campos pessoais, ocultos (05-02, #26).
+// O mascaramento serve às telas (01-04); nos logs, e-mails, tokens e campos pessoais
+// saem ocultos (05-02, #26, #57).
 export { mascararEmail, mascararEmails } from "../logs/limpeza";
 
 export type Saida = (linha: string) => void;
@@ -17,5 +18,5 @@ export function registrar(
   const corpo = dados
     ? ` ${JSON.stringify(limparDadosPessoais(redigirValor(dados)))}`
     : "";
-  saida(`[mesa10:auth] ${mascararEmail(redigir(evento))}${corpo}`);
+  saida(`[mesa10:auth] ${ocultarEmails(redigir(evento))}${corpo}`);
 }

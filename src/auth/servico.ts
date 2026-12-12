@@ -105,7 +105,7 @@ export async function concluirEntrada(
 
   const email = normalizarEmail(doProvedor.email);
   const recusar = async (motivo: "sem-conta" | "conta-divergente") => {
-    registrar("entrada recusada", { motivo, email });
+    registrar("entrada recusada", { motivo });
     await provedor.sair(pote);
     return { ok: false as const, motivo };
   };
@@ -121,7 +121,7 @@ export async function concluirEntrada(
       return recusar("sem-conta");
     }
     if (await criarUsuario(banco, { id: doProvedor.id, nome, email })) {
-      registrar("conta criada", { email });
+      registrar("conta criada");
     } else if (!(await buscarUsuarioPorId(banco, doProvedor.id))) {
       // Não gravou e o id não existe: o e-mail ganhou conta com outro id no meio.
       return recusar("conta-divergente");

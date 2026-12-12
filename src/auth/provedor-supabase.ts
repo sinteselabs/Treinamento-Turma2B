@@ -63,16 +63,13 @@ export function criarProvedorSupabase(
         },
       });
       if (error) {
-        registrar("falha ao enviar o link", {
-          status: error.status,
-          para: email,
-        });
+        registrar("falha ao enviar o link", { status: error.status });
         throw new ErroDoProvedor(
           error.status === 429 ? "limite" : "falha",
           error.message,
         );
       }
-      registrar("link de entrada enviado", { para: email });
+      registrar("link de entrada enviado");
     },
 
     async confirmar(pote, parametros) {

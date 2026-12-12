@@ -103,9 +103,7 @@ export function criarProvedorSimulado(opcoes: Opcoes = {}): ProvedorSimulado {
         link: link.toString(),
         enviadaEm: new Date(agora()),
       });
-      registrar("link de entrada simulado guardado na caixa de entrada", {
-        para: email,
-      });
+      registrar("link de entrada simulado guardado na caixa de entrada");
     },
 
     async confirmar(pote, parametros) {

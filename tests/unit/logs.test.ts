@@ -1,4 +1,4 @@
-// Revisão de logs (05-02c, #26): nenhum nome de autor, e-mail ou token sai em log.
+// Revisão de logs (05-02c, #26, #57): nenhum nome de autor, e-mail ou token sai em log.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -67,7 +67,9 @@ describe("revisão de logs (05-02, #26)", () => {
       escrever((l) => linhas.push(l));
       const linha = linhas.join("\n");
       for (const segredo of SEGREDOS) expect(linha).not.toContain(segredo);
-      expect(linha).toContain("a***@gmail.com");
+      // Nem mascarado (#57): o domínio sozinho pode identificar a pessoa.
+      expect(linha).not.toContain("@gmail.com");
+      expect(linha).toContain("[e-mail oculto]");
       expect(linha).toContain("id-que-pode-sair");
     });
   }

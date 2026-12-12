@@ -2,12 +2,12 @@
 // avaliação, o nome do autor, a resposta ou a chave da API. Mesmo assim, tudo passa pela
 // redação de tokens e pela limpeza de dados pessoais (05-02, #26).
 import { redigir, redigirValor } from "../google/redacao";
-import { limparDadosPessoais, mascararEmail } from "../logs/limpeza";
+import { limparDadosPessoais, ocultarEmails } from "../logs/limpeza";
 
 export type Saida = (linha: string) => void;
 
 const linha = (prefixo: string, evento: string, dados?: object) =>
-  `${prefixo} ${mascararEmail(redigir(evento))}${
+  `${prefixo} ${ocultarEmails(redigir(evento))}${
     dados ? ` ${JSON.stringify(limparDadosPessoais(redigirValor(dados)))}` : ""
   }`;
 
