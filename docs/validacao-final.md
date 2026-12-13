@@ -1,6 +1,6 @@
 # Validação final do MVP
 
-> **Em resumo:** em 2026-12-13, com as issues #27, #28, #29, #30 e #42 integradas, todo o código do MVP está escrito e as 18 specs estão entregues. Lint, formato, tipos e os testes passam localmente. O que falta não é código: são ações nos painéis da Vercel, do Supabase e do Google, o teste com uma conta Google real (T-001), decisões do cliente e medições depois do lançamento.
+> **Em resumo:** em 2026-12-13, com as issues #27, #28, #29, #30 e #42 integradas, todo o código do MVP está escrito e as 18 specs estão entregues. Lint, formato, tipos e os testes passam localmente. O que falta não é código: são ações nos painéis da Vercel, do Supabase e do Google, o teste com uma conta Google real (T-001) e medições depois do lançamento. Todas as decisões do cliente estão fechadas.
 
 ## Como foi conferido
 
@@ -21,7 +21,7 @@
 | 01-02 a 01-04 | entregues | nada de código |
 | 02-01 a 02-03 | entregues | contrato com o Google real (T-001) |
 | 02-04 Recepção periódica | entregue em código | Item 1: rodar a cada 15 min no ambiente de teste (T-002). O agendamento está pronto em `db/supabase/agendar-recepcao.sql` (D-018), falta aplicar no Supabase. |
-| 03-01 a 03-04 | entregues | valores provisórios do cliente: tons (ponto 10), só estrelas (ponto 11), teto de IA (ponto 2) |
+| 03-01 a 03-04 | entregues | nada de código; tons, só estrelas e teto confirmados pelo cliente (pontos 10, 11 e 2) |
 | 04-01 Cálculo das métricas | entregue com regra provisória | "Respondidos" segue a regra a confirmar no ponto 18 |
 | 04-02 Aumento drástico | entregue | regra do ponto 17 mantida por Ivin em 2026-12-13 |
 | 04-03 Tela do painel | entregue | nada de código |
@@ -54,7 +54,7 @@ Testes que só uma pessoa faz, na issue #60:
 - Navegadores além do Chromium (NFR-03).
 - T-002 e T-003 em produção; depois do lançamento, T-004 e T-008.
 
-Decisões do cliente: pontos 2 (teto de IA), 10 (tons de voz) e 11 (avaliação só com estrelas). Os pontos 13, 17, 18 e 19 foram fechados por Ivin em 2026-12-13, mantendo o comportamento atual (`docs/plan.md`, "Pontos em aberto").
+Decisões do cliente: todas fechadas em 2026-12-13. O cliente definiu o teto de IA em US$ 20 (ponto 2), os tons Formal e Descontraído (ponto 10, migração `0012`) e nenhuma resposta a avaliação sem comentário (ponto 11). Ivin fechou os pontos 13, 17, 18 e 19 mantendo o comportamento atual.
 
 Resolvido depois da primeira validação:
 

@@ -110,7 +110,7 @@ No Console da Anthropic, em API Keys, crie uma chave nova, troque na Vercel, pub
 
 O Mesa10 soma o custo de cada resposta no mês (no fuso de São Paulo) e nunca passa do teto.
 
-- **Mudar o teto:** troque `MESA10_IA_TETO_MENSAL_USD` na Vercel (em dólares, por exemplo `80`) e publique. Vazio vale 50, um valor provisório até o cliente decidir.
+- **Mudar o teto:** troque `MESA10_IA_TETO_MENSAL_USD` na Vercel (em dólares, por exemplo `80`) e publique. Vazio vale 20, o teto confirmado pelo cliente.
 - **Mudar os preços:** quando a Anthropic mudar a tabela, troque `MESA10_IA_PRECO_ENTRADA_USD` e `MESA10_IA_PRECO_SAIDA_USD` (dólares por milhão de tokens) e publique. Preço errado faz o Mesa10 calcular o custo errado e parar cedo ou tarde demais.
 - **Avisos:** com 80% do teto usado, a equipe recebe o alerta "uso de IA chegou a 80% do teto do mês"; no teto, "teto de IA atingido: respostas pausadas até a virada do mês". Cada um vem uma vez por mês.
 - **Pausa:** atingido o teto, nenhuma resposta nova é escrita até o dia 1 do mês seguinte. As avaliações esperam na fila e as respostas já escritas continuam sendo publicadas.
@@ -119,11 +119,11 @@ O Mesa10 soma o custo de cada resposta no mês (no fuso de São Paulo) e nunca p
 
 ## Tons de voz
 
-Os tons ficam na tabela `tons_de_voz` do banco: cada um tem um nome (o que o *root* vê na tela Tom da IA) e uma instrução (o que a IA recebe). Um deles é o padrão, dado a todo estabelecimento novo; sem um tom padrão, o registro de estabelecimento falha. Os tons de hoje, "Cordial (provisório)" (padrão) e "Direto (provisório)", vêm da migração `db/migrations/0006_tons_de_voz_provisorios.sql` e esperam a definição do cliente (ponto 10 dos requisitos).
+Os tons ficam na tabela `tons_de_voz` do banco: cada um tem um nome (o que o *root* vê na tela Tom da IA) e uma instrução (o que a IA recebe). Um deles é o padrão, dado a todo estabelecimento novo; sem um tom padrão, o registro de estabelecimento falha. Os tons de hoje, definidos pelo cliente (ponto 10), são "Formal" (padrão) e "Descontraído", da migração `db/migrations/0012_tons_de_voz_do_cliente.sql`. O *root* escolhe o que combina com o perfil do estabelecimento.
 
-Para mudar, **nunca edite uma migração já aplicada** (o banco não a roda de novo, e o histórico deixa de bater). Crie a próxima migração, com o próximo número livre em `db/migrations/` (por exemplo `0011_tons_de_voz_do_cliente.sql`), e mande pela `main` num PR; o deploy a aplica no banco de produção. Exemplos do que vai nela:
+Para mudar, **nunca edite uma migração já aplicada** (o banco não a roda de novo, e o histórico deixa de bater). Crie a próxima migração, com o próximo número livre em `db/migrations/` (por exemplo `0013_novo_tom.sql`), e mande pela `main` num PR; o deploy a aplica no banco de produção. Exemplos do que vai nela:
 
-- **Trocar nome ou instrução de um tom:** `update tons_de_voz set nome = 'Cordial', instrucao = '<texto para a IA>' where id = '00000000-0000-4000-8000-000000000003';` Os estabelecimentos que usam esse tom passam a usar o texto novo na próxima resposta.
+- **Trocar nome ou instrução de um tom:** `update tons_de_voz set nome = 'Formal', instrucao = '<texto para a IA>' where id = '00000000-0000-4000-8000-000000000003';` Os estabelecimentos que usam esse tom passam a usar o texto novo na próxima resposta.
 - **Criar um tom:** `insert into tons_de_voz (id, nome, instrucao, padrao) values (gen_random_uuid(), '<nome>', '<instrução>', false);`
 - **Mudar o padrão:** primeiro tire o atual, depois marque o novo, nessa ordem e na mesma migração (só um pode ser padrão): `update tons_de_voz set padrao = false where padrao;` e `update tons_de_voz set padrao = true where id = '<id do novo>';` Os estabelecimentos já registrados mantêm o tom que têm.
 - **Apagar um tom:** só funciona se nenhum estabelecimento o usa. Antes, mude esses estabelecimentos para outro tom, na mesma migração.
@@ -177,4 +177,4 @@ Pelo painel da Vercel (Instant Rollback) ou pela linha de comando, em segundos. 
 - **Troca da chave de cifra sem comando pronto** para gravar de novo as autorizações (seção "Como trocar cada segredo").
 - **E-mail de entrada:** o envio embutido do Supabase serve só para testes; antes de abrir aos clientes, configure um SMTP próprio na faixa gratuita de um serviço de envio (`docs/deploy.md`, "Limite de e-mails").
 - **Leitor de tela real:** a revisão automática de acessibilidade cobre todas as telas, mas a conferência com NVDA e VoiceOver ainda precisa ser feita por uma pessoa (`docs/acessibilidade.md`).
-- **Valores provisórios** que dependem do cliente: teto de IA (US$ 50), resposta a avaliações só com estrelas (`responder`) e os tons de voz.
+- **Valores do cliente** (confirmados em 2026-12-13): teto de IA de US$ 20 por mês, avaliações só com estrelas sem resposta (`ignorar`) e os tons Formal e Descontraído.
