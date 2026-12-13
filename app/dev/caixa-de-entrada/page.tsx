@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { provedorSimuladoAtivo } from "../../../src/auth/escolher";
-import { MensagemDeVazio } from "../../../src/ui";
+import {
+  EstruturaPublica,
+  LINKS_DE_ACESSO,
+  MensagemDeVazio,
+} from "../../../src/ui";
 import estilos from "./caixa.module.css";
 
 export const metadata: Metadata = {
@@ -18,7 +22,7 @@ export default async function CaixaDeEntrada() {
   const mensagens = simulado.caixaDeEntrada();
 
   return (
-    <main className={estilos.pagina}>
+    <EstruturaPublica navegacao={LINKS_DE_ACESSO} className={estilos.pagina}>
       <h1>Caixa de entrada simulada</h1>
       <p className={estilos.aviso}>
         Só existe em desenvolvimento e nos testes. Em produção, o link chega por
@@ -44,6 +48,6 @@ export default async function CaixaDeEntrada() {
           ))}
         </ul>
       )}
-    </main>
+    </EstruturaPublica>
   );
 }

@@ -9,7 +9,7 @@ import { poteDaRequisicao } from "../../../../src/auth/sessao";
 import { banco } from "../../../../src/data/banco";
 import { situacaoDoConvite } from "../../../../src/invites/aceite";
 import { VALIDADE_DO_CONVITE_DIAS } from "../../../../src/invites/regras";
-import { Botao, Logo, ROTAS } from "../../../../src/ui";
+import { Botao, EstruturaPublica, ROTAS } from "../../../../src/ui";
 import estilos from "../../convites.module.css";
 import { sairEVoltar } from "./acoes";
 import { Continuar } from "./Continuar";
@@ -38,8 +38,7 @@ export default async function SituacaoDoConvite({
   const para = convite ? mascararEmail(convite.email) : "";
 
   return (
-    <main className={estilos.pagina}>
-      <Logo />
+    <EstruturaPublica className={estilos.pagina}>
       <h1>Convite</h1>
       {passo === "link-invalido" && (
         <p>
@@ -99,6 +98,6 @@ export default async function SituacaoDoConvite({
           )}
         </>
       )}
-    </main>
+    </EstruturaPublica>
   );
 }

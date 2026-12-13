@@ -6,7 +6,7 @@ import { usuarioAtual } from "../../src/auth/sessao";
 import { estabelecimentosDoUsuario } from "../../src/auth/usuarios";
 import type { Modo } from "../../src/auth/validacao";
 import { banco } from "../../src/data/banco";
-import { Logo, MensagemDeErro, ROTAS } from "../../src/ui";
+import { EstruturaPublica, MensagemDeErro, ROTAS } from "../../src/ui";
 import { FormularioDeEntrada } from "./FormularioDeEntrada";
 import estilos from "./entrar.module.css";
 
@@ -37,9 +37,8 @@ export default async function Entrar({
   const simulado = provedorSimuladoAtivo() !== null;
 
   return (
-    <main className={estilos.pagina}>
+    <EstruturaPublica className={estilos.pagina}>
       <div className={estilos.cartao}>
-        <Logo />
         <nav aria-label="Entrar ou criar conta" className={estilos.abas}>
           <Link
             href="/entrar"
@@ -76,6 +75,6 @@ export default async function Entrar({
           </p>
         )}
       </div>
-    </main>
+    </EstruturaPublica>
   );
 }

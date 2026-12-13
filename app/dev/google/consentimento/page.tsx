@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { origemDaRequisicao } from "../../../../src/auth/sessao";
 import { googleSimuladoAtivo } from "../../../../src/google/escolher";
 import { CODIGO_SIMULADO } from "../../../../src/google/simulado";
-import { Botao } from "../../../../src/ui";
+import { Botao, EstruturaPublica } from "../../../../src/ui";
 import estilos from "./consentimento.module.css";
 import { retornoPermitido } from "./retorno";
 
@@ -41,7 +41,7 @@ export default async function ConsentimentoSimulado({
   if (!retorno) notFound();
 
   return (
-    <main className={estilos.pagina}>
+    <EstruturaPublica className={estilos.pagina}>
       <h1>Google simulado: autorizar o Mesa10?</h1>
       <p className={estilos.aviso}>
         Só existe em desenvolvimento e nos testes. Em produção, esta tela é a do
@@ -65,6 +65,6 @@ export default async function ConsentimentoSimulado({
           </Botao>
         </form>
       </div>
-    </main>
+    </EstruturaPublica>
   );
 }
