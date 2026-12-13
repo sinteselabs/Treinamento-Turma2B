@@ -50,6 +50,7 @@ Uso de IA: um registro por mês, para a aplicação toda
 | Campo | O que é | Obrigatório | Regra |
 |---|---|---|---|
 | perfil no Google | Identificação do perfil no Google Business Profile | sim | Único: um perfil só pode estar registrado uma vez |
+| usuário Google | Id (`sub` do OpenID) do usuário Google que autorizou o acesso, sem e-mail nem nome; coluna `usuario_google` (migração `0011`) | não | Vazio nos registros anteriores à `0011`; trocado na reconexão. Decide se excluir o estabelecimento revoga a autorização no Google (D-019) |
 | nome | Nome do estabelecimento | sim | - |
 | tom de voz | O tom escolhido para a IA | sim | Um tom da lista pré-definida. Há um padrão até o *root* escolher (ponto 10). |
 | situação | Conectado ou desconectado | sim | - |

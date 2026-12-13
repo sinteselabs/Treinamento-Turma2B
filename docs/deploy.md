@@ -87,7 +87,7 @@ O workflow roda quando a Verificação termina verde num push da `main` deste re
 
 Até a aprovação de acesso à Business Profile API (pedido no #56), produção não tem o Google funcionando de verdade: T-001 está registrado como bloqueio em `docs/test-plan.md`. Quando a aprovação sair:
 
-1. No Google Cloud do projeto do Mesa10 (D-001), em APIs & Services > OAuth consent screen, publique a tela com nome, logotipo, política de privacidade e o escopo `https://www.googleapis.com/auth/business.manage`.
+1. No Google Cloud do projeto do Mesa10 (D-001), em APIs & Services > OAuth consent screen, publique a tela com nome, logotipo, política de privacidade e os escopos `openid` e `https://www.googleapis.com/auth/business.manage` (o `openid` traz só o id do usuário Google, D-019).
 2. Em Credentials, no cliente OAuth "Web application", acrescente a URL de retorno `https://<dominio-de-producao>/google/retorno` (e a do ambiente de teste, se houver).
 3. Cadastre `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` na Vercel (Production) e refaça o deploy.
 4. Rode o teste de contrato manual da spec 02-01 com uma conta de teste e o fluxo de registro de ponta a ponta (UC-01) no ambiente de teste; anote o resultado em T-001.

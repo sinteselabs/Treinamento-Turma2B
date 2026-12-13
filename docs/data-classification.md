@@ -14,6 +14,7 @@
 | Dono do estabelecimento e convidado | Nome e e-mail | Entrar no sistema, receber convite e administrar o acesso | Enquanto a conta existir (deduzido) |
 | Dono do estabelecimento | Credencial de acesso ao Google | Ler as avaliações e publicar as respostas | Enquanto o estabelecimento estiver registrado |
 | Dono do estabelecimento | Conexão com o Google em andamento: tokens do Google (cifrados) e o hash do `state` | Escolher o perfil a registrar depois de autorizar no Google (02-02, D-013) | Até 10 minutos; os tokens são apagados ao registrar ou ao falhar, e a linha vencida é apagada na próxima conexão |
+| Dono do estabelecimento | Id do usuário Google que autorizou (`sub` do OpenID, sem e-mail nem nome) | Saber se excluir um estabelecimento revoga o acesso de outro (D-019) | Enquanto o estabelecimento estiver registrado |
 | Dono do estabelecimento | Dados da assinatura e dos pagamentos | Cobrar e liberar o acesso | Não definido (ponto 13) |
 
 ## Quão sensível é cada um
@@ -25,6 +26,7 @@
 | Nome e e-mail de usuários | Comum | Só o próprio usuário e a equipe responsável os veem (deduzido) |
 | Credencial do Google | Segredo | Nunca em tela, log ou resposta da IA. Como é protegida é decisão da arquitetura. |
 | Tokens da conexão em andamento | Segredo | Mesma proteção da credencial: cifrados pela aplicação (D-010), nunca em tela, log, endereço ou resposta. O cookie leva só o id da conexão. |
+| Id do usuário Google | Comum | Identifica a pessoa só para o Google; nunca em tela, log ou resposta da IA (D-019). |
 | Dados de pagamento | Comum | Cartão fica com o intermediador (deduzido) |
 
 Nada disso está na lista de dados sensíveis (saúde, raça, religião, política, sindicato, vida sexual, biometria, dado de criança). A lei brasileira foi consultada só pelo nome, não em detalhe (ver "A lei").
