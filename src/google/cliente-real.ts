@@ -15,7 +15,7 @@ import {
   type AvaliacaoDoGoogle,
 } from "./conversao";
 import * as api from "./endpoints";
-import { erroDaResposta } from "./erros";
+import { ErroGoogle, erroDaResposta } from "./erros";
 import { criarHttp } from "./http";
 import { ocultarSempre } from "./redacao";
 
@@ -105,6 +105,21 @@ export function criarClienteReal(config: ConfiguracaoGoogle): ClienteGoogle {
         "renovar acesso",
       );
       return { acesso: r.access_token, expiraEm: expira(r.expires_in) };
+    },
+
+    async revogar(renovacao): Promise<void> {
+      ocultarSempre(renovacao);
+      try {
+        await pedir(
+          api.OAUTH_REVOGAR,
+          { method: "POST", body: new URLSearchParams({ token: renovacao }) },
+          "revogar acesso",
+        );
+      } catch (erro) {
+        // 400 (invalid_token): já revogado ou vencido, nada a revogar.
+        if (erro instanceof ErroGoogle && erro.status === 400) return;
+        throw erro;
+      }
     },
 
     async listarLocais(acesso): Promise<Local[]> {

@@ -140,3 +140,33 @@
 - **Fontes:** issue #45, revisão do PR #43.
 - **Situação:** decided
 - **A testar:** O corpo real dos 403 da Google Business Profile API, quando T-001 for aprovado.
+
+## D-015 · Exclusão de conta apaga só o banco do Mesa10
+
+- **Decisão:** Ao excluir a conta (05-02, #25), o Mesa10 apaga do próprio banco o nome, o e-mail, os acessos, as conexões pendentes com o Google e os convites endereçados à pessoa. O registro dela no Supabase Auth, que também guarda o e-mail, não é apagado. Quem cria a conta de novo com o mesmo e-mail volta a usar o mesmo registro do Supabase.
+- **Motivo:** Apagar no Supabase Auth exige uma chave secreta nova no servidor (`SUPABASE_SECRET_KEY`, a da API de administração). Eduardo preferiu não acrescentar essa chave agora.
+- **Alternativas:** Usar a API de administração do Supabase com a chave secreta, guardada só na Vercel, para apagar também o registro de autenticação. É o que completa a exclusão perante a D-005; pede só a chave e uma chamada a mais em `excluirConta`.
+- **Decidido por:** Eduardo · **Data:** 2026-12-11
+- **Fontes:** issues #25 e #26, spec 05-02.
+- **Situação:** decided
+- **A testar:** Com o Supabase real (#42): o e-mail de uma conta excluída fica só no Supabase Auth, e criar a conta de novo funciona.
+
+## D-016 · Revogar no Google só quando a conta não tem outro estabelecimento
+
+- **Decisão:** Ao excluir um estabelecimento (05-02), o Mesa10 só revoga a autorização no Google quando nenhum estabelecimento restante tem o perfil na mesma conta Google (o prefixo `accounts/<id>/` de `perfil_google`). Com o perfil em formato desconhecido, não revoga. Quando pula, registra o motivo no log.
+- **Motivo:** O endpoint de revogação do OAuth desfaz a autorização inteira da conta Google com o cliente do Mesa10, não só o token enviado. Revogar ao excluir um de dois locais da mesma conta desconectaria o outro.
+- **Alternativas:** Revogar sempre (desconecta os outros locais da conta); nunca revogar (o dono remove o acesso na conta Google); guardar o id da conta Google em `estabelecimentos` em vez de deduzi-lo do perfil.
+- **Decidido por:** Eduardo, pela correção sugerida por Ivin · **Data:** 2026-12-11
+- **Fontes:** issue #56, revisão do PR #55.
+- **Situação:** decided
+- **A testar:** Com uma conta real (T-001): revogar desfaz a autorização da conta inteira, e uma nova autorização volta a valer.
+
+## D-017 · Logs sem e-mail, nem mascarado
+
+- **Decisão:** Nenhum log do Mesa10 leva e-mail, nem mascarado: os eventos não passam o e-mail, e a limpeza dos logs (`src/logs/limpeza.ts`) troca qualquer e-mail num texto por "[e-mail oculto]" e oculta campos de e-mail. O e-mail mascarado (`p***@exemplo.com`) continua só nas telas, para a própria pessoa.
+- **Motivo:** Com um domínio próprio de uma pessoa só (`a***@sobrenome.com.br`), o e-mail mascarado ainda a identifica, e nenhum dos eventos precisava do e-mail.
+- **Alternativas:** Manter o mascaramento da 01-04; esconder só a parte antes do `@`; trocar o e-mail por um hash (reversível por quem tem a lista de e-mails).
+- **Decidido por:** Eduardo · **Data:** 2026-12-11
+- **Fontes:** issue #57, revisão do PR #55; substitui o mascaramento nos logs da 01-04.
+- **Situação:** decided
+- **A testar:** -

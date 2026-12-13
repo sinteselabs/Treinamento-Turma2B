@@ -279,7 +279,9 @@ describe("recepção periódica de avaliações (02-04)", () => {
       await outro.query(`set search_path to ${rows[0].s}`);
       const [r1, r2] = await Promise.all([rodada(), rodada(google, outro)]);
       expect(r1.novas + r2.novas).toBe(4);
-      expect(r1.ocupados + r2.ocupados).toBeGreaterThanOrEqual(1);
+      // Não dá para exigir um "ocupado": como a rodada começa por quem foi tentado há
+      // mais tempo, as duas podem pegar os estabelecimentos em ordens opostas e nunca se
+      // encontrar. A trava em si tem teste próprio ("trava em vigor...").
     } finally {
       await outro.end();
     }

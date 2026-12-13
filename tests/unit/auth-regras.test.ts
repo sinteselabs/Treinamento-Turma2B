@@ -54,7 +54,7 @@ describe("registro sem e-mail completo", () => {
     ).toEqual({ para: "a***@x.com.br", lista: ["b***@y.io"], n: 1 });
   });
 
-  it("nenhuma linha registrada leva o e-mail completo", () => {
+  it("nenhuma linha registrada leva e-mail, nem mascarado (#57)", () => {
     const saida = vi.fn();
     registrar(
       "falha para pessoa@exemplo.com",
@@ -64,6 +64,7 @@ describe("registro sem e-mail completo", () => {
     const linha = saida.mock.calls[0][0] as string;
     expect(linha).toContain("[mesa10:auth]");
     expect(linha).not.toContain("pessoa@exemplo.com");
+    expect(linha).not.toContain("@exemplo.com");
   });
 
   it("autenticação e telas só escrevem log por registrar()", () => {

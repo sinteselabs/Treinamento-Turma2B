@@ -58,6 +58,11 @@ export default async function Entrar({
         </nav>
         <h1>{modo === "criar" ? "Criar conta" : "Entrar"}</h1>
         {aviso && <MensagemDeErro>{aviso}</MensagemDeErro>}
+        {busca.excluida === "1" && (
+          <p role="status" className={estilos.dica}>
+            Sua conta foi excluída.
+          </p>
+        )}
         {busca.saiu === "1" && (
           <p role="status" className={estilos.dica}>
             Você saiu da sua conta.

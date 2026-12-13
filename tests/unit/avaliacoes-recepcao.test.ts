@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { GET } from "../../app/api/cron/recepcao/route";
+import { GET as retencao } from "../../app/api/cron/retencao/route";
 import type { Avaliacao } from "../../src/google/cliente";
 import { chamadaDoAgendador } from "../../src/reviews/agendador";
 import { limiteDeGuarda, situacaoDaNova } from "../../src/reviews/gravacao";
@@ -72,6 +73,16 @@ describe("segredo do agendador", () => {
       // Atribuir undefined gravaria a string "undefined" (#48).
       if (anterior === undefined) delete process.env.CRON_SECRET;
       else process.env.CRON_SECRET = anterior;
+    });
+
+    it("a rota da retenção também recusa quem não traz o segredo", async () => {
+      process.env.CRON_SECRET = SEGREDO;
+      const r = await retencao(
+        new Request("http://localhost/api/cron/retencao", {
+          headers: { authorization: "Bearer outro-segredo-qualquer" },
+        }),
+      );
+      expect(r.status).toBe(401);
     });
 
     it("recusa quem não traz o segredo, sem tocar no banco", async () => {

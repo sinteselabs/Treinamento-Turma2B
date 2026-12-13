@@ -1,0 +1,57 @@
+.dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+}
+
+.dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.secao {
+  max-width: var(--largura-conteudo);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6);
+}
+
+.dica {
+  color: var(--cor-texto-suave);
+}
+
+.exclusao {
+  max-width: var(--largura-conteudo);
+}
+
+/* Agrupa a confirmação e o botão para desativá-los juntos; sem moldura própria. */
+.envolve {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* Caixa de 24 px de área de toque, alinhada à primeira linha do texto. */
+.confirmacao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.confirmacao input {
+  inline-size: var(--espaco-5);
+  block-size: var(--espaco-5);
+  flex: none;
+}

@@ -103,6 +103,21 @@ describe("Google simulado", () => {
     });
   });
 
+  it("#56: revogar pelo Mesa10 desfaz a conta inteira; nova autorização volta a valer", async () => {
+    const { google, renovacao } = await conectado();
+    await google.revogar(renovacao);
+    await expect(google.renovarAcesso(renovacao)).rejects.toMatchObject({
+      tipo: "credencial-revogada",
+    });
+    const novos = await google.trocarCodigo({
+      codigo: CODIGO_SIMULADO,
+      redirectUri: "/volta",
+    });
+    await expect(google.listarLocais(novos.acesso)).resolves.not.toHaveLength(
+      0,
+    );
+  });
+
   it("falha temporária e limite de uso, depois volta", async () => {
     const { google, acesso } = await conectado();
     google.cenario.falharProximas("indisponivel");

@@ -80,6 +80,11 @@ export interface ClienteGoogle {
     tokenDeAcesso: string,
     p: ReferenciaDeAvaliacao,
   ): Promise<RespostaDoDono | null>;
+  /**
+   * Revoga no Google a autorização que o dono deu ao Mesa10 (05-02, ao excluir o
+   * estabelecimento). Token já inválido ou revogado não é erro: não há o que revogar.
+   */
+  revogar(tokenDeRenovacao: string): Promise<void>;
   /** Publica (ou substitui) a resposta do dono. */
   publicarResposta(
     tokenDeAcesso: string,

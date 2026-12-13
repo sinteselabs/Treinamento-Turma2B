@@ -49,6 +49,12 @@ export type CenarioDoGoogle = {
   definirTamanhoDaPagina(n: number): void;
   /** A conta deixa de ter perfis no Google Business Profile (02-02). */
   removerLocais(): void;
+  /**
+   * Tokens de renovação revogados pelo Mesa10 (05-02). Como no Google real, revogar
+   * desfaz a autorização da conta inteira (o simulado tem uma só): toda chamada passa a
+   * falhar até uma nova autorização (`trocarCodigo`), que volta a valer (#56).
+   */
+  revogacoes(): string[];
   /** Volta ao estado inicial. */
   reiniciar(): void;
 };
@@ -68,6 +74,9 @@ export function criarGoogleSimulado(
   let tamanhoDaPagina = 50;
   let emitidos = 0;
   const acessosValidos = new Set<string>();
+  const revogacoes: string[] = [];
+  /** A revogação veio do Mesa10 (`revogar`): uma nova autorização a desfaz. */
+  let reautorizavel = false;
 
   function reiniciar() {
     locais = opcoes.semDados
@@ -78,6 +87,8 @@ export function criarGoogleSimulado(
     atraso = 0;
     tamanhoDaPagina = 50;
     acessosValidos.clear();
+    revogacoes.length = 0;
+    reautorizavel = false;
   }
   reiniciar();
 
@@ -127,12 +138,16 @@ export function criarGoogleSimulado(
         updateTime: agora().toISOString(),
       };
     },
-    revogar: () => void (revogado = true),
+    revogar: () => {
+      revogado = true;
+      reautorizavel = false;
+    },
     falharProximas: (tipo, vezes = 1) =>
       void falhas.push(...Array<FalhaSimulada>(vezes).fill(tipo)),
     atrasar: (ms) => void (atraso = ms),
     definirTamanhoDaPagina: (n) => void (tamanhoDaPagina = n),
     removerLocais: () => void (locais = new Map()),
+    revogacoes: () => [...revogacoes],
     reiniciar,
   };
 
@@ -145,6 +160,11 @@ export function criarGoogleSimulado(
     },
 
     async trocarCodigo({ codigo }) {
+      // O dono autorizou de novo depois de o Mesa10 revogar: a conta volta a valer.
+      if (reautorizavel && codigo === CODIGO_SIMULADO) {
+        revogado = false;
+        reautorizavel = false;
+      }
       await chamada();
       if (codigo !== CODIGO_SIMULADO)
         throw new ErroGoogle(
@@ -160,6 +180,13 @@ export function criarGoogleSimulado(
       if (renovacao !== TOKEN_DE_RENOVACAO_SIMULADO)
         throw new ErroGoogle("credencial-revogada", "simulado", 400);
       return novoAcesso();
+    },
+
+    async revogar(renovacao) {
+      await new Promise((r) => setTimeout(r, atraso));
+      revogacoes.push(renovacao);
+      revogado = true;
+      reautorizavel = true;
     },
 
     async listarLocais(acesso) {

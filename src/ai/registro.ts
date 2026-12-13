@@ -1,10 +1,15 @@
 // Saída de log da IA (03-02, 03-04). Só ids, contagens e motivos: nunca o texto da
-// avaliação, o nome do autor, a resposta ou a chave da API.
+// avaliação, o nome do autor, a resposta ou a chave da API. Mesmo assim, tudo passa pela
+// redação de tokens e pela limpeza de dados pessoais (05-02, #26).
+import { redigir, redigirValor } from "../google/redacao";
+import { limparDadosPessoais, ocultarEmails } from "../logs/limpeza";
 
 export type Saida = (linha: string) => void;
 
 const linha = (prefixo: string, evento: string, dados?: object) =>
-  `${prefixo} ${evento}${dados ? ` ${JSON.stringify(dados)}` : ""}`;
+  `${prefixo} ${ocultarEmails(redigir(evento))}${
+    dados ? ` ${JSON.stringify(limparDadosPessoais(redigirValor(dados)))}` : ""
+  }`;
 
 export function registrarIA(
   evento: string,
