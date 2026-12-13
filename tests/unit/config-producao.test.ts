@@ -16,9 +16,18 @@ const completo = Object.fromEntries(
 const producao = { ...completo, VERCEL_ENV: "production" };
 
 describe("verificarProducao", () => {
+  it("no preview, recusa só a autenticação simulada (#42)", () => {
+    expect(
+      verificarProducao({ VERCEL_ENV: "preview", MESA10_AUTH: "simulado" }),
+    ).toEqual([{ tipo: "simulado", variavel: "MESA10_AUTH" }]);
+  });
+
   it("não vê problema fora de produção, mesmo sem nada", () => {
     expect(verificarProducao({})).toEqual([]);
     expect(verificarProducao({ VERCEL_ENV: "preview" })).toEqual([]);
+    expect(
+      verificarProducao({ VERCEL_ENV: "preview", MESA10_GOOGLE: "simulado" }),
+    ).toEqual([]);
     expect(
       verificarProducao({ NODE_ENV: "production", MESA10_AUTH: "simulado" }),
     ).toEqual([]);
@@ -66,7 +75,7 @@ describe("verificarProducao", () => {
       descreverProblema({ tipo: "faltando", variavel: "CRON_SECRET" }),
     ).toBe("CRON_SECRET não está definida");
     expect(descreverProblema({ tipo: "simulado", variavel: "MESA10_IA" })).toBe(
-      "MESA10_IA=simulado não pode ser usado em produção",
+      "MESA10_IA=simulado não pode ser usado na Vercel",
     );
   });
 });
@@ -81,7 +90,7 @@ describe("registrarVerificacaoDeProducao", () => {
     expect(total).toBe(2);
     expect(linhas).toEqual([
       "produção: CRON_SECRET não está definida",
-      "produção: MESA10_AUTH=simulado não pode ser usado em produção",
+      "produção: MESA10_AUTH=simulado não pode ser usado na Vercel",
     ]);
     expect(linhas.join("\n")).not.toContain("valor-secreto");
   });

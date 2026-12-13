@@ -37,6 +37,12 @@ export function emProducao(env: Ambiente): boolean {
 
 /** Problemas da configuração de produção; lista vazia fora de produção ou sem problema. */
 export function verificarProducao(env: Ambiente): ProblemaDeProducao[] {
+  // No preview só a autenticação simulada é proibida (#42); Google e IA simulados
+  // continuam valendo ali enquanto o Google real não sai.
+  if (env.VERCEL_ENV?.trim() === "preview")
+    return env.MESA10_AUTH?.trim().toLowerCase() === "simulado"
+      ? [{ tipo: "simulado", variavel: "MESA10_AUTH" }]
+      : [];
   if (!emProducao(env)) return [];
   const problemas: ProblemaDeProducao[] = [];
   for (const variavel of OBRIGATORIAS_EM_PRODUCAO) {
@@ -54,7 +60,7 @@ export function verificarProducao(env: Ambiente): ProblemaDeProducao[] {
 export function descreverProblema(problema: ProblemaDeProducao): string {
   return problema.tipo === "faltando"
     ? `${problema.variavel} não está definida`
-    : `${problema.variavel}=simulado não pode ser usado em produção`;
+    : `${problema.variavel}=simulado não pode ser usado na Vercel`;
 }
 
 /**

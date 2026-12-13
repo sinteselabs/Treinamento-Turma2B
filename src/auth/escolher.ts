@@ -1,6 +1,7 @@
 // Qual provedor de autenticação usar. Com SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY, o
 // Supabase; em desenvolvimento sem elas, ou com MESA10_AUTH=simulado, o simulado.
-// O simulado é recusado em produção (VERCEL_ENV=production).
+// O simulado é recusado em toda a Vercel (VERCEL_ENV=production ou preview, #42): a caixa
+// de entrada simulada deixaria qualquer um com a URL ler os links de entrada.
 import type { ProvedorDeAutenticacao } from "./provedor";
 import {
   configuracaoSupabase,
@@ -25,8 +26,10 @@ export function tipoDeProvedor(
 ): "supabase" | "simulado" {
   const pedido = env.MESA10_AUTH;
   if (pedido === "simulado") {
-    if (env.VERCEL_ENV === "production") {
-      throw new Error("MESA10_AUTH=simulado não pode ser usado em produção.");
+    if (env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview") {
+      throw new Error(
+        "MESA10_AUTH=simulado não pode ser usado em produção nem em preview.",
+      );
     }
     return "simulado";
   }

@@ -26,9 +26,10 @@ Cadastre em Vercel > Project Settings > Environment Variables, marcando o ambien
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | vazias (simulado) | cliente OAuth de teste, quando houver | cliente OAuth do Mesa10 (obrigatórias) |
 | `ANTHROPIC_API_KEY` | vazia (simulado) | uma chave com limite baixo | a chave de produção (obrigatória) |
 | `MESA10_IA_*` | padrões | padrões | teto e preços combinados com o cliente |
-| `MESA10_AUTH`, `MESA10_GOOGLE`, `MESA10_IA` | `simulado` se quiser | vazias, ou `simulado` enquanto o Google real não sai | vazias ou `supabase`/`real` |
+| `MESA10_AUTH` | `simulado` se quiser | vazia ou `supabase`; **nunca** `simulado` | vazia ou `supabase`; **nunca** `simulado` |
+| `MESA10_GOOGLE`, `MESA10_IA` | `simulado` se quiser | vazias, ou `simulado` enquanto o Google real não sai | vazias ou `real` |
 
-**Nunca defina em produção:** `MESA10_AUTH=simulado` (abriria `/dev/caixa-de-entrada`, onde qualquer um lê os links de entrada), `MESA10_GOOGLE=simulado`, `MESA10_IA=simulado`, nem `GOOGLE_CONTRATO_REAL` ou `GOOGLE_TESTE_RENOVACAO`, que são só do teste de contrato manual.
+**Nunca defina em teste (Preview) nem em produção:** `MESA10_AUTH=simulado` (abriria `/dev/caixa-de-entrada`, onde qualquer um com a URL lê os links de entrada; o app recusa com `VERCEL_ENV` `production` ou `preview`, #42). **Nunca defina em produção:** `MESA10_GOOGLE=simulado`, `MESA10_IA=simulado`, nem `GOOGLE_CONTRATO_REAL` ou `GOOGLE_TESTE_RENOVACAO`, que são só do teste de contrato manual.
 
 A Vercel define sozinha `VERCEL_ENV=production` em produção. Com ela, o servidor confere as variáveis ao subir (`instrumentation.ts` e `src/config/producao.ts`) e escreve no log um alerta `[mesa10:alerta] produção: ...` por variável obrigatória que falte ou por seletor `simulado`, sem mostrar valores e sem derrubar o processo. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema (`scripts/verificar-producao.mjs`). Pode-se marcar as chaves como "Sensitive" na Vercel: o `vercel pull` as traz vazias e a conferência do workflow aceita a variável presente; o valor de verdade é conferido pelo servidor ao subir.
 
