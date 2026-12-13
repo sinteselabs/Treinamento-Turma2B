@@ -26,7 +26,7 @@
 | 04-02 Aumento drástico | entregue com regra proposta | regra e divisão por estrelas a confirmar no ponto 17 |
 | 04-03 Tela do painel | entregue | nada de código |
 | 05-01 Convites | entregue | validade provisória até o ponto 19 |
-| 05-02 Retenção e exclusão | entregue | destino dos estabelecimentos de quem sai (ponto 13); risco da D-016 abaixo |
+| 05-02 Retenção e exclusão | entregue | destino dos estabelecimentos de quem sai (ponto 13). O risco da D-016 foi resolvido pela D-019. |
 | 05-03 Produção e entrega | entregue em código | Google real (T-001), criação dos projetos, backup, monitor externo e leitor de tela real |
 
 ## Requisitos
@@ -44,26 +44,26 @@
 
 ## Pendências
 
-Ações de quem opera (passo a passo em `docs/deploy.md`):
+Ações de quem opera, depois do merge, na issue #59 (passo a passo em `docs/deploy.md`): cobrança do GitHub, projetos da Vercel e do Supabase no plano gratuito (D-020), segredos do ambiente `producao`, proteção da `main`, URLs de retorno do Supabase Auth, SMTP gratuito, agendamento da recepção pelo `pg_cron`, monitor de `/api/saude`, escopos `openid` e `business.manage` na tela OAuth, e o primeiro backup com teste de restauração.
 
-1. Criar os projetos da Vercel e do Supabase em São Paulo, cadastrar as variáveis e os segredos do GitHub (ambiente `producao`) e ligar a proteção da `main`.
-2. Decidir o plano do Supabase: o backup do banco pedido na 05-03 exige o Pro (custo).
-3. Aplicar `db/supabase/agendar-recepcao.sql` e conferir as rodadas de 15 minutos (T-002).
-4. Configurar o SMTP próprio do Supabase Auth antes de abrir aos clientes (D-007).
-5. Cadastrar o monitor externo de `/api/saude` e, se quiser, o `MESA10_ALERTA_WEBHOOK`.
+Testes que só uma pessoa faz, na issue #60:
 
-Testes que só uma pessoa faz:
-
-6. **T-001:** o teste com uma conta Google real, pedido no #56, ainda não foi feito. A D-016 continua "a testar". Depende da aprovação de acesso à Business Profile API.
-7. Conferência com leitor de tela real, pelo roteiro de `docs/acessibilidade.md`.
-8. Navegadores além do Chromium (NFR-03).
-9. Depois do lançamento: qualidade das respostas e custo (T-004) e velocidade (T-008).
+- **T-001:** o teste com uma conta Google real, pedido no #56, ainda não foi feito; a D-016 e a D-019 continuam "a testar". Depende da aprovação de acesso à Business Profile API.
+- Leitor de tela real, pelo roteiro de `docs/acessibilidade.md`.
+- Navegadores além do Chromium (NFR-03).
+- T-002 e T-003 em produção; depois do lançamento, T-004 e T-008.
 
 Decisões do cliente: pontos 2, 10, 11, 13, 17, 18 e 19 (`docs/plan.md`, "Pontos em aberto").
 
+Resolvido depois da primeira validação:
+
+- **Mesmo usuário Google em contas Business diferentes (D-016):** resolvido pela D-019. O consentimento pede `openid`, o Mesa10 guarda o `sub` do usuário Google em `estabelecimentos.usuario_google` (migração `0011`), e a revogação decide por ele.
+- **Backup sem custo (D-020):** só planos gratuitos. O backup é uma rotina semanal com `pg_dump`, com a cópia cifrada.
+
 Riscos conhecidos:
 
-- **Mesmo usuário Google em contas Business diferentes (D-016).** Dois locais em contas Business diferentes, autorizados pelo mesmo usuário Google, não são reconhecidos como a mesma conta, e excluir um pode revogar a autorização do outro. Nenhuma das issues finais mexe nisso. A alternativa registrada na D-016 é guardar o id da conta Google em `estabelecimentos` na autorização; vale uma issue nova se o cliente tiver esse caso.
+- O backup depende da rotina semanal da equipe.
+- Os termos do plano Hobby da Vercel precisam ser conferidos para o uso do cliente.
 - A troca da chave de cifra não tem comando para gravar de novo as credenciais (`docs/guia-de-operacao.md`).
 - A desconexão de um estabelecimento avisa só o *root*, não a equipe.
 - Com o webhook ligado, um problema de configuração de produção gera um alerta a cada subida do servidor.
