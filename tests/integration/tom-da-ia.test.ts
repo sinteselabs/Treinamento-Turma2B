@@ -26,10 +26,10 @@ describe("tom da IA (03-01)", () => {
     c = await criarCenario(banco.client);
   });
 
-  it("a migração cria os tons provisórios, com o padrão primeiro na lista", async () => {
+  it("as migrações criam os tons do cliente, com o padrão primeiro na lista", async () => {
     const tons = await listarTons(banco.client);
     expect(tons.slice(0, 1)).toEqual([
-      { id: CORDIAL, nome: "Cordial (provisório)", padrao: true },
+      { id: CORDIAL, nome: "Formal", padrao: true },
     ]);
     expect(tons.map((t) => t.id)).toContain(DIRETO);
   });
@@ -37,7 +37,7 @@ describe("tom da IA (03-01)", () => {
   it("o root salva outro tom", async () => {
     expect(await salvarTom(banco.client, c.dono, c.loja, DIRETO)).toEqual({
       ok: true,
-      tom: { id: DIRETO, nome: "Direto (provisório)", padrao: false },
+      tom: { id: DIRETO, nome: "Descontraído", padrao: false },
     });
     expect(await tomDoEstabelecimento(banco.client, c.loja)).toBe(DIRETO);
   });
