@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: read
+  # Para conferir, no disparo manual, se a Verificação passou no commit.
+  actions: read
 
 # Um deploy de produção por vez; um novo não cancela o que está no meio.
 concurrency:
@@ -42,6 +44,18 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
+      # No disparo manual, o commit da main só segue se a Verificação passou nele: não há
+      # outro caminho para produção (AGENTS.md, docs/deploy.md).
+      - name: Conferir a Verificação do commit (disparo manual)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          aprovadas=$(gh api "repos/${{ github.repository }}/actions/workflows/verificacao.yml/runs?head_sha=${{ github.sha }}&status=success&per_page=1" --jq '.total_count')
+          if [ "$aprovadas" -lt 1 ]; then
+            echo "A Verificação não passou no commit ${{ github.sha }}: nada foi publicado."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           # O commit que passou na Verificação, não o que estiver na main agora.
