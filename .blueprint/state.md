@@ -8,8 +8,8 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-12T02:14:18Z
-updated_by: Claude Code (a pedido de Eduardo)
+updated: 2026-12-13T01:30:00Z
+updated_by: Claude Code (a pedido de Ivin)
 ---
 
 # Project state
