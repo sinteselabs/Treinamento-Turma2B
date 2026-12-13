@@ -64,7 +64,8 @@ export function descreverProblema(problema: ProblemaDeProducao): string {
 }
 
 /**
- * Passa à saída de log um aviso por problema ("produção: ...") e devolve quantos achou.
+ * Passa à saída de log um aviso por problema ("produção: ..." ou "preview: ...") e
+ * devolve quantos achou.
  * Não lança: o processo segue no ar e os seletores recusam o resto no uso. A saída vem de
  * fora (instrumentation.ts usa o alerta de src/ai/registro.ts, uma das saídas de log).
  */
@@ -73,7 +74,8 @@ export function registrarVerificacaoDeProducao(
   saida: (linha: string) => void,
 ): number {
   const problemas = verificarProducao(env);
+  const nome = env.VERCEL_ENV?.trim() === "preview" ? "preview" : "produção";
   for (const problema of problemas)
-    saida(`produção: ${descreverProblema(problema)}`);
+    saida(`${nome}: ${descreverProblema(problema)}`);
   return problemas.length;
 }

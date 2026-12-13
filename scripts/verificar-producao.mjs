@@ -6,6 +6,10 @@
 // Uso:
 //   VERCEL_ENV=production node --experimental-strip-types scripts/verificar-producao.mjs
 //   node --experimental-strip-types scripts/verificar-producao.mjs --env-file .vercel/.env.production.local
+//   node --experimental-strip-types scripts/verificar-producao.mjs --preview --env-file .vercel/.env.preview.local
+//
+// No preview (VERCEL_ENV=preview ou --preview), confere só que a entrada não é a simulada
+// (#42): qualquer um com a URL leria os links de entrada em /dev/caixa-de-entrada.
 //
 // Com --env-file, lê as variáveis do arquivo (o que `vercel pull --environment=production`
 // grava) e considera VERCEL_ENV=production. As variáveis marcadas como "Sensitive" na
@@ -30,22 +34,28 @@ function ambiente(argumentos) {
   const doArquivo = parseEnv(readFileSync(arquivo, "utf8"));
   for (const [nome, valor] of Object.entries(doArquivo))
     if (!valor.trim()) doArquivo[nome] = "(sensível)";
-  return { ...process.env, ...doArquivo, VERCEL_ENV: "production" };
+  const alvo = argumentos.includes("--preview") ? "preview" : "production";
+  return { ...process.env, ...doArquivo, VERCEL_ENV: alvo };
 }
 
-const env = ambiente(process.argv.slice(2));
-if (env.VERCEL_ENV?.trim() !== "production") {
+const argumentos = process.argv.slice(2);
+const env = ambiente(argumentos);
+if (argumentos.includes("--preview") && !argumentos.includes("--env-file"))
+  env.VERCEL_ENV = "preview";
+const alvo = env.VERCEL_ENV?.trim();
+if (alvo !== "production" && alvo !== "preview") {
   console.error(
-    "VERCEL_ENV não é production: nada a verificar. Use --env-file ou VERCEL_ENV=production.",
+    "VERCEL_ENV não é production nem preview: nada a verificar. Use --env-file, --preview ou VERCEL_ENV=production.",
   );
   process.exit(2);
 }
 
+const nome = alvo === "preview" ? "preview" : "produção";
 const problemas = verificarProducao(env);
 if (problemas.length === 0) {
-  console.log("Ambiente de produção conferido: nenhum problema.");
+  console.log(`Ambiente de ${nome} conferido: nenhum problema.`);
 } else {
-  console.error(`Ambiente de produção com ${problemas.length} problema(s):`);
+  console.error(`Ambiente de ${nome} com ${problemas.length} problema(s):`);
   for (const problema of problemas)
     console.error(`- ${descreverProblema(problema)}`);
   process.exit(1);

@@ -95,6 +95,17 @@ describe("registrarVerificacaoDeProducao", () => {
     expect(linhas.join("\n")).not.toContain("valor-secreto");
   });
 
+  it("no preview, a linha diz preview (#42)", () => {
+    const linhas: string[] = [];
+    registrarVerificacaoDeProducao(
+      { VERCEL_ENV: "preview", MESA10_AUTH: "simulado" },
+      (l) => linhas.push(l),
+    );
+    expect(linhas).toEqual([
+      "preview: MESA10_AUTH=simulado não pode ser usado na Vercel",
+    ]);
+  });
+
   it("não escreve nada sem problema", () => {
     const linhas: string[] = [];
     expect(
@@ -165,6 +176,19 @@ describe("scripts/verificar-producao.mjs", () => {
     expect(saida).toContain("MESA10_AUTH=simulado");
     expect(saida).not.toContain("ANTHROPIC_API_KEY");
     expect(saida).not.toContain("GOOGLE_CLIENT_SECRET");
+  });
+
+  it("--preview recusa só a entrada simulada (#42)", () => {
+    const arquivo = path.join(pasta, ".env.preview.local");
+    writeFileSync(
+      arquivo,
+      'MESA10_AUTH="simulado"\nMESA10_GOOGLE="simulado"\n',
+    );
+    const recusado = rodar({}, "--preview", "--env-file", arquivo);
+    expect(recusado.codigo).toBe(1);
+    expect(recusado.saida).toContain("Ambiente de preview com 1 problema(s)");
+    expect(recusado.saida).toContain("MESA10_AUTH=simulado");
+    expect(rodar({ VERCEL_ENV: "preview" }).codigo).toBe(0);
   });
 
   it("recusa rodar fora de produção, com código 2", () => {
