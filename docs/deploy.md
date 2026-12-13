@@ -48,7 +48,8 @@ O envio de e-mail embutido do Supabase é para testes: manda poucos e-mails por 
 ## Migrações
 
 - Aplique com `npm run db:migrate` (lê `DATABASE_URL`). No deploy de produção, o workflow faz isso sozinho com o segredo `DATABASE_URL_PRODUCAO`, antes de publicar.
-- Use a conexão direta ou o *session pooler* do Supabase (porta 5432), com `?sslmode=require`; o *transaction pooler* (porta 6543) não segura a trava de aconselhamento da migração.
+- Use a conexão direta ou o *session pooler* do Supabase (porta 5432), com `?sslmode=require&uselibpqcompat=true`; o *transaction pooler* (porta 6543) não segura a trava de aconselhamento da migração.
+- **Por que `uselibpqcompat=true`:** no `pg` 8 instalado, `sslmode=require` sozinho vira `verify-full` e confere o certificado contra as autoridades que o Node conhece. O certificado do Supabase é emitido pela CA do próprio Supabase, fora dessa lista, e a conexão falharia com `self-signed certificate in certificate chain` (a migração do deploy pararia e `/api/saude` responderia 503). Com `uselibpqcompat=true`, `require` volta ao sentido do PostgreSQL: conexão cifrada, sem conferir o certificado. Para conferir também o certificado, baixe a CA em Database Settings > SSL Configuration e use `sslmode=verify-full&sslrootcert=<arquivo>`, o que exige o arquivo na máquina que conecta. Confirme a conexão no primeiro deploy (#62).
 - Depois do primeiro `db:migrate` no Supabase de produção, nunca edite uma migração já aplicada: crie a próxima (`NNNN_nome.sql`). A tabela `schema_migrations` guarda o que já rodou.
 - Como a migração roda antes do código novo entrar no ar, ela precisa funcionar com a versão anterior do app: acrescente colunas e tabelas antes, remova só numa entrega seguinte.
 - Os arquivos de `db/supabase/` não são migrações: rodam à mão, uma vez por ambiente, no SQL Editor (são as extensões que o PostgreSQL local não tem).
@@ -58,11 +59,11 @@ O envio de e-mail embutido do Supabase é para testes: manda poucos e-mails por 
 Produção usa só planos gratuitos (D-020). O plano Free do Supabase não faz backup automático ("We automatically back up all Pro, Team, and Enterprise Plan projects", [Supabase Backups](https://supabase.com/docs/guides/platform/backups)), e a própria Supabase recomenda que projetos Free exportem os dados com regularidade e guardem a cópia fora dela. Por isso o backup é uma rotina da equipe:
 
 1. **Toda semana**, e antes de toda migração arriscada, numa máquina com as ferramentas do PostgreSQL (`pg_dump`) instaladas:
-   `pg_dump "$DATABASE_URL_PRODUCAO" -Fc --no-owner -f mesa10-$(date +%F).dump`
-   (use a conexão do *session pooler*, porta 5432, com `?sslmode=require`). A alternativa sem instalar o PostgreSQL é o Supabase CLI: `npx supabase db dump --db-url "$DATABASE_URL_PRODUCAO" -f mesa10-$(date +%F).sql`.
+   `pg_dump "$URL_BACKUP" -Fc --no-owner -f mesa10-$(date +%F).dump`
+   (`URL_BACKUP` é a conexão do *session pooler*, porta 5432, só com `?sslmode=require`: o `uselibpqcompat=true` do segredo de deploy só o `pg` do Node entende, e o `pg_dump` o recusa; no `pg_dump`, `require` já cifra sem conferir o certificado). A alternativa sem instalar o PostgreSQL é o Supabase CLI: `npx supabase db dump --db-url "$URL_BACKUP" -f mesa10-$(date +%F).sql`.
 2. **Cifre antes de guardar**, porque o arquivo tem nomes de autores, textos de avaliações e e-mails de usuários: `gpg -c mesa10-AAAA-MM-DD.dump` e apague o arquivo em claro. Guarde o `.gpg` num drive da equipe com acesso restrito, nunca no repositório.
 3. **Guarde no máximo as 4 últimas semanas** e apague as mais antigas: uma cópia antiga guarda avaliações que a retenção de 90 dias já apagou (D-005, `docs/data-classification.md`).
-4. **Restaurar:** `pg_restore --clean --no-owner -d "$DATABASE_URL_PRODUCAO" mesa10-AAAA-MM-DD.dump`, depois de decifrar com `gpg -d`. Treine uma vez num projeto de teste e anote em T-003.
+4. **Restaurar:** `pg_restore --clean --no-owner -d "$URL_BACKUP" mesa10-AAAA-MM-DD.dump`, depois de decifrar com `gpg -d`. Treine uma vez num projeto de teste e anote em T-003.
 
 Pausa por inatividade: o Supabase Free pausa projetos sem atividade por 7 dias ([Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing)). Com a recepção chamando a aplicação a cada 15 minutos (D-018), o banco recebe consultas o tempo todo e não deve pausar. Se pausar, o aviso chega por e-mail e o projeto volta em Dashboard > projeto > "Resume project", com os dados.
 
@@ -86,7 +87,7 @@ Em GitHub > Settings > Environments, crie o ambiente `producao` (o workflow o us
 |---|---|
 | `VERCEL_TOKEN` | Vercel > Account Settings > Tokens, com acesso só ao time do Mesa10 e validade definida |
 | `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` | `.vercel/project.json`, gerado por `npx vercel link` na máquina de quem configura (o arquivo não vai ao repositório) |
-| `DATABASE_URL_PRODUCAO` | Supabase de produção > Connect > *session pooler* (porta 5432), com `?sslmode=require` |
+| `DATABASE_URL_PRODUCAO` | Supabase de produção > Connect > *session pooler* (porta 5432), com `?sslmode=require&uselibpqcompat=true` (seção "Migrações") |
 
 O workflow roda quando a Verificação termina verde num push da `main` deste repositório, ou à mão em Actions > Deploy de produção > Run workflow (só na `main`). Ele faz, nesta ordem: `npm ci`, `vercel pull` da configuração de produção, a conferência das variáveis, `npm run db:migrate`, `vercel build --prod` e `vercel deploy --prebuilt --prod`. Se um passo falha, os seguintes não rodam e produção continua na versão anterior (exceto uma migração já aplicada; veja abaixo).
 
