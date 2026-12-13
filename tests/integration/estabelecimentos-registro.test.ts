@@ -4,6 +4,7 @@ import {
   LOCAL_SIMULADO,
   TITULO_SIMULADO,
   TOKEN_DE_RENOVACAO_SIMULADO,
+  USUARIO_GOOGLE_SIMULADO,
 } from "../../src/google/simulado";
 import { concluirConexao } from "../../src/establishments/conexao";
 import { prepararOAuth, RETORNO, SEGUNDO_LOCAL } from "./oauth-cenario";
@@ -38,6 +39,12 @@ describe("registro do estabelecimento pelo OAuth (Google simulado)", () => {
       },
     ]);
     expect(await lerCredencial(t.client, id)).toBe(TOKEN_DE_RENOVACAO_SIMULADO);
+    // D-019: guarda o usuário Google que autorizou.
+    const { rows: usuario } = await t.client.query(
+      "select usuario_google from estabelecimentos where id = $1",
+      [id],
+    );
+    expect(usuario[0].usuario_google).toBe(USUARIO_GOOGLE_SIMULADO);
 
     // A conexão foi usada uma vez e não guarda mais tokens.
     const pendente = await t.client.query(

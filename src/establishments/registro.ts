@@ -137,6 +137,7 @@ async function naTransacao(
       usuarioId: p.usuarioId,
       estabelecimentoId: existente.id,
       renovacao: tokens.renovacao,
+      usuarioGoogle: tokens.usuarioGoogle,
     });
     await marcarUsada(banco, p.pendenteId);
     return sucesso(existente.id, false);
@@ -151,9 +152,14 @@ async function naTransacao(
   );
   if (!tons[0]) throw new Error("Nenhum tom de voz padrão cadastrado.");
   const { rows } = await banco.query(
-    `insert into estabelecimentos (perfil_google, nome, tom_de_voz_id)
-     values ($1, $2, $3) returning id`,
-    [local.id, local.titulo.trim() || "Estabelecimento", tons[0].id],
+    `insert into estabelecimentos (perfil_google, nome, tom_de_voz_id, usuario_google)
+     values ($1, $2, $3, $4) returning id`,
+    [
+      local.id,
+      local.titulo.trim() || "Estabelecimento",
+      tons[0].id,
+      tokens.usuarioGoogle,
+    ],
   );
   const id: string = rows[0].id;
   // Só o token de renovação é guardado: o de acesso vence em uma hora.

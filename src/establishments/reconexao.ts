@@ -71,12 +71,20 @@ export async function desconectadosDoUsuario(
  */
 export async function reconectarNaTransacao(
   banco: Banco,
-  p: { usuarioId: string; estabelecimentoId: string; renovacao: string },
+  p: {
+    usuarioId: string;
+    estabelecimentoId: string;
+    renovacao: string;
+    usuarioGoogle?: string | null;
+  },
 ): Promise<void> {
   await exigirAcesso(banco, p.usuarioId, p.estabelecimentoId, "root");
   await guardarCredencial(banco, p.estabelecimentoId, p.renovacao);
+  // Quem reconecta pode ser outro usuário Google: a nova credencial é dele (D-019).
   await banco.query(
-    "update estabelecimentos set situacao = 'conectado' where id = $1",
-    [p.estabelecimentoId],
+    `update estabelecimentos set situacao = 'conectado',
+            usuario_google = coalesce($2, usuario_google)
+      where id = $1`,
+    [p.estabelecimentoId, p.usuarioGoogle ?? null],
   );
 }
