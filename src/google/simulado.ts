@@ -29,6 +29,8 @@ export { LOCAL_SIMULADO, TITULO_SIMULADO };
 export const CONSENTIMENTO_SIMULADO = "/dev/google/consentimento";
 export const CODIGO_SIMULADO = "simulado-codigo";
 export const TOKEN_DE_RENOVACAO_SIMULADO = "simulado-renovacao";
+/** Id (`sub`) do usuário Google simulado que autoriza (D-019). */
+export const USUARIO_GOOGLE_SIMULADO = "100000000000000000001";
 
 export type FalhaSimulada = Exclude<TipoDeErroGoogle, "inesperado">;
 
@@ -172,7 +174,11 @@ export function criarGoogleSimulado(
           "simulado: código inválido",
           400,
         );
-      return { ...novoAcesso(), renovacao: TOKEN_DE_RENOVACAO_SIMULADO };
+      return {
+        ...novoAcesso(),
+        renovacao: TOKEN_DE_RENOVACAO_SIMULADO,
+        usuarioGoogle: USUARIO_GOOGLE_SIMULADO,
+      };
     },
 
     async renovarAcesso(renovacao) {
