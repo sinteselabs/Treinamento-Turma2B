@@ -80,10 +80,10 @@ export async function reconectarNaTransacao(
 ): Promise<void> {
   await exigirAcesso(banco, p.usuarioId, p.estabelecimentoId, "root");
   await guardarCredencial(banco, p.estabelecimentoId, p.renovacao);
-  // Quem reconecta pode ser outro usuário Google: a nova credencial é dele (D-019).
+  // A nova credencial é de quem reconectou (D-019). Sem o id dele, fica nulo e vale a
+  // regra da conta Business (D-016): manter o antigo apontaria para outra pessoa.
   await banco.query(
-    `update estabelecimentos set situacao = 'conectado',
-            usuario_google = coalesce($2, usuario_google)
+    `update estabelecimentos set situacao = 'conectado', usuario_google = $2
       where id = $1`,
     [p.estabelecimentoId, p.usuarioGoogle ?? null],
   );

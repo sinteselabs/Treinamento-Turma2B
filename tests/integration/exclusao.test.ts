@@ -4,6 +4,7 @@ import { AcessoNegado } from "../../src/access/exigirAcesso";
 import { excluirConta } from "../../src/auth/exclusao";
 import { guardarCredencial } from "../../src/data/credenciais";
 import { excluirEstabelecimento } from "../../src/establishments/exclusao";
+import { reconectarNaTransacao } from "../../src/establishments/reconexao";
 import type { ClienteGoogle } from "../../src/google/cliente";
 import { ErroGoogle } from "../../src/google/erros";
 import {
@@ -190,6 +191,25 @@ describe("exclusão de conta e de estabelecimento (05-02, #25)", () => {
     const google = criarGoogleSimulado();
     await excluirEstabelecimento(banco.client, google, c.dono, c.loja);
     expect(google.cenario.revogacoes()).toEqual([]);
+  });
+
+  it("D-019: reconexão sem o id do usuário Google apaga o antigo", async () => {
+    await cenarioCompleto();
+    await banco.client.query(
+      "update estabelecimentos set usuario_google = '555' where id = $1",
+      [c.loja],
+    );
+    await reconectarNaTransacao(banco.client, {
+      usuarioId: c.dono,
+      estabelecimentoId: c.loja,
+      renovacao: TOKEN_DE_RENOVACAO_SIMULADO,
+      usuarioGoogle: null,
+    });
+    const { rows } = await banco.client.query(
+      "select usuario_google from estabelecimentos where id = $1",
+      [c.loja],
+    );
+    expect(rows[0].usuario_google).toBeNull();
   });
 
   it("#56: perfil em formato desconhecido não revoga", async () => {
