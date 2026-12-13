@@ -326,3 +326,177 @@ test("caixa de entrada simulada: lista com links e Enter entra", async ({
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/estabelecimentos\/novo$/);
 });
+
+test("Registrar estabelecimento, consentimento e escolha do perfil", async ({
+  page,
+}) => {
+  await criarConta(page);
+  await revisar(page, { menu: true });
+
+  const soltar = await segurarEnvios(page);
+  await page.getByRole("button", { name: "Conectar com o Google" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Conectando ao Google…" }),
+  ).toBeDisabled();
+  await soltar();
+  await expect(page).toHaveURL(/\/dev\/google\/consentimento\?/);
+  await revisar(page, {});
+
+  await page.getByRole("button", { name: "Permitir" }).focus();
+  await page.keyboard.press(" ");
+  await expect(page).toHaveURL(/\/estabelecimentos\/novo$/);
+  await expect(page.getByRole("radio").first()).toBeChecked();
+  await revisar(page, { menu: true });
+});
+
+test("Painel: pular para o conteúdo, período pelo teclado e erro anunciado", async ({
+  page,
+}) => {
+  const loja = await estabelecimento(await criarConta(page), "root");
+  await page.goto(`/painel?estabelecimento=${loja}`);
+  await expect(page.getByText("Total de comentários")).toBeVisible();
+  await revisar(page, { menu: true });
+
+  // O primeiro Tab mostra "Pular para o conteúdo"; Enter leva o foco ao conteúdo.
+  await page.keyboard.press("Tab");
+  const pular = page.getByRole("link", { name: "Pular para o conteúdo" });
+  await expect(pular).toBeFocused();
+  await expect(pular).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  // As setas trocam o período; Enter em "Aplicar" envia.
+  await page.getByRole("radio", { name: "Este mês" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Mês passado" })).toBeChecked();
+  await page.getByRole("button", { name: "Aplicar" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/periodo=mes-passado/);
+
+  const de = page.getByLabel("De", { exact: true });
+  await de.fill("2026-12-10");
+  await page.getByLabel("Até", { exact: true }).fill("2026-12-01");
+  await page.getByRole("button", { name: "Aplicar" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "depois da data final" }),
+  ).toBeVisible();
+  await expect(de).toHaveAttribute("aria-invalid", "true");
+  await revisar(page, { menu: true });
+});
+
+test("Tom da IA: setas escolhem, Espaço salva e o resultado recebe o foco", async ({
+  page,
+}) => {
+  const loja = await estabelecimento(await criarConta(page), "root");
+  await page.goto(`/tom-da-ia?estabelecimento=${loja}`);
+  await revisar(page, { menu: true });
+
+  const marcado = page.getByRole("radio", { checked: true });
+  const antes = await marcado.getAttribute("value");
+  await marcado.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { checked: true })).not.toHaveAttribute(
+    "value",
+    antes!,
+  );
+  const soltar = await segurarEnvios(page);
+  await page.getByRole("button", { name: "Salvar" }).focus();
+  await page.keyboard.press(" ");
+  await expect(page.locator("fieldset[aria-busy=true]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salvando…" })).toBeVisible();
+  await soltar();
+  const salvo = page.getByRole("status").filter({ hasText: "Tom salvo" });
+  await expect(salvo).toBeVisible();
+  await expect(salvo).toBeFocused();
+});
+
+test("Convites e aceitar convite: erro e envio anunciados, foco no resultado", async ({
+  page,
+  browser,
+}) => {
+  const email = novoEmail("root");
+  const loja = await estabelecimento(await criarConta(page, email), "root");
+  await page.goto(`/convites?estabelecimento=${loja}`);
+  await revisar(page, { menu: true });
+
+  const campo = page.getByLabel("E-mail");
+  await campo.focus();
+  await page.keyboard.type(email);
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "seu próprio e-mail" }),
+  ).toBeVisible();
+  await expect(campo).toBeFocused();
+
+  const convidado = novoEmail("convidado");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type(convidado);
+  await page.keyboard.press("Enter");
+  const enviado = page.getByRole("status").filter({ hasText: "enviado" });
+  await expect(enviado).toBeVisible();
+  await expect(enviado).toBeFocused();
+  await revisar(page, { menu: true });
+
+  // Quem recebeu o convite, sem conta: a tela de aceitar pede o nome.
+  const outro = await browser.newContext();
+  const pessoa = await outro.newPage();
+  await pessoa.goto("/dev/caixa-de-entrada");
+  await pessoa
+    .locator('a[href*="/convites/aceitar"]')
+    .filter({ hasText: convidado })
+    .first()
+    .click();
+  await expect(pessoa).toHaveURL(/\/convites\/aceitar\/situacao/);
+  await revisar(pessoa, {});
+  await pessoa.getByLabel("Seu nome").focus();
+  await pessoa.keyboard.press("Enter");
+  await expect(pessoa.getByRole("alert").first()).toBeVisible();
+  await expect(pessoa.getByLabel("Seu nome")).toBeFocused();
+  await pessoa.keyboard.type("Pessoa Convidada");
+  await pessoa.keyboard.press("Enter");
+  await expect(pessoa).toHaveURL(`/painel?estabelecimento=${loja}`);
+
+  await pessoa.goto("/convites/aceitar/situacao?codigo=invalido");
+  await expect(pessoa.getByText("Este link de convite não vale")).toBeVisible();
+  await revisar(pessoa, {});
+  await outro.close();
+});
+
+test("Minha conta: Espaço marca a confirmação e Enter exclui", async ({
+  page,
+}) => {
+  await criarConta(page);
+  await page.goto("/conta");
+  await revisar(page, { menu: true });
+
+  const excluir = page.getByRole("button", { name: "Excluir minha conta" });
+  await excluir.focus();
+  await page.keyboard.press("Enter");
+  // Sem a confirmação, o navegador recusa o envio e a tela continua.
+  await expect(page).toHaveURL(/\/conta$/);
+  await page.getByRole("checkbox").focus();
+  await page.keyboard.press(" ");
+  await expect(page.getByRole("checkbox")).toBeChecked();
+  await excluir.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/entrar\?excluida=1$/);
+  await expect(page.getByRole("status")).toContainText(
+    "Sua conta foi excluída",
+  );
+});
+
+test("Acesso negado: título, caminho de volta e Enter volta ao Painel", async ({
+  page,
+}) => {
+  const loja = await estabelecimento(await criarConta(page), "convidado");
+  await page.goto(`/tom-da-ia?estabelecimento=${loja}`);
+  await expect(
+    page.getByRole("heading", { name: "Acesso negado" }),
+  ).toBeVisible();
+  await revisar(page, { menu: true });
+  await page.getByRole("link", { name: "Voltar ao Painel" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`/painel?estabelecimento=${loja}`);
+});
