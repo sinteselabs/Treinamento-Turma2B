@@ -75,16 +75,20 @@ describe("geração de respostas com IA (03-02, T-005, T-006, T-009)", () => {
 
   it("só estrelas segue a configuração (ponto 11); desconectado fica fora", async () => {
     const id = await avaliacao({ texto: null });
-    const ignorar = configuracaoDaIA({ MESA10_IA_SO_ESTRELAS: "ignorar" });
-    expect(await gerar(ignorar)).toEqual({ situacao: "vazia" });
+    // Padrão confirmado pelo cliente: sem comentário, sem resposta.
+    expect(await gerar(configuracaoDaIA({}))).toEqual({ situacao: "vazia" });
+    const responder = configuracaoDaIA({ MESA10_IA_SO_ESTRELAS: "responder" });
     await banco.client.query(
       "update estabelecimentos set situacao = 'desconectado'",
     );
-    expect(await gerar()).toEqual({ situacao: "vazia" });
+    expect(await gerar(responder)).toEqual({ situacao: "vazia" });
     await banco.client.query(
       "update estabelecimentos set situacao = 'conectado'",
     );
-    expect(await gerar()).toEqual({ situacao: "gerada", avaliacao: id });
+    expect(await gerar(responder)).toEqual({
+      situacao: "gerada",
+      avaliacao: id,
+    });
     expect(modelo.cenario.pedidos[0].mensagem).toContain("só as estrelas");
   });
 
