@@ -44,16 +44,17 @@ Em produção, cadastre em Vercel > Project Settings > Environment Variables, am
 | `CRON_SECRET` | senha das tarefas agendadas | **obrigatória** (igual à do Vault do Supabase) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | cliente OAuth do Mesa10 no Google Cloud | **obrigatórias** |
 | `ANTHROPIC_API_KEY` | chave da API da IA | **obrigatória** |
-| `MESA10_IA_TETO_MENSAL_USD` | teto de gasto com IA por mês, em dólares; vazio vale 50 | combine com o cliente |
+| `MESA10_IA_TETO_MENSAL_USD` | teto de gasto com IA por mês, em dólares; vazio vale 20, o teto confirmado pelo cliente | deixe vazia ou ajuste com o cliente |
 | `MESA10_IA_PRECO_ENTRADA_USD`, `MESA10_IA_PRECO_SAIDA_USD` | preço por milhão de tokens; vazios valem 0.10 e 0.50 | confira a tabela da Anthropic |
 | `MESA10_IA_MODELO` | modelo da IA; vazio vale `claude-haiku-5-5` | deixe vazia |
-| `MESA10_IA_SO_ESTRELAS` | avaliação só com estrelas: `responder` (padrão) ou `ignorar` | combine com o cliente |
+| `MESA10_IA_SO_ESTRELAS` | avaliação só com estrelas: `ignorar` (padrão, sem comentário não tem resposta) ou `responder` | deixe vazia (decisão do cliente, ponto 11) |
 | `MESA10_IA_TEMPO_LIMITE_MS` | espera máxima pela IA; vazio vale 20000 | deixe vazia |
 | `MESA10_ALERTA_WEBHOOK` | canal de chat que recebe os alertas | opcional, recomendada |
-| `MESA10_AUTH`, `MESA10_GOOGLE`, `MESA10_IA` | forçam a versão simulada (`simulado`) ou a real | vazias; **nunca** `simulado` |
+| `MESA10_AUTH` | força a entrada simulada (`simulado`) ou a do Supabase | vazia; **nunca** `simulado`, nem no preview |
+| `MESA10_GOOGLE`, `MESA10_IA` | forçam a versão simulada (`simulado`) ou a real | vazias; **nunca** `simulado` |
 | `GOOGLE_CONTRATO_REAL`, `GOOGLE_TESTE_RENOVACAO` | só para o teste manual contra o Google | **nunca** em produção |
 
-A Vercel define sozinha `VERCEL_ENV=production`. Com ela, ao subir, o servidor confere as obrigatórias e os seletores `simulado` e escreve no log uma linha `[mesa10:alerta] produção: <variável> não está definida` (ou `...=simulado não pode ser usado em produção`) por problema, sem mostrar valores e sem derrubar o site. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema.
+A Vercel define sozinha `VERCEL_ENV=production`. Com ela, ao subir, o servidor confere as obrigatórias e os seletores `simulado` e escreve no log uma linha `[mesa10:alerta] produção: <variável> não está definida` (ou `...=simulado não pode ser usado na Vercel`) por problema, sem mostrar valores e sem derrubar o site. No preview (`VERCEL_ENV=preview`) só `MESA10_AUTH=simulado` gera esse alerta, e a entrada simulada é recusada. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema.
 
 Duas coisas para não estranhar:
 
