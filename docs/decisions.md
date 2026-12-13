@@ -170,3 +170,13 @@
 - **Fontes:** issue #57, revisão do PR #55; substitui o mascaramento nos logs da 01-04.
 - **Situação:** decided
 - **A testar:** -
+
+## D-018 · Recepção a cada 15 minutos pelo pg_cron do Supabase
+
+- **Decisão:** A recepção periódica (02-04) é agendada a cada 15 minutos pelo `pg_cron` com `pg_net` do Supabase, que chama `GET <origem>/api/cron/recepcao` com `Authorization: Bearer <CRON_SECRET>`. A origem e o segredo ficam no Supabase Vault; o agendamento está em `db/supabase/agendar-recepcao.sql`, fora de `db/migrations/`, e é aplicado uma vez por ambiente. A retenção diária continua no Cron da Vercel (`vercel.json`).
+- **Motivo:** O Cron da Vercel no plano Hobby só roda uma vez por dia; um intervalo de 15 minutos em `vercel.json` faz o deploy falhar nesse plano (02-04, "Limites").
+- **Alternativas:** Vercel Pro (Cron a cada 15 minutos, com custo mensal); GitHub Actions agendado (sem garantia de horário, com atrasos nos horários de pico).
+- **Decidido por:** Ivin, ao aprovar o board · **Data:** 2026-12-13
+- **Fontes:** issues #27 e #42, `docs/specs/02-04-recepcao-periodica-de-avaliacoes.md`, `docs/deploy.md`.
+- **Situação:** decided
+- **A testar:** No Supabase de produção: `cron.job_run_details` mostra uma chamada a cada 15 minutos e as respostas em `net._http_response` voltam 200 (T-002).
