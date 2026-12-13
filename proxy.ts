@@ -58,6 +58,9 @@ export async function proxy(requisicao: NextRequest) {
 }
 
 export const config = {
-  // Fora: arquivos do Next, ícones e imagens.
-  matcher: ["/((?!_next/static|_next/image|icon.svg|favicon.ico).*)"],
+  // Fora: arquivos do Next, ícones e imagens, e a rota de saúde (só /api/saude, exata):
+  // sem as chaves do Supabase o proxy falharia antes dela e o monitor veria 500, não 503.
+  matcher: [
+    "/((?!api/saude$|_next/static|_next/image|icon.svg|favicon.ico).*)",
+  ],
 };
