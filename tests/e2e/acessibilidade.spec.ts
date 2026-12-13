@@ -166,3 +166,163 @@ async function conferirArvore(page: Page, navegacao: boolean) {
     );
   expect(semNome, "campos sem rótulo").toEqual([]);
 }
+
+/** No celular, o botão "Menu" abre com Enter e com Espaço e fecha com Escape. */
+async function menuPeloTeclado(page: Page) {
+  const botao = page.getByRole("button", { name: "Menu" });
+  const menu = page.getByRole("navigation", { name: "Menu principal" });
+  await botao.focus();
+  await page.keyboard.press("Enter");
+  await expect(botao).toHaveAttribute("aria-expanded", "true");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(botao).toBeFocused();
+  await page.keyboard.press(" ");
+  await expect(menu).toBeVisible();
+  // Aberto, o Tab segue do botão pelo seletor e pelos itens do menu até sair.
+  await conferirTeclado(page);
+}
+
+/**
+ * Revisão completa da tela aberta, nas duas larguras. `menu`: tela interna, com o botão
+ * "Menu" no celular. `navegacao`: a tela tem uma região de navegação.
+ */
+async function revisar(
+  page: Page,
+  { menu = false, navegacao = menu }: { menu?: boolean; navegacao?: boolean },
+) {
+  const endereco = page.url();
+  for (const largura of LARGURAS) {
+    await test.step(`${largura} px`, async () => {
+      await page.setViewportSize({ width: largura, height: 800 });
+      await page.goto(endereco);
+      await expect(page).toHaveTitle(/\S/);
+      await conferirTeclado(page);
+      if (menu && largura < PONTO_DE_QUEBRA) await menuPeloTeclado(page);
+      await semRolagemLateral(page);
+      await semViolacoes(page);
+      await conferirArvore(page, navegacao);
+    });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
+
+/** Segura as ações do servidor (POST) até `liberar`, para ver o estado "enviando". */
+async function segurarEnvios(page: Page) {
+  let liberar = () => {};
+  const portao = new Promise<void>((r) => (liberar = r));
+  await page.route("**/*", async (rota) => {
+    if (rota.request().method() === "POST") await portao;
+    await rota.continue();
+  });
+  return async () => {
+    liberar();
+    await page.unrouteAll({ behavior: "wait" });
+  };
+}
+
+const novoEmail = (quem: string) =>
+  `${quem}-${randomUUID().slice(0, 8)}@exemplo.com`;
+
+/** Cria a conta pela caixa de entrada simulada; termina em Registrar estabelecimento. */
+async function criarConta(page: Page, email = novoEmail("a11y")) {
+  await page.goto("/entrar?modo=criar");
+  await page.getByLabel("Nome").fill("Pessoa A11y");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByText("Confira seu e-mail")).toBeVisible();
+  await page.goto("/dev/caixa-de-entrada");
+  await page
+    .getByRole("link", { name: `Entrar no Mesa10 (${email})` })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/estabelecimentos\/novo$/);
+  return idSimulado(email);
+}
+
+/** Um estabelecimento com o usuário no papel dado (o root é outro, se convidado). */
+async function estabelecimento(usuario: string, papel: "root" | "convidado") {
+  const root = papel === "root" ? usuario : randomUUID();
+  if (papel === "convidado")
+    await consultar(
+      "insert into usuarios (id, nome, email) values ($1, 'Outra', $2)",
+      [root, `${root}@exemplo.com`],
+    );
+  const [{ id }] = await consultar<{ id: string }>(
+    `insert into estabelecimentos
+       (perfil_google, nome, tom_de_voz_id, ultima_atualizacao)
+     select $1, 'Bistrô Acessível', id, now() from tons_de_voz where padrao
+     returning id`,
+    [`perfil-a11y-${randomUUID()}`],
+  );
+  const acesso =
+    "insert into acessos (usuario_id, estabelecimento_id, papel) values ($1, $2, $3)";
+  await consultar(acesso, [root, id, "root"]);
+  if (papel === "convidado")
+    await consultar(acesso, [usuario, id, "convidado"]);
+  return id;
+}
+
+// Cada teste cria a própria conta: podem rodar ao mesmo tempo.
+test.describe.configure({ mode: "parallel" });
+
+test("página inicial: regiões, teclado e Enter no link Entrar", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await revisar(page, { navegacao: true });
+  await page.getByRole("link", { name: "Entrar", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/entrar$/);
+});
+
+test("Entrar e Criar conta: erro anunciado, enviando e foco no resultado", async ({
+  page,
+}) => {
+  await page.goto("/entrar");
+  await revisar(page, { navegacao: true });
+  await page.goto("/entrar?modo=criar");
+  await revisar(page, { navegacao: true });
+
+  // Só teclado: Enter no campo vazio envia; o erro é anunciado e o foco vai ao campo.
+  await page.getByLabel("Nome").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await expect(page.getByLabel("Nome")).toBeFocused();
+
+  await page.keyboard.type("Pessoa do Teclado");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("E-mail")).toBeFocused();
+  await page.keyboard.type(novoEmail("teclado"));
+  const soltar = await segurarEnvios(page);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press(" ");
+  // Enquanto envia: o formulário diz que está ocupado e o botão diz o que faz.
+  await expect(page.locator("form[aria-busy=true]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+  await soltar();
+  const enviado = page.getByRole("status").filter({ hasText: "Confira" });
+  await expect(enviado).toBeVisible();
+  // O botão sumiu com o formulário: o foco vai à mensagem, não se perde.
+  await expect(enviado).toBeFocused();
+});
+
+test("caixa de entrada simulada: lista com links e Enter entra", async ({
+  page,
+}) => {
+  const email = novoEmail("caixa");
+  await page.goto("/entrar?modo=criar");
+  await page.getByLabel("Nome").fill("Pessoa da Caixa");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByText("Confira seu e-mail")).toBeVisible();
+  await page.goto("/dev/caixa-de-entrada");
+  await revisar(page, { navegacao: true });
+  await page
+    .getByRole("link", { name: `Entrar no Mesa10 (${email})` })
+    .first()
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/estabelecimentos\/novo$/);
+});
