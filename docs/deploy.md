@@ -30,7 +30,7 @@ Cadastre em Vercel > Project Settings > Environment Variables, marcando o ambien
 
 **Nunca defina em produção:** `MESA10_AUTH=simulado` (abriria `/dev/caixa-de-entrada`, onde qualquer um lê os links de entrada), `MESA10_GOOGLE=simulado`, `MESA10_IA=simulado`, nem `GOOGLE_CONTRATO_REAL` ou `GOOGLE_TESTE_RENOVACAO`, que são só do teste de contrato manual.
 
-A Vercel define sozinha `VERCEL_ENV=production` em produção. Com ela, o servidor confere as variáveis ao subir (`instrumentation.ts` e `src/config/producao.ts`) e escreve no log uma linha `[mesa10:producao]` por variável obrigatória que falte ou por seletor `simulado`, sem mostrar valores e sem derrubar o processo. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema (`scripts/verificar-producao.mjs`). Pode-se marcar as chaves como "Sensitive" na Vercel: o `vercel pull` as traz vazias e a conferência do workflow aceita a variável presente; o valor de verdade é conferido pelo servidor ao subir.
+A Vercel define sozinha `VERCEL_ENV=production` em produção. Com ela, o servidor confere as variáveis ao subir (`instrumentation.ts` e `src/config/producao.ts`) e escreve no log um alerta `[mesa10:alerta] produção: ...` por variável obrigatória que falte ou por seletor `simulado`, sem mostrar valores e sem derrubar o processo. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema (`scripts/verificar-producao.mjs`). Pode-se marcar as chaves como "Sensitive" na Vercel: o `vercel pull` as traz vazias e a conferência do workflow aceita a variável presente; o valor de verdade é conferido pelo servidor ao subir.
 
 ## Supabase Auth
 

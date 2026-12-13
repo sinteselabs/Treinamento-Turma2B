@@ -58,15 +58,16 @@ export function descreverProblema(problema: ProblemaDeProducao): string {
 }
 
 /**
- * Escreve no log um aviso por problema, com o prefixo "[mesa10:producao]", e devolve
- * quantos achou. Não lança: o processo segue no ar e os seletores recusam o resto no uso.
+ * Passa à saída de log um aviso por problema ("produção: ...") e devolve quantos achou.
+ * Não lança: o processo segue no ar e os seletores recusam o resto no uso. A saída vem de
+ * fora (instrumentation.ts usa o alerta de src/ai/registro.ts, uma das saídas de log).
  */
 export function registrarVerificacaoDeProducao(
   env: Ambiente,
-  saida: (linha: string) => void = (l) => console.error(l),
+  saida: (linha: string) => void,
 ): number {
   const problemas = verificarProducao(env);
   for (const problema of problemas)
-    saida(`[mesa10:producao] ${descreverProblema(problema)}`);
+    saida(`produção: ${descreverProblema(problema)}`);
   return problemas.length;
 }

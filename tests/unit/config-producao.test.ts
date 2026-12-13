@@ -80,8 +80,8 @@ describe("registrarVerificacaoDeProducao", () => {
     );
     expect(total).toBe(2);
     expect(linhas).toEqual([
-      "[mesa10:producao] CRON_SECRET não está definida",
-      "[mesa10:producao] MESA10_AUTH=simulado não pode ser usado em produção",
+      "produção: CRON_SECRET não está definida",
+      "produção: MESA10_AUTH=simulado não pode ser usado em produção",
     ]);
     expect(linhas.join("\n")).not.toContain("valor-secreto");
   });
