@@ -9,7 +9,7 @@
 - Rodada local na branch `feat/27-30-42-producao-e-entrega`, com PostgreSQL 16 local (o CI da organização estava bloqueado por cobrança):
   - `npm run lint`, `npm run format:check` e `npm run typecheck`: sem erros.
   - `npm run test:unit`: 35 arquivos, 374 testes passaram.
-  - `npm run test:integration`: 208 passaram, 6 pulados (contrato com o Google real, que só roda com `GOOGLE_CONTRATO_REAL=1`).
+  - `npm run test:integration`: 212 passaram, 6 pulados (contrato com o Google real, que só roda com `GOOGLE_CONTRATO_REAL=1`).
   - `npm run test:e2e`: 46 passaram, 1 pulado (UC-02, que exige variáveis próprias).
   - UC-02 rodado à parte com `CRON_SECRET` e `MESA10_IA=simulado`: passou (avaliação nova vira resposta publicada e conta como respondida).
 
