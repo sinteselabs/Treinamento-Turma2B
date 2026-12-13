@@ -99,7 +99,7 @@ Pode andar em paralelo com a Fase 3 assim que 02-03 estiver concluída.
 | Pedido de acesso à Google Business Profile API e tela OAuth (T-001) | Ivin e cliente | 05-03 (o resto usa o simulado) |
 | Tons de voz e tom padrão (ponto 10) | Cliente | 03-01 (usa tons provisórios até lá) |
 | Avaliações só com estrelas recebem resposta? (ponto 11) | Cliente | 03-02 |
-| Regra de aumento drástico (ponto 17) | Cliente | 04-02 |
+| Regra de aumento drástico (ponto 17): mantida a proposta, por Ivin em 2026-12-13 | Cliente | 04-02 |
 | "Respondidos" conta resposta feita pelo dono? (ponto 18) | Cliente | 04-01 |
 | Validade do convite e remoção de convidado (ponto 19) | Cliente | 05-01 |
 | Estabelecimentos de uma conta excluída (ponto 13) | Cliente | 05-02 |

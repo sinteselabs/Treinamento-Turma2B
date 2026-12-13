@@ -1,6 +1,6 @@
 # Períodos de aumento drástico
 
-**Fase:** 4 · Painel de métricas · **Situação:** entregue com a regra proposta (falta o cliente confirmar o ponto 17) · **Necessita:** 04-01
+**Fase:** 4 · Painel de métricas · **Situação:** entregue; regra do ponto 17 mantida como proposta por Ivin em 2026-12-13 · **Necessita:** 04-01
 
 ## O que faz
 
@@ -13,8 +13,8 @@ Encontra, dentro do período escolhido, os trechos em que as avaliações positi
 
 ## Concluído quando
 
-- [ ] A regra de "aumento drástico" confirmada para o ponto 17 está implementada e escrita nesta spec.
-- [ ] Positivas e negativas são tratadas em separado, com a divisão por estrelas confirmada no ponto 17.
+- [x] A regra de "aumento drástico" confirmada para o ponto 17 está implementada e escrita nesta spec. *Ivin manteve a regra proposta em 2026-12-13 (revisão do PR #58).*
+- [x] Positivas e negativas são tratadas em separado, com a divisão por estrelas confirmada no ponto 17.
 - [x] Dias seguidos em aumento viram um único período.
 - [x] Sem aumentos, a lista vem vazia.
 

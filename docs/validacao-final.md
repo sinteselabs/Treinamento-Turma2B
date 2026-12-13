@@ -23,7 +23,7 @@
 | 02-04 Recepção periódica | entregue em código | Item 1: rodar a cada 15 min no ambiente de teste (T-002). O agendamento está pronto em `db/supabase/agendar-recepcao.sql` (D-018), falta aplicar no Supabase. |
 | 03-01 a 03-04 | entregues | valores provisórios do cliente: tons (ponto 10), só estrelas (ponto 11), teto de IA (ponto 2) |
 | 04-01 Cálculo das métricas | entregue com regra provisória | "Respondidos" segue a regra a confirmar no ponto 18 |
-| 04-02 Aumento drástico | entregue com regra proposta | regra e divisão por estrelas a confirmar no ponto 17 |
+| 04-02 Aumento drástico | entregue | regra do ponto 17 mantida por Ivin em 2026-12-13 |
 | 04-03 Tela do painel | entregue | nada de código |
 | 05-01 Convites | entregue | validade provisória até o ponto 19 |
 | 05-02 Retenção e exclusão | entregue | destino dos estabelecimentos de quem sai (ponto 13). O risco da D-016 foi resolvido pela D-019. |
@@ -33,7 +33,7 @@
 
 | Requisito | Situação |
 |---|---|
-| FR-01 a FR-12 | atendidos pelas specs 01-02 a 05-02, com testes unitários, de integração e de ponta a ponta (UC-01, UC-02, UC-03, UC-05, UC-06). FR-07, FR-08 e FR-11 seguem regras provisórias (pontos 17, 18 e 19). |
+| FR-01 a FR-12 | atendidos pelas specs 01-02 a 05-02, com testes unitários, de integração e de ponta a ponta (UC-01, UC-02, UC-03, UC-05, UC-06). FR-07 e FR-11 seguem regras provisórias (pontos 18 e 19); a do FR-08 (ponto 17) foi mantida por Ivin. |
 | FR-13 | fora do MVP (próxima versão, UC-04) |
 | NFR-01 Português | atendido |
 | NFR-02 WCAG 2.2 AA | axe, teclado e árvore de acessibilidade em todas as telas (`docs/acessibilidade.md`); falta a conferência com NVDA e VoiceOver |
@@ -54,7 +54,7 @@ Testes que só uma pessoa faz, na issue #60:
 - Navegadores além do Chromium (NFR-03).
 - T-002 e T-003 em produção; depois do lançamento, T-004 e T-008.
 
-Decisões do cliente: pontos 2, 10, 11, 13, 17, 18 e 19 (`docs/plan.md`, "Pontos em aberto").
+Decisões do cliente: pontos 2, 10, 11, 13, 18 e 19 (o 17 foi fechado: regra mantida) (`docs/plan.md`, "Pontos em aberto").
 
 Resolvido depois da primeira validação:
 
