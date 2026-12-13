@@ -44,11 +44,11 @@
 
 ## Pendências
 
-Ações de quem opera, depois do merge, na issue #59 (passo a passo em `docs/deploy.md`): cobrança do GitHub, projetos da Vercel e do Supabase no plano gratuito (D-020), segredos do ambiente `producao`, proteção da `main`, URLs de retorno do Supabase Auth, SMTP gratuito, agendamento da recepção pelo `pg_cron`, monitor de `/api/saude`, escopos `openid` e `business.manage` na tela OAuth, e o primeiro backup com teste de restauração.
+Ações de quem opera, depois do merge, na issue #62 (passo a passo em `docs/deploy.md`): cobrança do GitHub, projetos da Vercel e do Supabase no plano gratuito (D-020), segredos do ambiente `producao`, proteção da `main`, URLs de retorno do Supabase Auth, SMTP gratuito, agendamento da recepção pelo `pg_cron`, monitor de `/api/saude`, escopos `openid` e `business.manage` na tela OAuth, e o primeiro backup com teste de restauração.
 
-**T-001, na issue #61:** o teste com uma conta Google real, pedido no #56, ainda não foi feito; a D-016 e a D-019 continuam "a testar". Ainda não há conta real nem acesso aprovado à Business Profile API: o pedido e o teste ficam para depois do merge.
+**T-001, na issue #63:** o teste com uma conta Google real, pedido no #56, ainda não foi feito; a D-016 e a D-019 continuam "a testar". Ainda não há conta real nem acesso aprovado à Business Profile API: o pedido e o teste ficam para depois do merge.
 
-Testes que só uma pessoa faz, na issue #60:
+Testes que só uma pessoa faz, também na issue #63:
 
 - Leitor de tela real, pelo roteiro de `docs/acessibilidade.md`.
 - Navegadores além do Chromium (NFR-03).
