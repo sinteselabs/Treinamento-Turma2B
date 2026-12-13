@@ -33,7 +33,7 @@
 
 | Requisito | Situação |
 |---|---|
-| FR-01 a FR-12 | atendidos pelas specs 01-02 a 05-02, com testes unitários, de integração e de ponta a ponta (UC-01, UC-02, UC-03, UC-05, UC-06). FR-07 e FR-11 seguem regras provisórias (pontos 18 e 19); a do FR-08 (ponto 17) foi mantida por Ivin. |
+| FR-01 a FR-12 | atendidos pelas specs 01-02 a 05-02, com testes unitários, de integração e de ponta a ponta (UC-01, UC-02, UC-03, UC-05, UC-06). As regras do FR-07, FR-08 e FR-11 (pontos 18, 17 e 19) foram mantidas por Ivin em 2026-12-13. |
 | FR-13 | fora do MVP (próxima versão, UC-04) |
 | NFR-01 Português | atendido |
 | NFR-02 WCAG 2.2 AA | axe, teclado e árvore de acessibilidade em todas as telas (`docs/acessibilidade.md`); falta a conferência com NVDA e VoiceOver |

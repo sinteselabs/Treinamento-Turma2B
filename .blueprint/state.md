@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-13T01:30:00Z
+updated: 2026-12-13T18:45:00Z
 updated_by: Claude Code (a pedido de Ivin)
 ---
 
@@ -186,6 +186,9 @@ Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de co
 - D-015 · Exclusão de conta apaga só o banco do Mesa10 · decided
 - D-016 · Revogar no Google só quando a conta não tem outro estabelecimento · decided
 - D-017 · Logs sem e-mail, nem mascarado · decided
+- D-018 · Recepção a cada 15 minutos pelo pg_cron do Supabase · decided
+- D-019 · Guardar o usuário Google que autorizou, para decidir a revogação · decided
+- D-020 · Só planos gratuitos dos serviços · decided
 
 ## Open points
 
@@ -193,12 +196,11 @@ Eduardo pediu a 05-02 inteira: #24 (retenção de 90 dias), #25 (exclusão de co
 - Intermediador de pagamentos e modelo de assinatura: fora da primeira versão; depende do cliente na próxima versão.
 - Perfil no Google Business Profile em cada estabelecimento: não confirmado. Depende do cliente.
 - Aprovação da Google Business Profile API e requisitos da tela OAuth; pode afetar o prazo. Depende de teste e do Google.
-- Pontos 10, 11, 17, 18 e 19 (tons, avaliações só com estrelas, aumento drástico, "respondidos", convites). Dependem do cliente; ver `docs/plan.md`.
-- Tom padrão em produção: resolvido pela migração `0006` (03-01, #15), com os tons provisórios; os definitivos dependem do ponto 10.
+- Pontos do cliente: todos fechados em 2026-12-13. Teto de IA de US$ 20 (ponto 2), tons Formal e Descontraído (ponto 10, migração `0012`), sem resposta a avaliação só com estrelas (ponto 11); os pontos 13, 17, 18 e 19 mantêm o comportamento atual (Ivin).
 - 403 do Google (#45, D-014): só vira `credencial-revogada` com motivo de autorização no corpo; os outros 403 viram `sem-permissao` e não desconectam. Decidido por Ivin e implementado na branch do PR #43.
-- Agendamento da recepção a cada 15 minutos (02-04, T-002): a rota existe; agendar depende do plano da Vercel (Hobby só roda cron diário) ou do `pg_cron` do Supabase (#5, #42).
-- Retenção (05-02): agendada uma vez por dia em `vercel.json`; só vale depois do deploy (#5, #42). O e-mail de uma conta excluída fica no Supabase Auth (D-015).
+- Agendamento da recepção a cada 15 minutos (02-04, T-002): pelo `pg_cron` do Supabase (D-018, `db/supabase/agendar-recepcao.sql`), aplicado à mão depois do deploy (#62).
+- Retenção (05-02): agendada uma vez por dia em `vercel.json`; só vale depois do deploy (#62). O e-mail de uma conta excluída fica no Supabase Auth (D-015).
 
 ## Next question
 
-Nenhuma pergunta de planejamento pendente. A 05-02 (#24, #25, #26) está no PR #55 (branch `feat/24-25-26-retencao-e-exclusao`), com as correções da revisão de Ivin (#56, #57), aguardando nova revisão dele. Seguem abertos: a #5 e a #42 (Vercel e Supabase; os agendamentos dependem do deploy), T-001 (Google real), os pontos 10, 13 e 15 do cliente e Q-02 e Q-04 no plano de testes.
+Nenhuma pergunta de planejamento pendente. Todo o código do MVP está no PR #58 (branch `feat/27-30-42-producao-e-entrega`, issues #27, #28, #29, #30 e #42), com as correções da revisão de Eduardo (#64, #65), aguardando nova revisão. Depois do merge: produção na Vercel e no Supabase (#62) e os testes manuais com a conta Google real, T-001 (#63).
