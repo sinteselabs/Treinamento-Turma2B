@@ -61,6 +61,17 @@ Resolvido depois da primeira validação:
 - **Mesmo usuário Google em contas Business diferentes (D-016):** resolvido pela D-019. O consentimento pede `openid`, o Mesa10 guarda o `sub` do usuário Google em `estabelecimentos.usuario_google` (migração `0011`), e a revogação decide por ele.
 - **Backup sem custo (D-020):** só planos gratuitos. O backup é uma rotina semanal com `pg_dump`, com a cópia cifrada.
 
+Revisão final do código (2026-12-13), corrigido:
+
+- O disparo manual do deploy (`workflow_dispatch`) passava por cima da Verificação; agora exige uma Verificação verde do mesmo commit.
+- A reconexão sem o id do usuário Google mantinha o id antigo; agora grava o novo, ou nulo (D-019).
+- Avaliação com texto só de espaços ia para a IA mesmo com "sem comentário, sem resposta"; agora conta como só estrelas.
+- Desistência e interrupção da geração e falha de publicação agora alertam a equipe (#28), não só registram no log.
+- `/conta` entrou nas rotas internas do proxy.
+- A migração `0012` garante um único tom padrão e falha se não achar os dois tons.
+
+Ficou de fora, de propósito: registros antigos sem `usuario_google` (não há dados de produção antes da `0011`); variáveis "Sensitive" vazias aceitas pelo verificador (decisão documentada); alerta a cada subida com configuração errada (documentado no guia); linha de log dupla na rota da recepção (os testes dependem dela).
+
 Riscos conhecidos:
 
 - O backup depende da rotina semanal da equipe.
