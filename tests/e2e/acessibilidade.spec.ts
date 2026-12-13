@@ -30,6 +30,24 @@ async function semViolacoes(page: Page) {
   expect(resultado.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
+/**
+ * Espera a tela ficar pronta para o teclado: a rede parada (o streaming do Next acabou e
+ * os blocos que chegam depois, como os gráficos do Painel, já estão na página) e todo
+ * controle hidratado pelo React. Antes disso, uma tecla pode cair num controle que o
+ * React ainda vai trocar, e o foco ou o envio se perdem.
+ */
+async function esperarPronta(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForFunction(() =>
+    [
+      ...document.querySelectorAll(
+        // Os campos escondidos das ações do servidor ($ACTION_...) não são do React.
+        'form, button, input:not([type="hidden"]), select, textarea, a[href], summary',
+      ),
+    ].every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$"))),
+  );
+}
+
 async function semRolagemLateral(page: Page) {
   const { conteudo, janela } = await page.evaluate(() => ({
     conteudo: document.documentElement.scrollWidth,
@@ -198,6 +216,7 @@ async function revisar(
       await page.setViewportSize({ width: largura, height: 800 });
       await page.goto(endereco);
       await expect(page).toHaveTitle(/\S/);
+      await esperarPronta(page);
       await conferirTeclado(page);
       if (menu && largura < PONTO_DE_QUEBRA) await menuPeloTeclado(page);
       await semRolagemLateral(page);
@@ -373,6 +392,7 @@ test("Painel: pular para o conteúdo, período pelo teclado e erro anunciado", a
   await page.getByRole("button", { name: "Aplicar" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/periodo=mes-passado/);
+  await esperarPronta(page);
 
   const de = page.getByLabel("De", { exact: true });
   await de.fill("2026-12-10");
