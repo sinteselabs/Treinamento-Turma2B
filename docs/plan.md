@@ -100,9 +100,9 @@ Pode andar em paralelo com a Fase 3 assim que 02-03 estiver concluída.
 | Tons de voz e tom padrão (ponto 10) | Cliente | 03-01 (usa tons provisórios até lá) |
 | Avaliações só com estrelas recebem resposta? (ponto 11) | Cliente | 03-02 |
 | Regra de aumento drástico (ponto 17): mantida a proposta, por Ivin em 2026-12-13 | Cliente | 04-02 |
-| "Respondidos" conta resposta feita pelo dono? (ponto 18) | Cliente | 04-01 |
-| Validade do convite e remoção de convidado (ponto 19) | Cliente | 05-01 |
-| Estabelecimentos de uma conta excluída (ponto 13) | Cliente | 05-02 |
+| "Respondidos" conta resposta feita pelo dono? (ponto 18): mantido o atual, por Ivin em 2026-12-13 | Cliente | 04-01 |
+| Validade do convite e remoção de convidado (ponto 19): 7 dias e sem remoção, por Ivin em 2026-12-13 | Cliente | 05-01 |
+| Estabelecimentos de uma conta excluída (ponto 13): mantida a recusa enquanto for *root*, por Ivin em 2026-12-13 | Cliente | 05-02 |
 | Valor do teto mensal de IA (ponto 2 dos requisitos) | Cliente | 03-04 |
 | Identidade visual e logo (ponto 16) | Cliente e squad | 01-03 (usa provisória até lá) |
 | Metas numéricas de sucesso e próxima versão de pagamentos | Cliente | nenhuma do MVP |

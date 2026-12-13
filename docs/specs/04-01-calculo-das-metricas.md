@@ -1,6 +1,6 @@
 # Cálculo das métricas
 
-**Fase:** 4 · Painel de métricas · **Situação:** em andamento (falta o cliente confirmar o ponto 18) · **Necessita:** 01-02, 02-03
+**Fase:** 4 · Painel de métricas · **Situação:** entregue (ponto 18 fechado: Ivin manteve o comportamento atual em 2026-12-13 (revisão do PR #58)) · **Necessita:** 01-02, 02-03
 
 ## O que faz
 
@@ -18,7 +18,7 @@ Calcula, para um estabelecimento e um período, as métricas do painel: total de
 - [x] Um recorte personalizado com mais de 90 dias, ou com data inicial depois da final, é recusado com o motivo.
 - [x] Sem avaliações no período, todas as métricas são zero, sem erro de divisão.
 - [x] As avaliações antigas (importadas) entram nas métricas.
-- [ ] "Respondidos" segue a regra confirmada para o ponto 18.
+- [x] "Respondidos" segue a regra confirmada para o ponto 18. *Ivin manteve o comportamento atual em 2026-12-13 (revisão do PR #58): conta resposta publicada pela IA ou pelo dono.*
 - [x] O cálculo de um estabelecimento nunca lê dados de outro, e passa pela função de autorização de 01-02.
 - [x] O cálculo de 90 dias responde a tempo de a tela caber em 3 segundos em 4G (NFR-04), com índices na tabela de avaliações.
 
@@ -42,7 +42,7 @@ UC-03, FR-07, FR-09, FR-10.
 
 **Verificado em 2026-12-11, com PostgreSQL local:** a migração `0010` aplica e `npm run test:integration` passa (196 passam, 6 pulados, os do Google real), incluindo `metricas.test.ts` e `metricas-desempenho.test.ts` (90 dias sobre 20.000 avaliações em menos de meio segundo). O tempo da tela em 4G (T-008) ainda não foi medido; o item do NFR-04 está marcado pelo tempo do cálculo e pelo índice.
 
-**Item do ponto 18 (aberto, depende do cliente):** vale o padrão deduzido de que "respondida" é a avaliação com resposta publicada, de quem quer que seja: da IA ou do dono. Resposta gerada e ainda não publicada, ou com falha, não conta.
+**Item do ponto 18 (fechado em 2026-12-13, por Ivin):** vale o padrão deduzido de que "respondida" é a avaliação com resposta publicada, de quem quer que seja: da IA ou do dono. Resposta gerada e ainda não publicada, ou com falha, não conta.
 
 **Como o módulo é usado (04-02 e 04-03):**
 

@@ -1,6 +1,6 @@
 # Retenção e exclusão de dados
 
-**Fase:** 5 · Convites, privacidade e lançamento · **Situação:** entregue, em revisão (destino dos estabelecimentos de um *root* que sai segue o ponto 13) · **Necessita:** 02-03, 03-03
+**Fase:** 5 · Convites, privacidade e lançamento · **Situação:** entregue, em revisão (ponto 13 fechado: Ivin manteve o comportamento atual em 2026-12-13 (revisão do PR #58)) · **Necessita:** 02-03, 03-03
 
 ## O que faz
 
@@ -8,7 +8,7 @@ Faz valer os prazos de D-005: uma rotina diária apaga avaliações e respostas 
 
 ## O que não faz
 
-- O que acontece com os estabelecimentos de um *root* que exclui a conta: ponto 13, depende do cliente. Até a resposta, a exclusão é recusada enquanto a pessoa for *root* de algum estabelecimento, com o motivo na tela (deduzido). Se o cliente optar por transferir o *root*, a ordem é rebaixar primeiro e promover depois, na mesma transação (ver spec 02-02, ajuste de 2026-12-04).
+- O que acontece com os estabelecimentos de um *root* que exclui a conta: ponto 13, fechado por Ivin em 2026-12-13 mantendo a regra atual: a exclusão é recusada enquanto a pessoa for *root* de algum estabelecimento, com o motivo na tela (deduzido). Se o cliente optar por transferir o *root*, a ordem é rebaixar primeiro e promover depois, na mesma transação (ver spec 02-02, ajuste de 2026-12-04).
 - Prazo de backups e pedidos de titulares: ponto 15, depende do cliente.
 
 ## Concluído quando

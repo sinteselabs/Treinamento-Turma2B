@@ -54,7 +54,7 @@ Testes que só uma pessoa faz, na issue #60:
 - Navegadores além do Chromium (NFR-03).
 - T-002 e T-003 em produção; depois do lançamento, T-004 e T-008.
 
-Decisões do cliente: pontos 2, 10, 11, 13, 18 e 19 (o 17 foi fechado: regra mantida) (`docs/plan.md`, "Pontos em aberto").
+Decisões do cliente: pontos 2 (teto de IA), 10 (tons de voz) e 11 (avaliação só com estrelas). Os pontos 13, 17, 18 e 19 foram fechados por Ivin em 2026-12-13, mantendo o comportamento atual (`docs/plan.md`, "Pontos em aberto").
 
 Resolvido depois da primeira validação:
 
