@@ -1,0 +1,61 @@
+# Deploy de produção (05-03a, #27 e #42): só a partir da main e só depois de a
+# "Verificação" passar no mesmo commit. O deploy automático da main pela integração Git da
+# Vercel está desligado em vercel.json; as pré-visualizações por PR continuam.
+# Passo a passo dos segredos e de como voltar à versão anterior: docs/deploy.md.
+name: Deploy de produção
+
+on:
+  workflow_run:
+    workflows: ["Verificação"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um deploy de produção por vez; um novo não cancela o que está no meio.
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Migrar e publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Verificação verde de um push na main deste repositório, ou disparo manual na main.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    environment: producao
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # O commit que passou na Verificação, não o que estiver na main agora.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Baixar a configuração de produção da Vercel
+        run: npx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Conferir as variáveis de produção
+        run: node scripts/verificar-producao.mjs --env-file .vercel/.env.production.local
+      - name: Aplicar as migrações no banco de produção
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_PRODUCAO }}
+      - name: Construir
+        run: npx vercel@latest build --prod --token="$VERCEL_TOKEN"
+      - name: Publicar em produção
+        run: npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
