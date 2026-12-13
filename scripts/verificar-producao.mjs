@@ -8,7 +8,10 @@
 //   node --experimental-strip-types scripts/verificar-producao.mjs --env-file .vercel/.env.production.local
 //
 // Com --env-file, lê as variáveis do arquivo (o que `vercel pull --environment=production`
-// grava) e considera VERCEL_ENV=production. O Node 24 dispensa --experimental-strip-types.
+// grava) e considera VERCEL_ENV=production. As variáveis marcadas como "Sensitive" na
+// Vercel vêm vazias nesse arquivo; por isso, ali, uma variável presente conta como
+// definida (o valor real é conferido pelo servidor ao subir, em instrumentation.ts).
+// O Node 24 dispensa --experimental-strip-types.
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import {
@@ -24,11 +27,10 @@ function ambiente(argumentos) {
     console.error("Informe o arquivo depois de --env-file.");
     process.exit(2);
   }
-  return {
-    ...process.env,
-    ...parseEnv(readFileSync(arquivo, "utf8")),
-    VERCEL_ENV: "production",
-  };
+  const doArquivo = parseEnv(readFileSync(arquivo, "utf8"));
+  for (const [nome, valor] of Object.entries(doArquivo))
+    if (!valor.trim()) doArquivo[nome] = "(sensível)";
+  return { ...process.env, ...doArquivo, VERCEL_ENV: "production" };
 }
 
 const env = ambiente(process.argv.slice(2));

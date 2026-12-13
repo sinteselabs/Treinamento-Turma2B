@@ -140,6 +140,24 @@ describe("scripts/verificar-producao.mjs", () => {
     expect(saida).toContain("nenhum problema");
   });
 
+  it("no --env-file, conta a sensível vazia como definida e recusa a ausente", () => {
+    const arquivo = path.join(pasta, ".env.sensiveis");
+    writeFileSync(
+      arquivo,
+      'ANTHROPIC_API_KEY=""\nGOOGLE_CLIENT_SECRET=""\nMESA10_AUTH="simulado"\n' +
+        Object.entries(completo)
+          .filter(([k]) => !/ANTHROPIC|GOOGLE_CLIENT_SECRET|CRON/.test(k))
+          .map(([k, v]) => `${k}="${v}"`)
+          .join("\n"),
+    );
+    const { codigo, saida } = rodar({}, "--env-file", arquivo);
+    expect(codigo).toBe(1);
+    expect(saida).toContain("CRON_SECRET não está definida");
+    expect(saida).toContain("MESA10_AUTH=simulado");
+    expect(saida).not.toContain("ANTHROPIC_API_KEY");
+    expect(saida).not.toContain("GOOGLE_CLIENT_SECRET");
+  });
+
   it("recusa rodar fora de produção, com código 2", () => {
     expect(rodar({}).codigo).toBe(2);
   });
