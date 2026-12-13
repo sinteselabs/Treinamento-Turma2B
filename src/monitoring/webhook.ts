@@ -19,6 +19,7 @@ async function postar(
   texto: string,
   aoFalhar: (tipo: string) => void,
 ): Promise<void> {
+  let falha: string | undefined;
   try {
     const resposta = await fetch(url, {
       method: "POST",
@@ -26,9 +27,17 @@ async function postar(
       body: JSON.stringify({ text: texto }),
       signal: AbortSignal.timeout(LIMITE_DO_WEBHOOK_MS),
     });
-    if (!resposta.ok) aoFalhar(`HTTP ${resposta.status}`);
+    if (!resposta.ok) falha = `HTTP ${resposta.status}`;
   } catch (erro) {
-    aoFalhar(erro instanceof Error ? erro.name : "desconhecido");
+    falha = erro instanceof Error ? erro.name : "desconhecido";
+  }
+  if (falha === undefined) return;
+  // Fora do try do envio: `aoFalhar` roda uma vez só, e um erro dele não rejeita a
+  // promessa (quem chama costuma usar `void`, e a rejeição ficaria sem tratamento).
+  try {
+    aoFalhar(falha);
+  } catch {
+    // Sem mais nada a fazer: o próprio aviso de falha falhou.
   }
 }
 

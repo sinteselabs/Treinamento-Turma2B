@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { alertarEquipe } from "../../src/ai/registro";
 import { enviarAlerta, tipoDoErro } from "../../src/monitoring/alerta";
-import { alertasEnviados } from "../../src/monitoring/webhook";
+import { alertasEnviados, avisarWebhook } from "../../src/monitoring/webhook";
 
 const WEBHOOK =
   "https://hooks.exemplo.test/servicos/T000/B000/segredo-do-canal";
@@ -83,6 +83,24 @@ describe("enviarAlerta", () => {
     await alertasEnviados();
     expect(linhas()).toMatch(/^\[mesa10:alerta\] uso de IA chegou a 80%/);
     expect(JSON.parse(fetchFalso.mock.calls[0][1].body).text).toBe(linhas());
+  });
+
+  it("aoFalhar que lança: avisarWebhook não rejeita e o chama uma vez só", async () => {
+    vi.stubEnv("MESA10_ALERTA_WEBHOOK", WEBHOOK);
+    const aoFalhar = vi.fn(() => {
+      throw new Error("o registro da falha também falhou");
+    });
+    fetchFalso.mockResolvedValue(new Response("não", { status: 500 }));
+    await expect(avisarWebhook("evento", aoFalhar)).resolves.toBeUndefined();
+    expect(aoFalhar).toHaveBeenCalledTimes(1);
+    expect(aoFalhar).toHaveBeenCalledWith("HTTP 500");
+
+    aoFalhar.mockClear();
+    fetchFalso.mockRejectedValue(new TypeError("fetch failed"));
+    await expect(avisarWebhook("evento", aoFalhar)).resolves.toBeUndefined();
+    expect(aoFalhar).toHaveBeenCalledTimes(1);
+    expect(aoFalhar).toHaveBeenCalledWith("TypeError");
+    await expect(alertasEnviados()).resolves.toBeUndefined();
   });
 
   it("tipoDoErro: só o nome, nunca a mensagem", () => {
