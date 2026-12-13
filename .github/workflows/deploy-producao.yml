@@ -19,6 +19,11 @@ concurrency:
   group: deploy-producao
   cancel-in-progress: false
 
+env:
+  # Versão major do Vercel CLI dos três passos da Vercel (fixa, nunca "latest"): 69 era a
+  # atual em 2026-12-13. Para subir, troque aqui e acompanhe um deploy manual.
+  VERCEL_CLI_VERSAO: "69"
+
 jobs:
   deploy:
     name: Migrar e publicar
@@ -36,7 +41,6 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +52,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Baixar a configuração de produção da Vercel
-        run: npx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+        run: npx "vercel@$VERCEL_CLI_VERSAO" pull --yes --environment=production --token="$VERCEL_TOKEN"
+        env:
+          # O token só nos passos da Vercel: npm ci, a conferência e a migração não o veem.
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - name: Conferir as variáveis de produção
         run: node scripts/verificar-producao.mjs --env-file .vercel/.env.production.local
       - name: Aplicar as migrações no banco de produção
@@ -56,6 +63,10 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_PRODUCAO }}
       - name: Construir
-        run: npx vercel@latest build --prod --token="$VERCEL_TOKEN"
+        run: npx "vercel@$VERCEL_CLI_VERSAO" build --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - name: Publicar em produção
-        run: npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: npx "vercel@$VERCEL_CLI_VERSAO" deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
