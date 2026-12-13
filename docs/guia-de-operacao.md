@@ -28,7 +28,7 @@ Precisa de Node 22.12+ (ou 24) e Docker. Os comandos estão na tabela de `AGENTS
 
 Produção só recebe código da branch `main` que passou na Verificação automática: o workflow "Deploy de produção" (`.github/workflows/deploy-producao.yml`) confere as variáveis com `scripts/verificar-producao.mjs`, aplica as migrações no banco e publica. Ninguém publica à mão. A preparação dos projetos (Vercel, Supabase, GitHub, Google) e o passo a passo estão em `docs/deploy.md`.
 
-**Pendente, decisão do cliente:** produção precisa do backup do banco ligado, e no Supabase isso exige o plano Pro (US$ 25 por mês mais computação). Até essa contratação, o banco de produção não tem backup automático (`docs/deploy.md`, "Backup do banco").
+**Só planos gratuitos (D-020):** o Supabase Free não faz backup automático. O backup é uma rotina semanal da equipe, com `pg_dump`, cópia cifrada e no máximo 4 semanas guardadas (`docs/deploy.md`, "Backup do banco").
 
 ## Variáveis de ambiente
 
@@ -172,8 +172,9 @@ Pelo painel da Vercel (Instant Rollback) ou pela linha de comando, em segundos. 
 
 - **Google real ainda não testado (T-001, bloqueado).** O fluxo inteiro foi testado contra o Google simulado. O teste com uma conta Google real aguarda a aprovação de acesso à Business Profile API. Quando sair, siga `docs/deploy.md`, "Google real", e anote o resultado em T-001 (`docs/test-plan.md`).
 - **Dois locais em contas Business diferentes, autorizados pelo mesmo usuário Google.** Ao excluir um estabelecimento, o Mesa10 só revoga a autorização no Google se nenhum outro estabelecimento usa a mesma conta Google, e reconhece a conta pelo começo do identificador do perfil (D-016). Se uma mesma pessoa autorizou dois locais que estão em contas Business diferentes, o Mesa10 os vê como contas distintas e, ao excluir um, a revogação pode desconectar o outro (o *root* do outro verá o aviso e precisará reconectar). A alternativa, para uma entrega futura, é guardar o id da conta Google em `estabelecimentos` no momento da autorização.
-- **Backup do banco depende do plano Pro do Supabase** (decisão de custo do cliente, pendente; seção "Em produção").
+- **Backup manual:** no plano gratuito do Supabase, o backup depende da rotina semanal da equipe (seção "Em produção"). Uma semana esquecida é uma semana sem cópia.
+- **Plano Hobby da Vercel:** confira nos termos da Vercel se o uso pelo cliente é permitido no plano gratuito; o Cron só roda uma vez por dia (por isso a recepção usa o `pg_cron`, D-018).
 - **Troca da chave de cifra sem comando pronto** para gravar de novo as autorizações (seção "Como trocar cada segredo").
-- **E-mail de entrada:** o envio embutido do Supabase serve só para testes; antes de abrir aos clientes, configure um SMTP próprio (`docs/deploy.md`, "Limite de e-mails").
+- **E-mail de entrada:** o envio embutido do Supabase serve só para testes; antes de abrir aos clientes, configure um SMTP próprio na faixa gratuita de um serviço de envio (`docs/deploy.md`, "Limite de e-mails").
 - **Leitor de tela real:** a revisão automática de acessibilidade cobre todas as telas, mas a conferência com NVDA e VoiceOver ainda precisa ser feita por uma pessoa (`docs/acessibilidade.md`).
 - **Valores provisórios** que dependem do cliente: teto de IA (US$ 50), resposta a avaliações só com estrelas (`responder`) e os tons de voz.

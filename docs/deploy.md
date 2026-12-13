@@ -42,7 +42,7 @@ Em cada projeto Supabase (teste e produção), em Authentication:
 
 ### Limite de e-mails
 
-O envio de e-mail embutido do Supabase é para testes: manda poucos e-mails por hora (o número aparece em Authentication > Rate Limits) e, sem SMTP próprio, só para endereços da equipe do projeto. Isso não serve para produção. Antes de abrir para os clientes, configure um SMTP próprio em Authentication > Emails > SMTP Settings (D-007, "A testar") e aumente o limite em Rate Limits. Os serviços de envio (Resend, Amazon SES, Brevo, Postmark) têm faixa gratuita ou custo de poucos dólares por mês para o volume do piloto; a escolha do serviço e o custo são decisão da pessoa usuária (passa por `docs/decisions.md`). O mesmo SMTP serve aos convites e aos avisos do teto de IA.
+O envio de e-mail embutido do Supabase é para testes: manda poucos e-mails por hora (o número aparece em Authentication > Rate Limits) e, sem SMTP próprio, só para endereços da equipe do projeto. Isso não serve para produção. Antes de abrir para os clientes, configure um SMTP próprio em Authentication > Emails > SMTP Settings (D-007, "A testar") e aumente o limite em Rate Limits. Use a faixa gratuita de um serviço de envio (D-020), como Resend ou Brevo, com o domínio do Mesa10 verificado nele. O SMTP próprio funciona no plano Free, e ligado pelo painel o limite sobe de 2 para 30 e-mails por hora ([Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)). Sem SMTP próprio, projetos Free criados depois de 3 de junho de 2026 também não podem mudar o modelo do e-mail de link. O mesmo SMTP serve aos convites e aos avisos do teto de IA.
 
 ## Migrações
 
@@ -54,10 +54,16 @@ O envio de e-mail embutido do Supabase é para testes: manda poucos e-mails por 
 
 ## Backup do banco
 
-- O plano Free do Supabase não faz backup automático e pausa o projeto parado há 7 dias (`docs/research.md`). Produção precisa do plano Pro (US$ 25 por mês mais computação, D-003), que faz backup diário e guarda os últimos 7 dias; a restauração é por Database > Backups.
-- A recuperação para um momento exato (*Point in Time Recovery*) é um adicional pago; só vale a pena se o cliente pedir perder menos de um dia de dados.
-- Depois de criar o projeto, confira em Database > Backups que aparece o backup do dia e anote em T-003. Os backups guardam cópias de avaliações já apagadas pela retenção (`docs/data-classification.md`); o prazo deles faz parte da revisão jurídica de D-005.
-- Antes de uma migração arriscada, faça uma cópia à mão: `pg_dump "$DATABASE_URL" -Fc -f antes-da-migracao.dump` (guarde fora do repositório e apague depois).
+Produção usa só planos gratuitos (D-020). O plano Free do Supabase não faz backup automático ("We automatically back up all Pro, Team, and Enterprise Plan projects", [Supabase Backups](https://supabase.com/docs/guides/platform/backups)), e a própria Supabase recomenda que projetos Free exportem os dados com regularidade e guardem a cópia fora dela. Por isso o backup é uma rotina da equipe:
+
+1. **Toda semana**, e antes de toda migração arriscada, numa máquina com as ferramentas do PostgreSQL (`pg_dump`) instaladas:
+   `pg_dump "$DATABASE_URL_PRODUCAO" -Fc --no-owner -f mesa10-$(date +%F).dump`
+   (use a conexão do *session pooler*, porta 5432, com `?sslmode=require`). A alternativa sem instalar o PostgreSQL é o Supabase CLI: `npx supabase db dump --db-url "$DATABASE_URL_PRODUCAO" -f mesa10-$(date +%F).sql`.
+2. **Cifre antes de guardar**, porque o arquivo tem nomes de autores, textos de avaliações e e-mails de usuários: `gpg -c mesa10-AAAA-MM-DD.dump` e apague o arquivo em claro. Guarde o `.gpg` num drive da equipe com acesso restrito, nunca no repositório.
+3. **Guarde no máximo as 4 últimas semanas** e apague as mais antigas: uma cópia antiga guarda avaliações que a retenção de 90 dias já apagou (D-005, `docs/data-classification.md`).
+4. **Restaurar:** `pg_restore --clean --no-owner -d "$DATABASE_URL_PRODUCAO" mesa10-AAAA-MM-DD.dump`, depois de decifrar com `gpg -d`. Treine uma vez num projeto de teste e anote em T-003.
+
+Pausa por inatividade: o Supabase Free pausa projetos sem atividade por 7 dias ([Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing)). Com a recepção chamando a aplicação a cada 15 minutos (D-018), o banco recebe consultas o tempo todo e não deve pausar. Se pausar, o aviso chega por e-mail e o projeto volta em Dashboard > projeto > "Resume project", com os dados.
 
 ## Agendar a recepção
 

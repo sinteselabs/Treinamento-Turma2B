@@ -1,6 +1,6 @@
 # Produção e entrega ao cliente
 
-**Fase:** 5 · Convites, privacidade e lançamento · **Situação:** entregue, em revisão (Google real bloqueado por T-001; criação dos projetos e backup do banco dependem do cliente) · **Necessita:** todas as tarefas anteriores
+**Fase:** 5 · Convites, privacidade e lançamento · **Situação:** entregue, em revisão (Google real bloqueado por T-001; criação dos projetos depende do cliente; só planos gratuitos, D-020) · **Necessita:** todas as tarefas anteriores
 
 ## O que faz
 
@@ -12,7 +12,7 @@ Coloca o MVP no ar com o Google real e deixa o cliente em condição de manter o
 
 ## Concluído quando
 
-- [x] Produção na Vercel e no Supabase em São Paulo, com variáveis de ambiente próprias e backup do banco ligado. *Entregue em código e configuração: `vercel.json` na região `gru1`, verificação das variáveis de produção e passo a passo em `docs/deploy.md`. Criar os projetos na Vercel e no Supabase e ligar o backup (plano Pro do Supabase, custo a decidir pelo cliente) cabe à pessoa responsável.*
+- [x] Produção na Vercel e no Supabase em São Paulo, com variáveis de ambiente próprias e backup do banco ligado. *Entregue em código e configuração: `vercel.json` na região `gru1`, verificação das variáveis de produção e passo a passo em `docs/deploy.md`. Criar os projetos na Vercel e no Supabase cabe à pessoa responsável. Só planos gratuitos (D-020): o backup é a rotina semanal de `docs/deploy.md`, porque o Supabase Free não faz backup automático.*
 - [ ] O modo Google real funciona em produção com o acesso aprovado (T-001); se a aprovação não tiver saído, isso é registrado como bloqueio e o resto da tarefa segue. *Bloqueado: o teste com conta Google real aguarda a aprovação de acesso à Business Profile API (T-001 em `docs/test-plan.md`); o passo a passo para quando ela sair está em `docs/deploy.md`, "Google real".*
 - [x] O deploy em produção só acontece a partir da branch principal com verificações aprovadas, e há um jeito documentado de voltar à versão anterior.
 - [x] Um monitor de disponibilidade avisa quando o sistema cai (Q-04), e falhas das tarefas agendadas e da IA geram alerta. *A rota `/api/saude` e os alertas estão no código; o serviço de monitoramento externo e o webhook são configurados pela pessoa responsável (`docs/guia-de-operacao.md`).*
@@ -54,7 +54,7 @@ Entregue em 2026-12-13 (#27, #42, #28, #29, #30), em quatro tarefas paralelas in
 - **Guia e mapa (d, #30):** `docs/guia-de-operacao.md`, para quem mantém o sistema sem conhecer o código: como rodar, variáveis de ambiente (obrigatórias em produção), troca de cada segredo, teto de IA e preços, tons de voz por migração nova, estabelecimento desconectado, monitor e alertas, volta à versão anterior e limites conhecidos. `MESA10_ALERTA_WEBHOOK` entrou em `.env.example`; `docs/code-roadmap.md` cobre todas as pastas; `AGENTS.md` cita o deploy de produção.
 - **Testes:** `tests/unit/config-producao.test.ts` (variáveis, seletores, script com `--env-file` e variáveis sensíveis), `tests/unit/monitoramento-alerta.test.ts`, `monitoramento-saude.test.ts`, `monitoramento-retencao.test.ts` e `rota-recepcao-respostas.test.ts` (alertas e webhook), `tests/unit/ui-acessibilidade.test.tsx` e `tests/e2e/acessibilidade.spec.ts`.
 
-Limites: o Google real não foi testado (T-001 bloqueado pela aprovação da Business Profile API). Os projetos na Vercel e no Supabase, o backup (plano Pro, custo do cliente), o SMTP próprio, o monitor externo e o webhook são configurados pela pessoa responsável. A conferência com leitor de tela real é manual. A troca da chave de cifra não tem comando pronto para gravar de novo as credenciais. Dois locais em contas Business diferentes autorizados pelo mesmo usuário Google não são reconhecidos como a mesma conta na revogação (D-016).
+Limites: o Google real não foi testado (T-001 bloqueado pela aprovação da Business Profile API). Os projetos na Vercel e no Supabase, a rotina de backup (plano gratuito, D-020), o SMTP próprio, o monitor externo e o webhook são configurados pela pessoa responsável. A conferência com leitor de tela real é manual. A troca da chave de cifra não tem comando pronto para gravar de novo as credenciais. Dois locais em contas Business diferentes autorizados pelo mesmo usuário Google não são reconhecidos como a mesma conta na revogação (D-016).
 
 ## Como testar
 

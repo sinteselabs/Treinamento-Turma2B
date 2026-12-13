@@ -190,3 +190,13 @@
 - **Fontes:** issue #56, revisão do PR #55, `docs/validacao-final.md`.
 - **Situação:** decided
 - **A testar:** Com uma conta real (T-001): o `id_token` vem com `sub` quando o escopo `openid` é pedido, e o mesmo usuário em duas contas Business recebe o mesmo `sub`.
+
+## D-020 · Só planos gratuitos dos serviços
+
+- **Decisão:** Produção usa só planos gratuitos: Vercel Hobby, Supabase Free, a faixa gratuita de um serviço de envio de e-mail para o SMTP do Supabase Auth e a de um monitor de disponibilidade. O backup do banco, que o Supabase Free não faz, é uma rotina semanal da equipe com `pg_dump`, cópia cifrada e no máximo 4 semanas guardadas (`docs/deploy.md`).
+- **Motivo:** Pedido de Ivin: só serão usadas as versões gratuitas desses serviços. Mantém o custo fixo em zero, e o teto de R$ 1.500 por mês fica para a IA.
+- **Alternativas:** Supabase Pro (backup diário de 7 dias e sem pausa, com custo mensal); Vercel Pro (Cron a cada minuto, com custo mensal).
+- **Decidido por:** Ivin, na revisão do PR #58 · **Data:** 2026-12-13
+- **Fontes:** [Supabase Backups](https://supabase.com/docs/guides/platform/backups), [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [Vercel Hobby](https://vercel.com/docs/plans/hobby), lidos em 2026-12-13.
+- **Situação:** decided
+- **A testar:** O projeto não pausa com a recepção a cada 15 minutos; a restauração de um backup semanal funciona num projeto de teste (T-003); os termos da Vercel permitem o uso do cliente no Hobby.
