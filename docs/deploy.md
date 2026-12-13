@@ -58,3 +58,44 @@ O envio de e-mail embutido do Supabase é para testes: manda poucos e-mails por 
 - A recuperação para um momento exato (*Point in Time Recovery*) é um adicional pago; só vale a pena se o cliente pedir perder menos de um dia de dados.
 - Depois de criar o projeto, confira em Database > Backups que aparece o backup do dia e anote em T-003. Os backups guardam cópias de avaliações já apagadas pela retenção (`docs/data-classification.md`); o prazo deles faz parte da revisão jurídica de D-005.
 - Antes de uma migração arriscada, faça uma cópia à mão: `pg_dump "$DATABASE_URL" -Fc -f antes-da-migracao.dump` (guarde fora do repositório e apague depois).
+
+## Agendar a recepção
+
+A recepção de avaliações e a rodada de respostas rodam a cada 15 minutos pelo `pg_cron` do Supabase, que chama `GET <origem>/api/cron/recepcao` (D-018). A retenção diária fica no Cron da Vercel (`vercel.json`). Em cada projeto Supabase (teste e produção), uma vez:
+
+1. Gere o `CRON_SECRET` do ambiente (comando em `.env.example`) e cadastre-o na Vercel, no ambiente certo.
+2. No SQL Editor do Supabase, grave no Vault a origem e o mesmo segredo, como mostra o começo de `db/supabase/agendar-recepcao.sql` (`vault.create_secret`). O valor fica só no Vault, cifrado.
+3. Rode `db/supabase/agendar-recepcao.sql` inteiro no SQL Editor. Ele liga `pg_cron` e `pg_net` e cria o agendamento `mesa10-recepcao`.
+4. Confira depois de 15 minutos com as consultas do fim do arquivo: `cron.job_run_details` com `succeeded` e `net._http_response` com 200. Um 401 quer dizer que o segredo do Vault é diferente do `CRON_SECRET` da Vercel.
+5. Para parar, rode o bloco "Desfazer" do mesmo arquivo (`cron.unschedule('mesa10-recepcao')`). Ao trocar o `CRON_SECRET`, atualize o Vault (`vault.update_secret`) logo depois de mudar na Vercel e refazer o deploy.
+
+No ambiente de teste, aponte a origem para a URL fixa de uma pré-visualização ou deixe o agendamento desligado; as pré-visualizações mudam de endereço a cada push.
+
+## Segredos do GitHub para o deploy
+
+Em GitHub > Settings > Environments, crie o ambiente `producao` (o workflow o usa; pode exigir aprovação de uma pessoa antes de cada deploy) e cadastre nele:
+
+| Segredo | De onde vem |
+|---|---|
+| `VERCEL_TOKEN` | Vercel > Account Settings > Tokens, com acesso só ao time do Mesa10 e validade definida |
+| `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` | `.vercel/project.json`, gerado por `npx vercel link` na máquina de quem configura (o arquivo não vai ao repositório) |
+| `DATABASE_URL_PRODUCAO` | Supabase de produção > Connect > *session pooler* (porta 5432), com `?sslmode=require` |
+
+O workflow roda quando a Verificação termina verde num push da `main` deste repositório, ou à mão em Actions > Deploy de produção > Run workflow (só na `main`). Ele faz, nesta ordem: `npm ci`, `vercel pull` da configuração de produção, a conferência das variáveis, `npm run db:migrate`, `vercel build --prod` e `vercel deploy --prebuilt --prod`. Se um passo falha, os seguintes não rodam e produção continua na versão anterior (exceto uma migração já aplicada; veja abaixo).
+
+## Google real
+
+Até a aprovação de acesso à Business Profile API (pedido no #56), produção não tem o Google funcionando de verdade: T-001 está registrado como bloqueio em `docs/test-plan.md`. Quando a aprovação sair:
+
+1. No Google Cloud do projeto do Mesa10 (D-001), em APIs & Services > OAuth consent screen, publique a tela com nome, logotipo, política de privacidade e o escopo `https://www.googleapis.com/auth/business.manage`.
+2. Em Credentials, no cliente OAuth "Web application", acrescente a URL de retorno `https://<dominio-de-producao>/google/retorno` (e a do ambiente de teste, se houver).
+3. Cadastre `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` na Vercel (Production) e refaça o deploy.
+4. Rode o teste de contrato manual da spec 02-01 com uma conta de teste e o fluxo de registro de ponta a ponta (UC-01) no ambiente de teste; anote o resultado em T-001.
+
+## Como voltar à versão anterior
+
+1. **Pelo painel:** Vercel > Deployments, escolha o último deploy de produção bom e use **Instant Rollback**. Leva segundos e não refaz o build.
+2. **Pela linha de comando:** `npx vercel rollback <url-ou-id-do-deploy> --token=<token>` (ou `npx vercel rollback` para o anterior).
+3. Depois do rollback, a Vercel deixa de pôr os deploys novos no domínio de produção até alguém promover um de novo. Corrija na `main` por um PR (reverter o commit com `git revert` é o caminho mais curto); quando o workflow publicar a correção, promova esse deploy no painel (Promote) ou com `npx vercel promote <url-do-deploy>`.
+4. **Migração já aplicada:** o rollback volta só o código, não o banco. Como as migrações só acrescentam (seção "Migrações"), a versão anterior continua funcionando com o banco novo. Se uma migração estragou dados, não edite nem apague a migração: escreva uma nova que desfaça a mudança e mande pela `main`; em último caso, restaure o backup do dia (Database > Backups), sabendo que se perde o que entrou depois dele.
+5. Anote o que aconteceu em `.blueprint/journal/`.
