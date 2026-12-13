@@ -65,7 +65,7 @@ export function resumir(
 
 /**
  * As métricas do estabelecimento, para o root ou o convidado. Lança AcessoNegado para os
- * demais. Respondida é a que tem resposta publicada, da IA ou do dono (ponto 18, pendente).
+ * demais. Respondida é a que tem resposta publicada, da IA ou do dono (ponto 18, mantido por Ivin em 2026-12-13).
  * O período vem de `periodoFixo` ou `periodoPersonalizado`, que aplicam o limite.
  */
 export async function calcularMetricas(

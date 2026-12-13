@@ -15,6 +15,7 @@ export const ROTAS_INTERNAS = [
   "/tom-da-ia",
   "/convites",
   "/estabelecimentos",
+  "/conta",
 ];
 
 export function ehRotaInterna(caminho: string): boolean {

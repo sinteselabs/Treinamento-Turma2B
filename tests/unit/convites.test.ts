@@ -15,6 +15,7 @@ describe("proxy e o link do convite", () => {
     expect(ehRotaInterna("/convites/aceitar")).toBe(false);
     expect(ehRotaInterna("/convites/aceitar/situacao")).toBe(false);
     expect(ehRotaInterna("/convites")).toBe(true);
+    expect(ehRotaInterna("/conta")).toBe(true);
     expect(ehRotaInterna("/convites/aceitarx")).toBe(true);
   });
 });
