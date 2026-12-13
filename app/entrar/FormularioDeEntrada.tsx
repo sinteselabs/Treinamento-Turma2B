@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Botao, Campo, MensagemDeErro } from "../../src/ui";
+import { useFocoNoResultado } from "../../src/ui/foco";
 import type { Modo } from "../../src/auth/validacao";
 import { pedirLinkDeEntrada, type EstadoDoFormulario } from "./acoes";
 import estilos from "./entrar.module.css";
@@ -21,10 +22,11 @@ export function textoDoBotao(modo: Modo, enviando: boolean): string {
 export function FormularioDeEntrada({ modo }: { modo: Modo }) {
   const [estado, acao, enviando] = useActionState(pedirLinkDeEntrada, INICIAL);
   const resultado = estado.resultado;
+  const area = useFocoNoResultado(estado.versao);
 
   if (resultado?.ok) {
     return (
-      <div role="status" className={estilos.enviado}>
+      <div ref={area} role="status" className={estilos.enviado}>
         <p className={estilos.enviadoTitulo}>Confira seu e-mail</p>
         <p>
           Enviamos um link de entrada para{" "}
@@ -46,6 +48,7 @@ export function FormularioDeEntrada({ modo }: { modo: Modo }) {
   const erros = resultado?.erros ?? {};
   return (
     <form
+      ref={area}
       key={estado.versao}
       action={acao}
       noValidate

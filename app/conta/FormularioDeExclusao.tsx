@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from "react";
 import { Botao, MensagemDeErro } from "../../src/ui";
+import { useFocoNoResultado } from "../../src/ui/foco";
 import { excluirMeuEstabelecimento, excluirMinhaConta } from "./acoes";
 import estilos from "./conta.module.css";
 
@@ -20,6 +21,7 @@ export function FormularioDeExclusao(props: Props) {
     { versao: 0 },
   );
   const id = useId();
+  const area = useFocoNoResultado(estado.versao);
   const alvo = props.tipo === "conta" ? "minha conta" : props.nome;
   const consequencia =
     props.tipo === "conta"
@@ -27,7 +29,7 @@ export function FormularioDeExclusao(props: Props) {
       : `as avaliações, as respostas, os convites e os acessos de ${props.nome} serão apagados`;
 
   return (
-    <form action={acao} className={estilos.exclusao}>
+    <form ref={area} action={acao} className={estilos.exclusao}>
       {props.tipo === "estabelecimento" && (
         <input
           type="hidden"
