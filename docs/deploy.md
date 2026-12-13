@@ -18,7 +18,7 @@ Cadastre em Vercel > Project Settings > Environment Variables, marcando o ambien
 
 | Variável | Local | Teste (Preview) | Produção |
 |---|---|---|---|
-| `DATABASE_URL` | banco do compose | Supabase de teste | Supabase de produção (obrigatória) |
+| `DATABASE_URL` | banco do compose | Supabase de teste, com `?sslmode=require&uselibpqcompat=true` | Supabase de produção, com `?sslmode=require&uselibpqcompat=true` (obrigatória; seção "Migrações") |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | vazias (simulado) | Supabase de teste | Supabase de produção (obrigatórias) |
 | `MESA10_CHAVE_CREDENCIAL`, `MESA10_CHAVE_CREDENCIAL_ID` | uma chave local | uma chave só do teste | uma chave só de produção (a chave é obrigatória) |
 | `MESA10_CHAVES_ANTERIORES` | vazia | só depois de trocar a chave | só depois de trocar a chave (D-010) |
@@ -31,7 +31,7 @@ Cadastre em Vercel > Project Settings > Environment Variables, marcando o ambien
 
 **Nunca defina em teste (Preview) nem em produção:** `MESA10_AUTH=simulado` (abriria `/dev/caixa-de-entrada`, onde qualquer um com a URL lê os links de entrada; o app recusa com `VERCEL_ENV` `production` ou `preview`, #42). **Nunca defina em produção:** `MESA10_GOOGLE=simulado`, `MESA10_IA=simulado`, nem `GOOGLE_CONTRATO_REAL` ou `GOOGLE_TESTE_RENOVACAO`, que são só do teste de contrato manual.
 
-A Vercel define sozinha `VERCEL_ENV=production` em produção. Com ela, o servidor confere as variáveis ao subir (`instrumentation.ts` e `src/config/producao.ts`) e escreve no log um alerta `[mesa10:alerta] produção: ...` por variável obrigatória que falte ou por seletor `simulado`, sem mostrar valores e sem derrubar o processo. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema (`scripts/verificar-producao.mjs`). Pode-se marcar as chaves como "Sensitive" na Vercel: o `vercel pull` as traz vazias e a conferência do workflow aceita a variável presente; o valor de verdade é conferido pelo servidor ao subir.
+A Vercel define sozinha `VERCEL_ENV=production` em produção. Com ela, o servidor confere as variáveis ao subir (`instrumentation.ts` e `src/config/producao.ts`) e escreve no log um alerta `[mesa10:alerta] produção: ...` por variável obrigatória que falte ou por seletor `simulado`, sem mostrar valores e sem derrubar o processo. O workflow de deploy faz a mesma conferência antes de publicar e para quando há problema (`scripts/verificar-producao.mjs`). Pode-se marcar as chaves como "Sensitive" na Vercel: o `vercel pull` as traz vazias e a conferência do workflow aceita a variável presente; o valor de verdade é conferido pelo servidor ao subir. Para conferir o ambiente de teste, use `vercel pull --environment=preview` e `node --experimental-strip-types scripts/verificar-producao.mjs --preview --env-file .vercel/.env.preview.local`: no preview, só a entrada simulada é recusada (#42).
 
 ## Supabase Auth
 

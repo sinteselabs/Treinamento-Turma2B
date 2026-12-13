@@ -36,7 +36,7 @@ Em produção, cadastre em Vercel > Project Settings > Environment Variables, am
 
 | Variável | Para quê | Em produção |
 |---|---|---|
-| `DATABASE_URL` | conexão com o banco | **obrigatória** |
+| `DATABASE_URL` | conexão com o banco; no Supabase, termina em `?sslmode=require&uselibpqcompat=true` (`docs/deploy.md`, "Migrações") | **obrigatória** |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | entrada por link no e-mail (Supabase Auth); a chave pública, nunca a de serviço | **obrigatórias** |
 | `MESA10_CHAVE_CREDENCIAL` | chave que cifra as autorizações do Google guardadas no banco | **obrigatória** |
 | `MESA10_CHAVE_CREDENCIAL_ID` | nome (kid) da chave acima; vazio vale `k1` | recomendada; muda a cada troca de chave |
