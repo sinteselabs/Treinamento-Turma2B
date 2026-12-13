@@ -22,10 +22,10 @@
 | 02-01 a 02-03 | entregues | contrato com o Google real (T-001) |
 | 02-04 Recepção periódica | entregue em código | Item 1: rodar a cada 15 min no ambiente de teste (T-002). O agendamento está pronto em `db/supabase/agendar-recepcao.sql` (D-018), falta aplicar no Supabase. |
 | 03-01 a 03-04 | entregues | nada de código; tons, só estrelas e teto confirmados pelo cliente (pontos 10, 11 e 2) |
-| 04-01 Cálculo das métricas | entregue com regra provisória | "Respondidos" segue a regra a confirmar no ponto 18 |
+| 04-01 Cálculo das métricas | entregue | regra de "Respondidos" do ponto 18 mantida por Ivin em 2026-12-13 |
 | 04-02 Aumento drástico | entregue | regra do ponto 17 mantida por Ivin em 2026-12-13 |
 | 04-03 Tela do painel | entregue | nada de código |
-| 05-01 Convites | entregue | validade provisória até o ponto 19 |
+| 05-01 Convites | entregue | validade do convite do ponto 19 mantida por Ivin em 2026-12-13 |
 | 05-02 Retenção e exclusão | entregue | destino dos estabelecimentos de quem sai (ponto 13). O risco da D-016 foi resolvido pela D-019. |
 | 05-03 Produção e entrega | entregue em código | Google real (T-001), criação dos projetos, backup, monitor externo e leitor de tela real |
 
