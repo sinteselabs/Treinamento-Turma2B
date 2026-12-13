@@ -1,7 +1,10 @@
 // Cliente real com `fetch` substituído (02-01), parte OAuth e erros: sem rede, confere
 // os pedidos montados, o mapeamento dos erros e que nenhum token sai em mensagem ou log.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { criarClienteReal } from "../../src/google/cliente-real";
+import {
+  criarClienteReal,
+  usuarioDoIdToken,
+} from "../../src/google/cliente-real";
 import * as api from "../../src/google/endpoints";
 
 type Pedido = { url: string; init: RequestInit };
@@ -60,7 +63,11 @@ describe("cliente real: OAuth e erros", () => {
       codigo: "4/c",
       redirectUri: "https://m/v",
     });
-    expect(t).toMatchObject({ acesso: "ya29.a", renovacao: "1//r" });
+    expect(t).toMatchObject({
+      acesso: "ya29.a",
+      renovacao: "1//r",
+      usuarioGoogle: null,
+    });
     expect(t.expiraEm.getTime()).toBeGreaterThan(Date.now());
     expect((await cliente.renovarAcesso("1//r")).acesso).toBe("ya29.b");
     expect(pedidos[0].url).toBe(api.OAUTH_TOKEN);
@@ -71,6 +78,36 @@ describe("cliente real: OAuth e erros", () => {
       client_secret: "GOCSPX-segredo",
       redirect_uri: "https://m/v",
     });
+  });
+
+  it("D-019: pede openid e guarda só o sub do id_token", async () => {
+    expect(api.ESCOPO.split(" ")).toEqual([
+      "openid",
+      "https://www.googleapis.com/auth/business.manage",
+    ]);
+    const jwt = (dados: object) =>
+      `e30.${Buffer.from(JSON.stringify(dados)).toString("base64url")}.assinatura`;
+    const troca = async (idToken: string) => {
+      const { cliente } = googleFalso(() => [
+        200,
+        {
+          access_token: "a",
+          refresh_token: "r",
+          expires_in: 1,
+          id_token: idToken,
+        },
+      ]);
+      return (await cliente.trocarCodigo({ codigo: "c", redirectUri: "/v" }))
+        .usuarioGoogle;
+    };
+    expect(await troca(jwt({ sub: "1098765432", email: "x@y.com" }))).toBe(
+      "1098765432",
+    );
+    expect(usuarioDoIdToken(jwt({ sub: "com espaço" }))).toBeNull();
+    expect(usuarioDoIdToken(jwt({}))).toBeNull();
+    expect(usuarioDoIdToken("lixo")).toBeNull();
+    expect(usuarioDoIdToken("a.%%%.b")).toBeNull();
+    expect(usuarioDoIdToken(undefined)).toBeNull();
   });
 
   it("renovação revogada vira credencial revogada, sem token na mensagem nem no log", async () => {

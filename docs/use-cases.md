@@ -152,7 +152,7 @@
 | O *root* convida de novo um e-mail com convite pendente | Reenvia o mesmo convite e renova o prazo; não cria outro. |
 | O e-mail não sai | O convite fica pendente e o *root* é avisado para enviar de novo. (deduzido) |
 | Quem abre o link entrou com outro e-mail | Não aceita, explica e oferece sair. |
-| O convite passou de 7 dias (provisório, ponto 19) | Marca como expirado e explica; é preciso um convite novo. |
+| O convite passou de 7 dias (ponto 19, mantido por Ivin em 2026-12-13) | Marca como expirado e explica; é preciso um convite novo. |
 | O link já foi usado | Não aceita de novo e avisa. |
 | O link está incompleto ou não existe | Diz que o link não vale. (deduzido) |
 | Quem não é *root* tenta abrir "Convites" ou enviar um convite | Nega o acesso. |

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Botao, Campo, MensagemDeErro } from "../../../../src/ui";
+import { useFocoNoResultado } from "../../../../src/ui/foco";
 import estilos from "../../convites.module.css";
 import { continuar } from "./acoes";
 
@@ -19,10 +20,11 @@ export function Continuar({
     versao: 0,
     nome: "",
   });
+  const area = useFocoNoResultado(estado.versao);
 
   if (estado.enviado)
     return (
-      <p role="status">
+      <p ref={area} role="status">
         Confira seu e-mail: enviamos um link de entrada. Ao abri-lo, o convite é
         aceito.
       </p>
@@ -30,6 +32,7 @@ export function Continuar({
 
   return (
     <form
+      ref={area}
       key={estado.versao}
       action={acao}
       noValidate

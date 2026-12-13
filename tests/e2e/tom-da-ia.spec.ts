@@ -76,7 +76,7 @@ test("UC-05: o root vê o tom atual, salva outro e a lista fica desativada enqua
   const loja = await estabelecimento(dono, "root");
   await page.goto(`/tom-da-ia?estabelecimento=${loja}`);
   await expect(page.getByRole("heading", { name: "Tom da IA" })).toBeVisible();
-  await expect(page.getByLabel("Cordial (provisório)")).toBeChecked();
+  await expect(page.getByLabel("Formal")).toBeChecked();
   await semViolacoes(page);
 
   await page.route("**/tom-da-ia*", async (rota) => {
@@ -84,18 +84,18 @@ test("UC-05: o root vê o tom atual, salva outro e a lista fica desativada enqua
       await new Promise((r) => setTimeout(r, 1500));
     await rota.continue();
   });
-  await page.getByText("Direto (provisório)", { exact: true }).click();
+  await page.getByText("Descontraído", { exact: true }).click();
   await page.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByLabel("Direto (provisório)")).toBeDisabled();
+  await expect(page.getByLabel("Descontraído")).toBeDisabled();
   await expect(page.getByRole("button", { name: "Salvando…" })).toBeDisabled();
 
   await expect(page.getByRole("status")).toContainText(
-    "Tom salvo: Direto (provisório).",
+    "Tom salvo: Descontraído.",
   );
   expect(await tomGuardado(loja)).toBe(DIRETO);
   await page.unroute("**/tom-da-ia*");
   await page.reload();
-  await expect(page.getByLabel("Direto (provisório)")).toBeChecked();
+  await expect(page.getByLabel("Descontraído")).toBeChecked();
 });
 
 test("se salvar falha, a tela avisa e o tom anterior continua", async ({
@@ -110,14 +110,14 @@ test("se salvar falha, a tela avisa e o tom anterior continua", async ({
       ? rota.fulfill({ status: 500, body: "erro" })
       : rota.continue(),
   );
-  await page.getByText("Direto (provisório)", { exact: true }).click();
+  await page.getByText("Descontraído", { exact: true }).click();
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(
     page
       .getByRole("alert")
       .filter({ hasText: "Não foi possível salvar agora." }),
   ).toBeVisible();
-  await expect(page.getByLabel("Cordial (provisório)")).toBeChecked();
+  await expect(page.getByLabel("Formal")).toBeChecked();
   expect(await tomGuardado(loja)).toBe(antes);
   await semViolacoes(page);
 });

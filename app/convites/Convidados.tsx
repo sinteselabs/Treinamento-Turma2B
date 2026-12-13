@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { Situacao } from "../../src/invites/regras";
 import { Botao, Campo, MensagemDeVazio } from "../../src/ui";
+import { useFocoNoResultado } from "../../src/ui/foco";
 import { enviar } from "./acoes";
 import estilos from "./convites.module.css";
 
@@ -24,9 +25,10 @@ export function Convidados({
     digitado: "",
   });
   const resultado = estado.resultado;
+  const area = useFocoNoResultado(estado.versao);
 
   return (
-    <>
+    <div ref={area}>
       <form
         key={estado.versao}
         action={acao}
@@ -85,6 +87,6 @@ export function Convidados({
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

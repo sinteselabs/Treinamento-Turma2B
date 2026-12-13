@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   configuracaoDaIA,
   MODELO_PADRAO,
-  TETO_MENSAL_PROVISORIO_USD,
+  TETO_MENSAL_PADRAO_USD,
 } from "../../src/ai/configuracao";
 import { conferirSaida, TAMANHO_MAXIMO } from "../../src/ai/conferencia";
 import { montarPedido } from "../../src/ai/pedido";
@@ -93,23 +93,24 @@ describe("conferência da saída (03-02)", () => {
 });
 
 describe("configuração da IA (D-004)", () => {
-  it("modelo claude-haiku-5-5 e teto provisório quando nada é configurado", () => {
+  it("sem configuração: claude-haiku-5-5, teto de US$ 20 e sem resposta só a estrelas (pontos 2 e 11)", () => {
     const c = configuracaoDaIA({});
     expect(c.modelo).toBe("claude-haiku-5-5");
-    expect(c.tetoMensalUsd).toBe(TETO_MENSAL_PROVISORIO_USD);
-    expect(c.soEstrelas).toBe("responder");
+    expect(c.tetoMensalUsd).toBe(TETO_MENSAL_PADRAO_USD);
+    expect(TETO_MENSAL_PADRAO_USD).toBe(20);
+    expect(c.soEstrelas).toBe("ignorar");
   });
 
   it("lê modelo, teto e avaliações só com estrelas do ambiente", () => {
     const c = configuracaoDaIA({
       MESA10_IA_MODELO: "outro-modelo",
       MESA10_IA_TETO_MENSAL_USD: "12.5",
-      MESA10_IA_SO_ESTRELAS: "ignorar",
+      MESA10_IA_SO_ESTRELAS: "responder",
     });
     expect(c).toMatchObject({
       modelo: "outro-modelo",
       tetoMensalUsd: 12.5,
-      soEstrelas: "ignorar",
+      soEstrelas: "responder",
     });
   });
 

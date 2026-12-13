@@ -6,6 +6,11 @@ export { Campo } from "./Campo";
 export { CartaoMetrica } from "./CartaoMetrica";
 export { EscolhaUnica, type Opcao } from "./EscolhaUnica";
 export { Estrutura } from "./Estrutura";
+export {
+  EstruturaPublica,
+  LINKS_DE_ACESSO,
+  type LinkPublico,
+} from "./EstruturaPublica";
 export { Grafico, type LinhaDoGrafico } from "./Grafico";
 export { Logo } from "./Logo";
 export { MensagemDeErro } from "./MensagemDeErro";

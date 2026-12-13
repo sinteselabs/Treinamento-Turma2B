@@ -10,7 +10,7 @@ import { conferirSaida } from "./conferencia";
 import { custoDaChamada, estimarCusto } from "./custo";
 import { ErroDoModelo, type ModeloDeIA } from "./modelo";
 import { montarPedido } from "./pedido";
-import { registrarIA } from "./registro";
+import { alertarEquipe, registrarIA } from "./registro";
 import { acertar, reservar } from "./teto";
 import { mesDeSaoPaulo } from "./uso";
 
@@ -60,7 +60,7 @@ async function pegarProxima(
              and p.ia_tentativas < $3
              and (p.ia_proxima_tentativa is null or p.ia_proxima_tentativa <= $1)
              and (p.ia_gerando_ate is null or p.ia_gerando_ate <= $1)
-             and ($4 or p.texto is not null)
+             and ($4 or nullif(btrim(p.texto), '') is not null)
              and not exists (select 1 from respostas r where r.avaliacao_id = p.id)
            order by p.data, p.id
            limit 1
@@ -89,7 +89,8 @@ async function falhou(banco: Banco, id: string, agora: Date, motivo: string) {
   const tentativas: number = rows[0]?.tentativas ?? 0;
   registrarIA("geração falhou", { avaliacao: id, motivo, tentativas });
   if (tentativas >= MAX_TENTATIVAS)
-    registrarIA("geração desistiu", { avaliacao: id, tentativas });
+    // A avaliação fica sem resposta: a equipe precisa saber (05-03b, #28).
+    alertarEquipe("geração desistiu", { avaliacao: id, tentativas });
 }
 
 export type ResultadoDaGeracao =

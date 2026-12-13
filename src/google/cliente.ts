@@ -7,6 +7,11 @@ export type Tokens = {
   acesso: string;
   renovacao: string;
   expiraEm: Date;
+  /**
+   * Id do usuário Google que autorizou (o `sub` do OpenID), ou null se o Google não o
+   * mandou. A autorização é por usuário Google: serve para saber quando revogar (D-019).
+   */
+  usuarioGoogle: string | null;
 };
 
 /** Token de acesso renovado a partir do token de renovação. */

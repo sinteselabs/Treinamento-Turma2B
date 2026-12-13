@@ -25,15 +25,17 @@ Mesa10 centraliza avaliações do Google, responde com IA e mostra métricas par
 | Lint | `npm run lint` |
 | Formatar e conferir formato | `npm run format` e `npm run format:check` |
 | Tipos | `npm run typecheck` |
-| Subir o PostgreSQL local | `npm run db:up` (Docker Compose, porta 15432); `npm run db:down` desliga |
+| Subir o PostgreSQL local | `npm run db:up` (Docker Compose, porta 15432); `npm run db:down` desliga. Se a migração `0012` falhar com "tons 0003 e 0004 ... não encontrados" (banco local anterior à `0006`), recrie o banco: `docker compose down -v`, `npm run db:up`, `npm run db:migrate` e `npm run db:seed` |
 | Migração do banco | `npm run db:migrate` (aplica as `db/migrations/*.sql` pendentes; lê `DATABASE_URL`) |
 | Dados de desenvolvimento | `npm run db:seed` (só em banco local; pode repetir) |
+| Conferir as variáveis de produção | `node --experimental-strip-types scripts/verificar-producao.mjs --env-file <arquivo>` (o Node 24 dispensa a opção; sem `--env-file`, use `VERCEL_ENV=production`) |
+| Publicar em produção | só pelo workflow "Deploy de produção" (`.github/workflows/deploy-producao.yml`), na `main`; passo a passo em `docs/deploy.md` |
 
 Requer Node 22.12+ ou 24. Variáveis de ambiente: copie `.env.example` para `.env.local`. A migração e o teste de integração precisam do Docker rodando e de `npm run db:up`.
 
-Sem chaves do Supabase e do Google, o app usa provedores simulados (`MESA10_AUTH=simulado` e `MESA10_GOOGLE=simulado`, nunca em produção): o link de entrada aparece em `/dev/caixa-de-entrada` e a tela de consentimento do Google em `/dev/google/consentimento`. O registro de estabelecimento precisa de um tom padrão em `tons_de_voz`; a migração `0006` cria os tons provisórios (03-01). A rota do agendador (`/api/cron/recepcao`) precisa de `CRON_SECRET`.
+Sem chaves do Supabase e do Google, o app usa provedores simulados (`MESA10_AUTH=simulado` e `MESA10_GOOGLE=simulado`, nunca em produção; a entrada simulada também nunca em preview): o link de entrada aparece em `/dev/caixa-de-entrada` e a tela de consentimento do Google em `/dev/google/consentimento`. O registro de estabelecimento precisa de um tom padrão em `tons_de_voz`; a migração `0006` cria os tons e a `0012` os troca pelos do cliente, Formal (padrão) e Descontraído (03-01). A rota do agendador (`/api/cron/recepcao`) precisa de `CRON_SECRET`.
 
-A verificação automática (`.github/workflows/verificacao.yml`) roda em todo push e pull request: `npm ci`, lint, formato, tipos e `npm test`, com um PostgreSQL de serviço. O build é feito pelo `npm run test:e2e`. Um PR só deve ser integrado com ela verde.
+A verificação automática (`.github/workflows/verificacao.yml`) roda em todo push e pull request: `npm ci`, lint, formato, tipos e `npm test`, com um PostgreSQL de serviço. O build é feito pelo `npm run test:e2e`. Um PR só deve ser integrado com ela verde. Quando ela termina verde num push da `main`, o workflow "Deploy de produção" (`.github/workflows/deploy-producao.yml`) confere as variáveis com `scripts/verificar-producao.mjs`, aplica as migrações no banco de produção e publica na Vercel; não há outro caminho para produção (`docs/deploy.md`). Para operar o sistema, veja `docs/guia-de-operacao.md`.
 
 ### Decisões que não devem ser contrariadas
 

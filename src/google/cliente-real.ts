@@ -37,7 +37,25 @@ type RespostaDeToken = {
   access_token: string;
   refresh_token?: string;
   expires_in: number;
+  id_token?: string;
 };
+
+const SUB_VALIDO = /^[A-Za-z0-9_-]{1,255}$/;
+
+/**
+ * O `sub` do id_token recebido direto do Google na troca do código (por TLS, sem
+ * intermediário: dispensa conferir a assinatura). Null se faltar ou vier malformado.
+ */
+export function usuarioDoIdToken(idToken: string | undefined): string | null {
+  const meio = idToken?.split(".")[1];
+  if (!meio) return null;
+  try {
+    const { sub } = JSON.parse(Buffer.from(meio, "base64url").toString("utf8"));
+    return typeof sub === "string" && SUB_VALIDO.test(sub) ? sub : null;
+  } catch {
+    return null;
+  }
+}
 
 export function criarClienteReal(config: ConfiguracaoGoogle): ClienteGoogle {
   const { pedir, comToken, todasAsPaginas } = criarHttp(config.fetch ?? fetch);
@@ -59,6 +77,7 @@ export function criarClienteReal(config: ConfiguracaoGoogle): ClienteGoogle {
     );
     ocultarSempre(r.access_token);
     ocultarSempre(r.refresh_token);
+    ocultarSempre(r.id_token);
     return r;
   }
 
@@ -95,6 +114,7 @@ export function criarClienteReal(config: ConfiguracaoGoogle): ClienteGoogle {
         acesso: r.access_token,
         renovacao: r.refresh_token,
         expiraEm: expira(r.expires_in),
+        usuarioGoogle: usuarioDoIdToken(r.id_token),
       };
     },
 

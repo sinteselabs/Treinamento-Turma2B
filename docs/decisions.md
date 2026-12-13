@@ -158,7 +158,7 @@
 - **Alternativas:** Revogar sempre (desconecta os outros locais da conta); nunca revogar (o dono remove o acesso na conta Google); guardar o id da conta Google em `estabelecimentos` em vez de deduzi-lo do perfil.
 - **Decidido por:** Eduardo, pela correção sugerida por Ivin · **Data:** 2026-12-11
 - **Fontes:** issue #56, revisão do PR #55.
-- **Situação:** decided
+- **Situação:** decided; a forma de saber se a conta é a mesma foi trocada pela D-019 (o prefixo do perfil fica só para registros antigos)
 - **A testar:** Com uma conta real (T-001): revogar desfaz a autorização da conta inteira, e uma nova autorização volta a valer.
 
 ## D-017 · Logs sem e-mail, nem mascarado
@@ -170,3 +170,33 @@
 - **Fontes:** issue #57, revisão do PR #55; substitui o mascaramento nos logs da 01-04.
 - **Situação:** decided
 - **A testar:** -
+
+## D-018 · Recepção a cada 15 minutos pelo pg_cron do Supabase
+
+- **Decisão:** A recepção periódica (02-04) é agendada a cada 15 minutos pelo `pg_cron` com `pg_net` do Supabase, que chama `GET <origem>/api/cron/recepcao` com `Authorization: Bearer <CRON_SECRET>`. A origem e o segredo ficam no Supabase Vault; o agendamento está em `db/supabase/agendar-recepcao.sql`, fora de `db/migrations/`, e é aplicado uma vez por ambiente. A retenção diária continua no Cron da Vercel (`vercel.json`).
+- **Motivo:** O Cron da Vercel no plano Hobby só roda uma vez por dia; um intervalo de 15 minutos em `vercel.json` faz o deploy falhar nesse plano (02-04, "Limites").
+- **Alternativas:** Vercel Pro (Cron a cada 15 minutos, com custo mensal); GitHub Actions agendado (sem garantia de horário, com atrasos nos horários de pico).
+- **Decidido por:** Ivin, ao aprovar o board · **Data:** 2026-12-13
+- **Fontes:** issues #27 e #42, `docs/specs/02-04-recepcao-periodica-de-avaliacoes.md`, `docs/deploy.md`.
+- **Situação:** decided
+- **A testar:** No Supabase de produção: `cron.job_run_details` mostra uma chamada a cada 15 minutos e as respostas em `net._http_response` voltam 200 (T-002).
+
+## D-019 · Guardar o usuário Google que autorizou, para decidir a revogação
+
+- **Decisão:** O consentimento do Google passa a pedir também o escopo `openid`. Na troca do código, o Mesa10 lê só o `sub` (id do usuário Google) do `id_token` e o guarda em `estabelecimentos.usuario_google` (migração `0011`); na reconexão, ele é atualizado para o de quem reconectou. Ao excluir um estabelecimento, a autorização só é revogada quando nenhum estabelecimento restante tem o mesmo `usuario_google`, nem um registro antigo sem `usuario_google` na mesma conta Business. Registros sem `usuario_google` seguem a regra da D-016.
+- **Motivo:** A autorização do OAuth é por usuário Google, não por conta Business. Com a D-016, dois locais em contas Business diferentes autorizados pela mesma pessoa eram vistos como contas distintas, e excluir um podia revogar a autorização do outro. E dois usuários diferentes na mesma conta Business impediam uma revogação que não afetaria ninguém.
+- **Alternativas:** Manter a D-016 com o risco registrado; pedir também `email` (dado pessoal desnecessário, D-005); consultar o `tokeninfo` do Google a cada exclusão (mais uma chamada e dependência de um token válido).
+- **Decidido por:** Ivin ("vamos resolver agora", revisão do PR #58) · **Data:** 2026-12-13
+- **Fontes:** issue #56, revisão do PR #55, `docs/validacao-final.md`.
+- **Situação:** decided
+- **A testar:** Com uma conta real (T-001): o `id_token` vem com `sub` quando o escopo `openid` é pedido, e o mesmo usuário em duas contas Business recebe o mesmo `sub`.
+
+## D-020 · Só planos gratuitos dos serviços
+
+- **Decisão:** Produção usa só planos gratuitos: Vercel Hobby, Supabase Free, a faixa gratuita de um serviço de envio de e-mail para o SMTP do Supabase Auth e a de um monitor de disponibilidade. O backup do banco, que o Supabase Free não faz, é uma rotina semanal da equipe com `pg_dump`, cópia cifrada e no máximo 4 semanas guardadas (`docs/deploy.md`).
+- **Motivo:** Pedido de Ivin: só serão usadas as versões gratuitas desses serviços. Mantém o custo fixo em zero, e o teto de R$ 1.500 por mês fica para a IA.
+- **Alternativas:** Supabase Pro (backup diário de 7 dias e sem pausa, com custo mensal); Vercel Pro (Cron a cada minuto, com custo mensal).
+- **Decidido por:** Ivin, na revisão do PR #58 · **Data:** 2026-12-13
+- **Fontes:** [Supabase Backups](https://supabase.com/docs/guides/platform/backups), [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [Vercel Hobby](https://vercel.com/docs/plans/hobby), lidos em 2026-12-13.
+- **Situação:** decided
+- **A testar:** O projeto não pausa com a recepção a cada 15 minutos; a restauração de um backup semanal funciona num projeto de teste (T-003); os termos da Vercel permitem o uso do cliente no Hobby.

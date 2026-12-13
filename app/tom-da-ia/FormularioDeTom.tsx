@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { TomDeVoz } from "../../src/establishments/tom";
 import { Botao, EscolhaUnica, MensagemDeErro } from "../../src/ui";
+import { useFocoNoResultado } from "../../src/ui/foco";
 import { salvarTomDaIa, type ErroDoTom, type EstadoDoTom } from "./acoes";
 import estilos from "./tom.module.css";
 
@@ -43,9 +44,15 @@ export function FormularioDeTom({
   });
   const resultado = estado.resultado;
   const nomeAtual = tons.find((t) => t.id === estado.tomAtual)?.nome;
+  const area = useFocoNoResultado(estado.versao);
 
   return (
-    <form key={estado.versao} action={acao} className={estilos.formulario}>
+    <form
+      ref={area}
+      key={estado.versao}
+      action={acao}
+      className={estilos.formulario}
+    >
       <input type="hidden" name="estabelecimento" value={estabelecimentoId} />
       {/* Enquanto salva, a lista e o botão ficam desativados. */}
       <fieldset

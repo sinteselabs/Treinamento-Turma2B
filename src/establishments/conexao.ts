@@ -162,6 +162,7 @@ export async function tokensDaConexao(
     acesso: t.acesso,
     renovacao: t.renovacao,
     expiraEm: new Date(t.expiraEm),
+    usuarioGoogle: typeof t.usuarioGoogle === "string" ? t.usuarioGoogle : null,
   };
 }
 

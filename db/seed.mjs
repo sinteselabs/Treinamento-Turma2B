@@ -27,18 +27,18 @@ export async function semear(client) {
     "Convidado Exemplo",
     "convidado@example.com",
   ]);
-  // Tons provisórios: os definitivos dependem do cliente (ponto 10).
+  // Tons do cliente (ponto 10, migração 0012): Formal é o padrão.
   const tom = "id, nome, instrucao, padrao";
   await inserir("tons_de_voz", tom, [
     TOM_CORDIAL,
-    "Cordial (provisório)",
-    "Responda com cordialidade.",
+    "Formal",
+    'Escreva com cortesia e linguagem formal: trate o autor por "você" sem gírias, emojis ou exclamações em excesso. Agradeça, responda ao que foi dito e, se a avaliação for negativa, peça desculpas sem prometer o que o estabelecimento não pode cumprir.',
     true,
   ]);
   await inserir("tons_de_voz", tom, [
     TOM_DIRETO,
-    "Direto (provisório)",
-    "Responda de forma breve.",
+    "Descontraído",
+    "Escreva de forma leve, calorosa e próxima, como numa conversa: frases curtas, linguagem do dia a dia e no máximo um emoji. Agradeça, responda ao que foi dito e, se a avaliação for negativa, mostre que se importa e peça desculpas sem tom de brincadeira.",
     false,
   ]);
   // A migração 0006 já cria o padrão; num banco antigo ele pode ter outro id.

@@ -1,6 +1,6 @@
 # Convites
 
-**Fase:** 5 · Convites, privacidade e lançamento · **Situação:** entregue, em revisão (validade provisória até o ponto 19) · **Necessita:** 01-04, 02-02
+**Fase:** 5 · Convites, privacidade e lançamento · **Situação:** entregue, em revisão (ponto 19 fechado: Ivin manteve o comportamento atual em 2026-12-13 (revisão do PR #58)) · **Necessita:** 01-04, 02-02
 
 ## O que faz
 
@@ -17,7 +17,7 @@ Entrega a tela "Convites". O *root* convida um e-mail para ver as métricas de u
 - [x] O *root* envia um convite por e-mail e o vê na lista como "pendente". (Verificado só com o provedor simulado; falta testar o envio e o primeiro clique com o Supabase real.)
 - [x] O link leva a entrar ou criar conta; só a conta com o mesmo e-mail do convite aceita, e o convite vira "aceito".
 - [x] O convidado vê o Painel do estabelecimento e nada mais, nem pelo endereço direto.
-- [x] O convite expira no prazo confirmado no ponto 19 e vira "expirado"; o link expirado explica o que houve. (Com o prazo deduzido de 7 dias: o ponto 19 ainda não foi confirmado.)
+- [x] O convite expira no prazo confirmado no ponto 19 e vira "expirado"; o link expirado explica o que houve. (7 dias, mantido por Ivin em 2026-12-13; o *root* não remove convidados.)
 - [x] Convidar um e-mail que já tem acesso, ou o próprio e-mail, é recusado com o motivo.
 - [x] Reenviar para um convite pendente não cria dois acessos.
 - [x] O link usa um código que não se adivinha e vale uma vez só.

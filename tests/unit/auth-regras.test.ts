@@ -91,6 +91,9 @@ describe("escolha do provedor", () => {
     expect(() =>
       tipoDeProvedor({ MESA10_AUTH: "simulado", VERCEL_ENV: "production" }),
     ).toThrow(/produção/);
+    expect(() =>
+      tipoDeProvedor({ MESA10_AUTH: "simulado", VERCEL_ENV: "preview" }),
+    ).toThrow(/preview/);
     expect(tipoDeProvedor({ NODE_ENV: "development" })).toBe("simulado");
     expect(() => tipoDeProvedor({ NODE_ENV: "production" })).toThrow(
       /SUPABASE_URL/,

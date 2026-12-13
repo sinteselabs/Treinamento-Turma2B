@@ -8,7 +8,7 @@ import { publicarDoEstabelecimento } from "../reviews/publicacao";
 import type { ConfiguracaoDaIA } from "./configuracao";
 import { gerarProxima } from "./geracao";
 import type { ModeloDeIA } from "./modelo";
-import { registrarIA } from "./registro";
+import { alertarEquipe, registrarIA } from "./registro";
 
 export type ResumoDasRespostas = {
   geradas: number;
@@ -59,7 +59,7 @@ export async function rodadaDeRespostas(
       if (r.situacao === "falhou") resumo.falhasDeGeracao++;
     }
   } catch (erro) {
-    registrarIA("geração interrompida", {
+    alertarEquipe("geração interrompida", {
       erro: erro instanceof Error ? erro.name : "desconhecido",
     });
   }
@@ -83,14 +83,14 @@ export async function rodadaDeRespostas(
       if (r.situacao === "falhou") {
         resumo.publicadas += r.publicadas;
         resumo.falhasDePublicacao++;
-        registrarIA("publicação falhou", {
+        alertarEquipe("publicação falhou", {
           estabelecimento: id,
           motivo: r.motivo,
         });
       }
     } catch (erro) {
       resumo.falhasDePublicacao++;
-      registrarIA("publicação falhou", {
+      alertarEquipe("publicação falhou", {
         estabelecimento: id,
         motivo: erro instanceof Error ? erro.name : "desconhecido",
       });

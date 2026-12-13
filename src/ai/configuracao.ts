@@ -24,13 +24,13 @@ export type ConfiguracaoDaIA = {
 
 type Ambiente = Record<string, string | undefined>;
 
-/** Provisório, a confirmar com o cliente (ponto 2). */
-export const TETO_MENSAL_PROVISORIO_USD = 50;
+/** Confirmado pelo cliente em 2026-12-13 (ponto 2): US$ 20 por mês. */
+export const TETO_MENSAL_PADRAO_USD = 20;
 /** Preços de Haiku 5.5 em docs/research.md (US$ 0,10 e US$ 0,50 por milhão). */
 export const PRECO_ENTRADA_PADRAO_USD = 0.1;
 export const PRECO_SAIDA_PADRAO_USD = 0.5;
-/** Provisório, a confirmar com o cliente (ponto 11). */
-export const SO_ESTRELAS_PROVISORIO: SoEstrelas = "responder";
+/** Confirmado pelo cliente em 2026-12-13 (ponto 11): avaliação sem comentário fica sem resposta. */
+export const SO_ESTRELAS_PADRAO: SoEstrelas = "ignorar";
 
 function numero(valor: string | undefined, padrao: number, nome: string) {
   if (valor === undefined || valor.trim() === "") return padrao;
@@ -43,15 +43,14 @@ function numero(valor: string | undefined, padrao: number, nome: string) {
 export function configuracaoDaIA(
   env: Ambiente = process.env,
 ): ConfiguracaoDaIA {
-  const soEstrelas =
-    env.MESA10_IA_SO_ESTRELAS?.trim() || SO_ESTRELAS_PROVISORIO;
+  const soEstrelas = env.MESA10_IA_SO_ESTRELAS?.trim() || SO_ESTRELAS_PADRAO;
   if (soEstrelas !== "responder" && soEstrelas !== "ignorar")
     throw new Error('MESA10_IA_SO_ESTRELAS deve ser "responder" ou "ignorar".');
   return {
     modelo: env.MESA10_IA_MODELO?.trim() || MODELO_PADRAO,
     tetoMensalUsd: numero(
       env.MESA10_IA_TETO_MENSAL_USD,
-      TETO_MENSAL_PROVISORIO_USD,
+      TETO_MENSAL_PADRAO_USD,
       "MESA10_IA_TETO_MENSAL_USD",
     ),
     precoEntradaUsd: numero(

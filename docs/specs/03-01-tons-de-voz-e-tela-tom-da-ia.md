@@ -1,6 +1,6 @@
 # Tons de voz e tela Tom da IA
 
-**Fase:** 3 · Resposta automática com IA · **Situação:** entregue, em revisão (tons provisórios até o ponto 10) · **Necessita:** 01-03, 01-04, 02-02
+**Fase:** 3 · Resposta automática com IA · **Situação:** entregue, em revisão (ponto 10 fechado: tons Formal e Descontraído, migração 0012) · **Necessita:** 01-03, 01-04, 02-02
 
 ## O que faz
 
@@ -50,9 +50,11 @@ UC-05, FR-05, FR-12.
 - `db/seed.mjs` usa o tom padrão que existir, para não falhar num banco em que outro padrão já tenha sido criado.
 - Testes: `tests/integration/tom-da-ia.test.ts` (tons da migração, salvar como *root*, convidado e sem acesso recusados, tom fora da lista, id malformado) e `tests/e2e/tom-da-ia.spec.ts` (UC-05 com a lista desativada enquanto salva, falha ao salvar, convidado sem o item e com acesso negado, axe). Os testes que criavam o próprio tom padrão passaram a usar o da migração.
 
+**Tons do cliente, 2026-12-13 (ponto 10).** A migração `db/migrations/0012_tons_de_voz_do_cliente.sql` troca nome e instrução dos tons da 0006, pelos mesmos ids: "Cordial (provisório)" vira "Formal" (padrão) e "Direto (provisório)" vira "Descontraído". `db/seed.mjs` e os testes usam os nomes novos.
+
 ## Como testar
 
 1. `npm run db:up` e `npm run db:migrate` (aplica a `0006`).
 2. `npx vitest run --project integration tests/integration/tom-da-ia.test.ts`: 5 testes passam.
 3. `npx playwright test tests/e2e/tom-da-ia.spec.ts`: 3 testes passam.
-4. Manual: `npm run dev`, entrar como dono de um estabelecimento, abrir "Tom da IA", escolher "Direto (provisório)" e salvar. Como convidado, o item não aparece e `/tom-da-ia` mostra "Acesso negado".
+4. Manual: `npm run dev`, entrar como dono de um estabelecimento, abrir "Tom da IA", escolher "Descontraído" e salvar. Como convidado, o item não aparece e `/tom-da-ia` mostra "Acesso negado".

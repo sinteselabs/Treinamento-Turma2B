@@ -1,6 +1,6 @@
 # Teto de custo de IA
 
-**Fase:** 3 · Resposta automática com IA · **Situação:** entregue, em revisão (valor do teto provisório até o ponto 2) · **Necessita:** 03-02
+**Fase:** 3 · Resposta automática com IA · **Situação:** entregue, em revisão (ponto 2 fechado: teto de US$ 20) · **Necessita:** 03-02
 
 ## O que faz
 
@@ -42,7 +42,7 @@ UC-02 (teto de custo), `docs/ai-features.md` (Limites), D-004.
 
 **03-04 (issue #19), 2026-12-10.** Os cinco itens concluídos.
 
-- **Teto.** `MESA10_IA_TETO_MENSAL_USD`, em dólares (o fornecedor cobra em dólar; não há câmbio a configurar). Vazio vale **US$ 50, valor provisório, a confirmar com o cliente (ponto 2)**, documentado em `.env.example`.
+- **Teto.** `MESA10_IA_TETO_MENSAL_USD`, em dólares (o fornecedor cobra em dólar; não há câmbio a configurar). Vazio vale **US$ 20, confirmado pelo cliente em 2026-12-13 (ponto 2)**, documentado em `.env.example`.
 - **Reserva e acerto.** Antes de cada chamada, `reservar` soma ao registro do mês uma estimativa que nunca fica abaixo do custo real (entrada contada a 2 caracteres por token, mais a saída máxima de 400 tokens), num único `insert ... on conflict do update ... where`, que só passa se o mês não estiver pausado e a soma couber no teto. A linha do mês fica travada durante o comando: duas gerações ao mesmo tempo não passam do teto. Depois da chamada, `acertar` troca a reserva pelo custo real e soma os tokens. Falha sem cobrança devolve a reserva; na demora, a reserva fica como gasto, porque a chamada pode ter sido cobrada. O acerto acontece uma vez só: se ele falhar depois de uma chamada bem-sucedida, o erro sobe e a reserva nunca é devolvida duas vezes.
 - **Pausa.** Sem espaço para a reserva, o mês fica pausado (`aviso_teto_em`): nenhuma chamada nova ao modelo até a virada, mesmo para uma avaliação menor. A avaliação volta para a fila sem contar tentativa, e a rodada para de gerar. As já geradas continuam sendo publicadas.
 - **Avisos.** Registro de alerta no log (`[mesa10:alerta]`, via `console.warn`), uma vez por mês: ao chegar a 80% do teto e ao atingir o teto. O envio por e-mail ainda não existe (D-007).
